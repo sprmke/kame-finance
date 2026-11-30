@@ -20,7 +20,7 @@ const avatarVariants = cva(
       },
       shape: {
         circle: 'rounded-full',
-        square: 'rounded-lg',
+        square: 'rounded-sm',
       },
     },
     defaultVariants: {
@@ -71,7 +71,7 @@ const AvatarFallback = React.forwardRef<
   <AvatarPrimitive.Fallback
     ref={ref}
     className={cn(
-      'flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/10 to-primary/5 font-medium text-primary',
+      'flex h-full w-full items-center justify-center bg-secondary font-medium text-secondary-foreground',
       className
     )}
     {...props}

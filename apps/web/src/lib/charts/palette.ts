@@ -5,17 +5,17 @@ import {
 
 /** Ordered for maximum hue separation — each adjacent slice stays visually distinct. */
 export const CHART_PALETTE = [
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-6))",
   "hsl(var(--chart-1))",
-  "hsl(var(--chart-7))",
-  "hsl(var(--chart-5))",
-  "hsl(var(--chart-8))",
+  "hsl(var(--chart-3))",
   "hsl(var(--chart-2))",
+  "hsl(var(--chart-5))",
+  "hsl(var(--chart-4))",
+  "hsl(var(--chart-6))",
+  "hsl(var(--chart-8))",
+  "hsl(var(--chart-7))",
 ] as const;
 
-export const CANNOT_ANALYZE_CHART_COLOR = "hsl(var(--muted-foreground) / 0.45)";
+export const CANNOT_ANALYZE_CHART_COLOR = "hsl(var(--border-strong))";
 
 export function chartColorAtIndex(index: number): string {
   return CHART_PALETTE[
@@ -24,7 +24,7 @@ export function chartColorAtIndex(index: number): string {
   ]!;
 }
 
-const INTEREST_FEES_CHART_COLOR = "hsl(var(--destructive) / 0.85)";
+const INTEREST_FEES_CHART_COLOR = "hsl(var(--chart-7))";
 
 export function categoryChartColor(
   slug: TransactionCategorySlug,

@@ -21,15 +21,15 @@ export function PasswordInput({ className, ...props }: InputProps) {
         type="button"
         variant="ghost"
         size="icon"
-        className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+        className="absolute right-0 top-0 h-full px-3 text-quiet hover:bg-transparent hover:text-foreground"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
         tabIndex={-1}
       >
         {visible ? (
-          <EyeOff className="h-4 w-4 text-muted-foreground" />
+          <EyeOff />
         ) : (
-          <Eye className="h-4 w-4 text-muted-foreground" />
+          <Eye />
         )}
       </Button>
     </div>
