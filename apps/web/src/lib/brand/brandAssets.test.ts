@@ -46,5 +46,7 @@ describe("brand assets (concept 05)", () => {
     expect(layout).toContain("/favicon.svg");
     expect(layout).toContain("/manifest.webmanifest");
     expect(layout).toContain("/og-image.png");
+    expect(layout).toContain("resolvePublicAppUrl");
+    expect(layout).toContain("summary_large_image");
   });
 });
