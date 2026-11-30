@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from "next";
 
 import { Providers } from "@/components/providers";
-import { LOCAL_DEV_APP_URL } from "@/lib/constants/dev-url";
+import { resolvePublicAppUrl } from "@/lib/constants/app-url";
 import { fontMono, fontSans } from "@/lib/fonts";
 import { BRAND } from "@/lib/brand/brandAssets";
 
 import "@/env";
 import "./globals.css";
+
+const ogImage = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: BRAND.name,
+} as const;
 
 export const metadata: Metadata = {
   title: { default: "Kame Finance", template: "%s | Kame Finance" },
@@ -34,23 +41,19 @@ export const metadata: Metadata = {
     description: BRAND.description,
     siteName: BRAND.name,
     type: "website",
-    images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: BRAND.name,
     description: BRAND.description,
-    images: [{ url: "/brand/twitterCard.png", alt: BRAND.name }],
+    images: [ogImage],
   },
   other: {
     "msapplication-config": "/browserconfig.xml",
     "msapplication-TileColor": BRAND.purple,
   },
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || LOCAL_DEV_APP_URL,
-  ),
+  metadataBase: new URL(resolvePublicAppUrl()),
 };
 
 export const viewport: Viewport = {
