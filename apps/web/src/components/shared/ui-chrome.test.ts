@@ -83,7 +83,8 @@ describe("shared UI chrome", () => {
     expect(soa).toContain('title="SOA"');
     expect(soa).toContain("inlineActions");
     expect(soa).toContain("Clean up duplicates");
-    expect(soa).not.toContain("secondary=");
+    expect(soa).toContain("PageActionBar");
+    expect(soa).toContain("secondary=");
 
     expect(overview).not.toContain("inlineActions");
     expect(overview).toContain('role="status"');

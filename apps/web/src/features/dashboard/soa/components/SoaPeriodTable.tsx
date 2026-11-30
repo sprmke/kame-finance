@@ -45,6 +45,7 @@ export type SoaPeriodRow = {
   toMonth: number;
   toYear: number;
   cardCount: number;
+  paidCardCount: number;
   totalDue: number;
   nextDueYmd: string | null;
   notifyTelegram: boolean;
@@ -53,6 +54,14 @@ export type SoaPeriodRow = {
   lastRunAt: Date | null;
   withinRangeLabel?: string | null;
 };
+
+export function formatSoaPeriodCardsPaid(
+  paidCardCount: number,
+  cardCount: number,
+): string {
+  if (cardCount <= 0) return "—";
+  return `${paidCardCount} / ${cardCount}`;
+}
 
 type SoaPeriodTableProps = {
   periods: SoaPeriodRow[];
@@ -86,7 +95,6 @@ export function SoaPeriodTable({
             <TableHead className="text-right">Outstanding</TableHead>
             <TableHead>Next due</TableHead>
             <TableHead>Channels</TableHead>
-            <TableHead>Last run</TableHead>
             <TableHead className="w-[52px]" />
           </TableRow>
         </TableHeader>
@@ -112,13 +120,14 @@ export function SoaPeriodTable({
                     >
                       {title}
                     </span>
-                    <p
-                      className="mt-0.5 line-clamp-1 h-4 text-xs leading-4 text-muted-foreground"
-                      title={subtitle ?? undefined}
-                      aria-hidden={!subtitle}
-                    >
-                      {subtitle ?? "\u00A0"}
-                    </p>
+                    {subtitle ? (
+                      <p
+                        className="mt-0.5 line-clamp-1 text-xs leading-4 text-muted-foreground"
+                        title={subtitle}
+                      >
+                        {subtitle}
+                      </p>
+                    ) : null}
                   </div>
                   </div>
                 </TableCell>
@@ -130,8 +139,14 @@ export function SoaPeriodTable({
                     />
                   </div>
                 </TableCell>
-                <TableCell className="text-right num">
-                  {period.cardCount}
+                <TableCell
+                  className="num text-right text-foreground"
+                  title={`${period.paidCardCount} of ${period.cardCount} paid`}
+                >
+                  {formatSoaPeriodCardsPaid(
+                    period.paidCardCount,
+                    period.cardCount,
+                  )}
                 </TableCell>
                 <TableCell className="num text-right text-foreground">
                   {formatPhpAmount(period.totalDue)}
@@ -154,19 +169,6 @@ export function SoaPeriodTable({
                         <span className="text-muted-foreground">—</span>
                       )}
                   </div>
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {period.lastRunAt ? (
-                    <span className="num whitespace-nowrap text-sm">
-                      {new Date(period.lastRunAt).toLocaleDateString("en-PH", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                    </span>
-                  ) : (
-                    "—"
-                  )}
                 </TableCell>
                 <TableRowActions>
                   <DropdownMenu>

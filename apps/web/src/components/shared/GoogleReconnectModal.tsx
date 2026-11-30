@@ -28,6 +28,14 @@ export function GoogleReconnectModal() {
   );
   const { reconnectGoogle, isReconnectPending } = useReconnectGoogle();
   const reason = formatGoogleReconnectReason(snapshot.message);
+  const accountEmail = snapshot.accountEmail;
+  const accountLabel = snapshot.accountLabel;
+  const isConnectedAccount = Boolean(accountEmail || accountLabel);
+  const primaryLabel = accountEmail
+    ? `Reconnect ${accountEmail}`
+    : isConnectedAccount
+      ? "Reconnect Google"
+      : "Connect Google";
 
   return (
     <Dialog
@@ -39,19 +47,36 @@ export function GoogleReconnectModal() {
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <div className="mb-2 flex size-10 items-center justify-center rounded-md bg-accent text-accent-foreground">
-            <Mail className="size-5" />
+            <Mail className="size-5" aria-hidden />
           </div>
-          <DialogTitle>Reconnect Gmail</DialogTitle>
+          <DialogTitle>
+            {isConnectedAccount ? "Reconnect Google" : "Connect Google"}
+          </DialogTitle>
           <DialogDescription>{reason}</DialogDescription>
         </DialogHeader>
+
+        {accountEmail || accountLabel ? (
+          <div className="rounded-md border border-border bg-muted/40 px-3 py-2">
+            <p className="text-xs text-muted-foreground">Google account</p>
+            <p className="truncate text-sm font-medium text-foreground">
+              {accountEmail ?? accountLabel}
+            </p>
+            {accountNameSecondary(accountLabel, accountEmail)}
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-2">
           <Button
             size="lg"
             className="w-full"
-            onClick={() => reconnectGoogle()}
+            onClick={() =>
+              reconnectGoogle({
+                loginHint: accountEmail,
+              })
+            }
             disabled={isReconnectPending}
           >
-            Reconnect Gmail
+            {isReconnectPending ? "Opening Google…" : primaryLabel}
           </Button>
           <Button
             type="button"
@@ -65,5 +90,25 @@ export function GoogleReconnectModal() {
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function accountNameSecondary(
+  accountLabel: string | null,
+  accountEmail: string | null,
+) {
+  if (!accountLabel || !accountEmail) return null;
+  if (accountLabel.toLowerCase() === accountEmail.toLowerCase()) return null;
+  if (accountLabel.toLowerCase().includes(accountEmail.toLowerCase())) {
+    const nameOnly = accountLabel.replace(/\s*\([^)]*@[^)]*\)\s*$/, "").trim();
+    if (!nameOnly || nameOnly.toLowerCase() === accountEmail.toLowerCase()) {
+      return null;
+    }
+    return (
+      <p className="truncate text-xs text-muted-foreground">{nameOnly}</p>
+    );
+  }
+  return (
+    <p className="truncate text-xs text-muted-foreground">{accountLabel}</p>
   );
 }

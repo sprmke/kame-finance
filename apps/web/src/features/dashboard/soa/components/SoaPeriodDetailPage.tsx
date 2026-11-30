@@ -325,55 +325,50 @@ function SoaPeriodDetailBody({
         title={period.label}
         actions={
           <PageActionBar
-            secondary={
-              <>
-                <Button
-                  variant="outline"
-                  onClick={() => setManualEntryOpen(true)}
-                  disabled={manualUpload.isPending || runPipeline.isPending}
-                >
-                  <Plus />
-                  Add
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={manualUpload.isPending || runPipeline.isPending}
-                  onClick={() => manualUpload.fileRef.current?.click()}
-                >
-                  {manualUpload.isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Upload />
-                  )}
-                  {manualUpload.progressLabel
-                    ? `Uploading ${manualUpload.progressLabel}`
-                    : "Upload"}
-                </Button>
-                {periodTransactions.length > 0 ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => categorize.openChoiceDialog()}
-                    disabled={categorize.isPending}
-                  >
-                    <Sparkles />
-                    Categorize with AI
-                  </Button>
-                ) : null}
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setPdfPreview({
-                      kind: "summary",
-                      periodId,
-                      title: `${period.label} summary`,
-                    })
-                  }
-                >
-                  <FileText />
-                  Summary PDF
-                </Button>
-              </>
-            }
+            secondary={[
+              {
+                id: "add-statement",
+                label: "Add Statement",
+                icon: <Plus />,
+                disabled: manualUpload.isPending || runPipeline.isPending,
+                onSelect: () => setManualEntryOpen(true),
+              },
+              {
+                id: "upload-soa",
+                label: manualUpload.progressLabel
+                  ? `Uploading ${manualUpload.progressLabel}`
+                  : "Upload SOA",
+                icon: manualUpload.isPending ? (
+                  <Loader2 className="animate-spin" />
+                ) : (
+                  <Upload />
+                ),
+                disabled: manualUpload.isPending || runPipeline.isPending,
+                onSelect: () => manualUpload.fileRef.current?.click(),
+              },
+              ...(periodTransactions.length > 0
+                ? [
+                    {
+                      id: "categorize-ai",
+                      label: "Categorize with AI",
+                      icon: <Sparkles />,
+                      disabled: categorize.isPending,
+                      onSelect: () => categorize.openChoiceDialog(),
+                    },
+                  ]
+                : []),
+              {
+                id: "summary-pdf",
+                label: "Summary PDF",
+                icon: <FileText />,
+                onSelect: () =>
+                  setPdfPreview({
+                    kind: "summary",
+                    periodId,
+                    title: `${period.label} summary`,
+                  }),
+              },
+            ]}
             primary={
               <Button
                 onClick={() => openRun(undefined, { rerun: true })}

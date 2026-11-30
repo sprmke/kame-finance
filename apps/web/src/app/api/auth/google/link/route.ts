@@ -34,6 +34,7 @@ export async function GET(request: Request) {
   const creditCardIds = url.searchParams
     .getAll("creditCardId")
     .filter((id) => id.length > 0);
+  const loginHint = url.searchParams.get("loginHint")?.trim() || undefined;
 
   const state = createGoogleLinkState({
     userId: session.user.id,
@@ -52,6 +53,7 @@ export async function GET(request: Request) {
     scope: GOOGLE_OAUTH_SCOPE_STRING.split(" "),
     state,
     include_granted_scopes: true,
+    ...(loginHint ? { login_hint: loginHint } : {}),
   });
 
   return NextResponse.redirect(authUrl);

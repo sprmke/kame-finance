@@ -31,7 +31,7 @@ const SCHEDULE_DOT: Record<string, string> = {
 
 /** Desktop column template shared by the row and its group header. */
 export const DUE_ROW_GRID =
-  "md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_7.5rem_7.5rem_auto] md:items-center md:gap-4";
+  "md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(8.5rem,1fr)_minmax(7.5rem,7.5rem)_minmax(7.5rem,7.5rem)_10rem] md:items-center md:gap-4";
 
 type DueEntryCardProps = {
   entry: DueEntryListItem;
@@ -172,34 +172,39 @@ export function DueEntryCard({
       </div>
 
       <dl className="grid grid-cols-2 gap-3 text-sm md:contents">
-        <div className="md:text-right">
+        <div className="min-w-0 md:text-right">
           <dt className="text-xs text-muted-foreground md:sr-only">Minimum</dt>
-          <dd className="num text-muted-foreground">
+          <dd className="num tabular-nums text-muted-foreground">
             {displayDueAmount(entry.minimumDue)}
           </dd>
         </div>
-        <div className="md:text-right">
+        <div className="min-w-0 md:text-right">
           <dt className="text-xs text-muted-foreground md:sr-only">Total due</dt>
-          <dd className="num text-foreground">
+          <dd className="num tabular-nums text-foreground">
             {displayDueAmount(entry.totalDue)}
           </dd>
         </div>
       </dl>
 
-      <div className="flex items-center gap-2 md:justify-end">
+      <div className="flex items-center gap-2 md:w-full md:justify-end">
         <ViewPaymentReceiptButton
           layout="icon"
           count={paymentCount}
           disabled={!canViewPayment}
           onClick={canViewPayment ? onViewPayment : undefined}
-          className="size-11 text-muted-foreground md:size-8"
+          className="size-11 shrink-0 text-muted-foreground md:size-8"
         />
         {paid ? (
-          zeroBalance ? null : (
+          zeroBalance ? (
+            <span
+              className="hidden md:inline-block md:h-8 md:w-[7.5rem] md:shrink-0"
+              aria-hidden
+            />
+          ) : (
             <Button
               variant="outline"
               size="sm"
-              className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none"
+              className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none md:shrink-0"
               onClick={onMarkUnpaid}
               disabled={disabled}
             >
@@ -210,7 +215,7 @@ export function DueEntryCard({
         ) : (
           <Button
             size="sm"
-            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none"
+            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none md:shrink-0"
             onClick={onMarkPaid}
             disabled={disabled || awaitingStatement}
           >

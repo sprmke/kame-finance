@@ -68,6 +68,7 @@ type OverviewPeriodMissionProps = {
   remindersReady: number;
   remindersInWindow: number;
   unanalyzedCount: number;
+  className?: string;
 };
 
 function ProgressTrack({
@@ -158,6 +159,7 @@ export function OverviewPeriodMission({
   remindersReady,
   remindersInWindow,
   unanalyzedCount,
+  className,
 }: OverviewPeriodMissionProps) {
   const statementTotal =
     grossStatementDue > 0 ? grossStatementDue : totalPaid + outstandingDue;
@@ -236,8 +238,8 @@ export function OverviewPeriodMission({
     cardsComplete && outstandingDue <= 0 && attention.length === 0;
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-col gap-6 p-5 sm:p-6">
+    <Card className={cn("flex h-full flex-col overflow-hidden", className)}>
+      <div className="flex flex-1 flex-col gap-6 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -322,7 +324,7 @@ export function OverviewPeriodMission({
       </div>
 
       {attention.length > 0 ? (
-        <div className="border-t">
+        <div className="mt-auto border-t">
           <div className="flex items-center justify-between bg-muted/70 px-5 py-2.5 sm:px-6">
             <p className="text-eyebrow uppercase text-quiet">Needs attention</p>
             <span className="num text-xs text-muted-foreground">
@@ -362,7 +364,7 @@ export function OverviewPeriodMission({
           </ul>
         </div>
       ) : remindersInWindow > 0 ? (
-        <div className="flex items-center gap-2 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
+        <div className="mt-auto flex items-center gap-2 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
           <Bell className="size-4 shrink-0" />
           <span>
             {remindersInWindow} card

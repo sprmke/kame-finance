@@ -41,7 +41,7 @@
 
 ### Manual SOA upload
 
-1. Open a period on **SOA** and choose **Upload** (PDF or image).
+1. Open a period on **SOA**, open **More** (⋯), and choose **Upload SOA** (PDF or image).
 2. Kame Finance detects bank, card last-4, and statement month; AI fills gaps when parsers/OCR cannot.
 3. If the detected card is not in **Credit cards** yet, it is added automatically (due day from the SOA when available; set the PDF password later in Cards if Gmail unlock is needed).
 4. Multi-month periods attach to the matching month. A mismatch vs the current period asks to attach here or save the detected month.
@@ -49,7 +49,7 @@
 
 ### Manual SOA entry
 
-1. Open a period on **SOA** and choose **Add**.
+1. Open a period on **SOA**, open **More** (⋯), and choose **Add Statement**.
 2. Pick the credit card. Multi-month periods also ask which statement month.
 3. Enter statement date, due date, minimum due, and total due. Save with no transactions when only the summary is available.
 4. Optional transaction lines use the stored columns: date, description, amount, and category. Mark a line **Credit** (or describe it as a payment) so it reduces the balance. Total due then follows the lines and stays read-only. Minimum due stays editable, and cannot exceed total due.
@@ -65,7 +65,7 @@
 
 1. Open a period → **Transactions**.
 2. Search, filter by card/category/type, sort, or group by card or category.
-3. Change category in place (same control as statement detail); **Categorize with AI** in the header still applies to the period.
+3. Change category in place (same control as statement detail); **Categorize with AI** under the period header **More** (⋯) menu still applies to the period.
 
 ### SOA period analytics
 
@@ -75,7 +75,7 @@
 
 ## Reminders & schedule
 
-1. Open **Reminders** → **Schedule** (payment reminders + SOA Gmail check) and **Due dates** (cards in window)
+1. Open **Reminders** → **Schedule** first (payment reminders + SOA Gmail check), then **Due dates** (cards in window)
 2. Toggle a job, edit daily time, or run now
 3. Mark paid/unpaid on due cards; upload receipt from mark-paid flow
 4. Every due card shows minimum and total due (`-` until a statement amount exists) and a full-width schedule line for past due or when reminders start. **View payment** sits above **Mark paid** or **Mark unpaid** and stays disabled until a receipt is linked.

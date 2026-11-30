@@ -247,9 +247,14 @@ export function ConnectGoogleAccountDialog({
   }
 
   async function handleConnect() {
+    const reconnectAccount = reconnectAccountId
+      ? googleAccounts.find((account) => account.id === reconnectAccountId)
+      : null;
+    const loginHint = reconnectAccount?.email?.trim() || undefined;
     const result = await getLinkUrl.mutateAsync({
       callbackUrl: ROUTES.dashboard.settings,
       creditCardIds: selectedIds,
+      ...(loginHint ? { loginHint } : {}),
     });
     void utils.integrations.listGoogleAccounts.invalidate();
     window.location.href = result.url;

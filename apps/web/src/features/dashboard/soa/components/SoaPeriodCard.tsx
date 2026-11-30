@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  CalendarDays,
   Eye,
   FileText,
   MoreHorizontal,
@@ -26,7 +25,10 @@ import { formatPhpAmount } from "@/lib/utils/format-money";
 
 import { soaPeriodCardSubtitle, soaPeriodCardTitle } from "../lib/soa-utils";
 import { SoaPeriodTypeBadge } from "./SoaPeriodTypeBadge";
-import { type SoaPeriodRow } from "./SoaPeriodTable";
+import {
+  formatSoaPeriodCardsPaid,
+  type SoaPeriodRow,
+} from "./SoaPeriodTable";
 
 type SoaPeriodCardProps = {
   period: SoaPeriodRow;
@@ -43,15 +45,6 @@ function formatNextDue(ymd: string | null | undefined): string {
   });
 }
 
-function formatLastRun(at: Date | string | null | undefined): string | null {
-  if (!at) return null;
-  return new Date(at).toLocaleDateString("en-PH", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 export function SoaPeriodCard({
   period,
   onRerun,
@@ -60,7 +53,10 @@ export function SoaPeriodCard({
 }: SoaPeriodCardProps) {
   const title = soaPeriodCardTitle(period);
   const subtitle = soaPeriodCardSubtitle(period);
-  const lastRun = formatLastRun(period.lastRunAt);
+  const cardsPaid = formatSoaPeriodCardsPaid(
+    period.paidCardCount,
+    period.cardCount,
+  );
   const channels = [
     period.notifyTelegram ? "Telegram" : null,
     period.notifySlack ? "Slack" : null,
@@ -111,22 +107,33 @@ export function SoaPeriodCard({
         <div className="mb-3 flex size-8 items-center justify-center rounded-sm bg-accent text-accent-foreground">
           <FileText className="size-4" />
         </div>
-        <CardTitle className="line-clamp-2 min-h-10 leading-snug" title={title}>
+        <CardTitle className="line-clamp-2 leading-snug" title={title}>
           {title}
         </CardTitle>
-        <p
-          className="mt-1 line-clamp-1 h-4 text-xs leading-4 text-muted-foreground"
-          title={subtitle ?? undefined}
-          aria-hidden={!subtitle}
-        >
-          {subtitle ?? "\u00A0"}
-        </p>
+        {subtitle ? (
+          <p
+            className="mt-1 line-clamp-1 text-xs leading-4 text-muted-foreground"
+            title={subtitle}
+          >
+            {subtitle}
+          </p>
+        ) : null}
         <div className="mt-2 flex min-h-[22px] flex-wrap items-center gap-1.5">
           <SoaPeriodTypeBadge
             mode={period.mode}
             withinRangeLabel={period.withinRangeLabel}
           />
-          <StatusBadge label={`${period.cardCount} cards`} variant="muted" />
+          <StatusBadge
+            label={
+              period.cardCount > 0 ? `${cardsPaid} paid` : "No cards"
+            }
+            variant={
+              period.cardCount > 0 &&
+              period.paidCardCount >= period.cardCount
+                ? "success"
+                : "muted"
+            }
+          />
         </div>
       </CardHeader>
 
@@ -151,19 +158,6 @@ export function SoaPeriodCard({
             <StatusBadge key={label} label={label} variant="muted" />
           ))}
         </div>
-
-        <p className="flex min-h-4 items-center gap-1.5 text-xs text-muted-foreground">
-          {lastRun ? (
-            <>
-              <CalendarDays className="size-3.5 shrink-0" />
-              <span>Last run {lastRun}</span>
-            </>
-          ) : (
-            <span className="invisible" aria-hidden>
-              Last run placeholder
-            </span>
-          )}
-        </p>
 
         <Button asChild className="mt-auto w-full" variant="secondary">
           <Link href={ROUTES.dashboard.soaPeriod(period.id)}>

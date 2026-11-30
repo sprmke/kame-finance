@@ -4,6 +4,10 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { api } from "@/lib/api/client";
+import {
+  toastErrorUnlessGoogleReconnect,
+  toastOrOpenGoogleReconnect,
+} from "@/lib/auth/toast-unless-google-reconnect";
 
 import type { RunSoaSettled } from "../components/RunSoaDialog";
 import {
@@ -42,7 +46,10 @@ export function useSoaRunDialog(options: UseSoaRunDialogOptions = {}) {
       if (!result.ok) {
         setRunErrorMessage(result.message ?? "SOA run failed");
         setRunSettled("error");
-        toast.error(result.message ?? "SOA run failed", { duration: 15000 });
+        toastOrOpenGoogleReconnect(result.message, {
+          duration: 15000,
+          fallback: "SOA run failed",
+        });
         return;
       }
 
@@ -67,7 +74,7 @@ export function useSoaRunDialog(options: UseSoaRunDialogOptions = {}) {
     onError: (error) => {
       setRunErrorMessage(error.message);
       setRunSettled("error");
-      toast.error(error.message);
+      toastErrorUnlessGoogleReconnect(error);
     },
   });
 

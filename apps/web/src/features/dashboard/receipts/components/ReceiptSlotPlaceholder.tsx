@@ -156,7 +156,7 @@ export function ReceiptSlotPlaceholder({
       <div className="mt-auto flex gap-2 border-t bg-muted/50 p-2.5">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           className="min-h-11 flex-1 sm:min-h-8"
           disabled={!hasSoa}
@@ -172,7 +172,7 @@ export function ReceiptSlotPlaceholder({
         </Button>
         <Button
           type="button"
-          variant={slot.paid ? "outline" : "default"}
+          variant="outline"
           size="sm"
           className="min-h-11 flex-1 sm:min-h-8"
           disabled={uploadDisabled}

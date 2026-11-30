@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils/cn";
 import { formatPhpAmount } from "@/lib/utils/format-money";
 
 import type { CategorySpendRow } from "../lib/category-analytics";
@@ -45,7 +46,7 @@ export function SoaPeriodSpendByCategoryCard({
 }: SoaPeriodSpendByCategoryCardProps) {
   const wide = layout === "wide";
   return (
-    <Card className={className}>
+    <Card className={cn("flex h-full flex-col", className)}>
       <CardHeader className="flex-row items-baseline justify-between space-y-0 pb-2">
         <CardTitle>Spend by category</CardTitle>
         {wide ? (
@@ -57,8 +58,8 @@ export function SoaPeriodSpendByCategoryCard({
       <CardContent
         className={
           wide
-            ? "grid gap-6 md:grid-cols-[minmax(0,260px)_1fr] md:items-center"
-            : undefined
+            ? "grid flex-1 gap-6 md:grid-cols-[minmax(0,260px)_1fr] md:items-center"
+            : "flex-1"
         }
       >
         <CategorySpendDonut
@@ -115,11 +116,11 @@ export function SoaPeriodSummaryCard({
   className,
 }: SoaPeriodSummaryCardProps) {
   return (
-    <Card className={className}>
+    <Card className={cn("flex h-full flex-col", className)}>
       <CardHeader className="pb-2">
         <CardTitle>Period summary</CardTitle>
       </CardHeader>
-      <CardContent className="text-sm">
+      <CardContent className="flex flex-1 flex-col text-sm">
         <SummaryRow label="Total due" value={formatPhpAmount(grossStatementDue)} />
         {outstandingDue > 0 ? (
           <SummaryRow
@@ -130,7 +131,7 @@ export function SoaPeriodSummaryCard({
         <SummaryRow label="Total paid" value={formatPhpAmount(totalPaid)} />
         <SummaryRow label="Next due" value={formatNextDue(nextDueYmd)} />
 
-        <div className="hidden sm:block">
+        <div className="mt-auto hidden sm:block">
           <div className="my-2 border-t" />
           <SummaryRow
             label="Minimum due"

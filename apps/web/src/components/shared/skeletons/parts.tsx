@@ -72,9 +72,9 @@ export function SkeletonPageActions({ count = 1 }: { count?: number }) {
 }
 
 /**
- * Mirrors `PageActionBar`: secondary actions are inline from `lg`, and collapse
- * into the “More actions” icon button below it. The primary action is always
- * visible and is 44px tall on mobile, 36px from `lg`.
+ * Mirrors `PageActionBar`: one primary action stays visible; any secondary
+ * actions collapse into the “More actions” icon button. Primary is 44px tall
+ * on mobile, 36px from `lg`.
  */
 export function PageActionBarSkeleton({
   secondaryCount = 0,
@@ -86,17 +86,7 @@ export function PageActionBarSkeleton({
   return (
     <div className="flex w-full min-w-0 items-center justify-end gap-2 sm:w-auto">
       {secondaryCount > 0 ? (
-        <>
-          <div className="hidden items-center gap-1.5 lg:flex">
-            {Array.from({ length: secondaryCount }).map((_, i) => (
-              <Skeleton
-                key={i}
-                className={cn("h-9 rounded-md", i % 2 === 0 ? "w-32" : "w-28")}
-              />
-            ))}
-          </div>
-          <Skeleton className="h-11 w-11 shrink-0 rounded-md lg:hidden" />
-        </>
+        <Skeleton className="size-11 shrink-0 rounded-md lg:size-9" />
       ) : null}
       <Skeleton
         className={cn("h-11 shrink-0 rounded-md lg:h-9", primaryWidth)}
@@ -284,8 +274,8 @@ function OverviewMetricSkeleton({
 
 export function OverviewPeriodMissionSkeleton() {
   return (
-    <Card className="overflow-hidden">
-      <div className="flex flex-col gap-6 p-5 sm:p-6">
+    <Card className="flex h-full flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col gap-6 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <div className="flex items-center gap-2">
@@ -317,7 +307,7 @@ export function OverviewPeriodMissionSkeleton() {
         </div>
       </div>
 
-      <div className="border-t">
+      <div className="mt-auto border-t">
         <div className="flex items-center justify-between bg-muted/70 px-5 py-2.5 sm:px-6">
           <p className="text-eyebrow uppercase text-quiet">Needs attention</p>
           <Skeleton className="h-3 w-3" />
@@ -400,7 +390,7 @@ export function SpendByCategoryCardSkeleton({
 }) {
   const wide = layout === "wide";
   return (
-    <Card className={className}>
+    <Card className={cn("flex h-full flex-col", className)}>
       <CardHeader className="flex-row items-baseline justify-between space-y-0 pb-2">
         <CardTitle>{title}</CardTitle>
         {wide ? <Skeleton className="h-4 w-20" /> : null}
@@ -408,8 +398,8 @@ export function SpendByCategoryCardSkeleton({
       <CardContent
         className={
           wide
-            ? "grid gap-6 md:grid-cols-[minmax(0,260px)_1fr] md:items-center"
-            : undefined
+            ? "grid flex-1 gap-6 md:grid-cols-[minmax(0,260px)_1fr] md:items-center"
+            : "flex-1"
         }
       >
         <CategoryDonutSkeleton />
@@ -437,16 +427,16 @@ export function PeriodSummaryCardSkeleton({
   title?: string;
 }) {
   return (
-    <Card className={className}>
+    <Card className={cn("flex h-full flex-col", className)}>
       <CardHeader className="pb-2">
         <CardTitle>{title}</CardTitle>
       </CardHeader>
-      <CardContent className="text-sm">
+      <CardContent className="flex flex-1 flex-col text-sm">
         <SummaryRowSkeleton />
         <SummaryRowSkeleton />
         <SummaryRowSkeleton />
         <SummaryRowSkeleton />
-        <div className="hidden sm:block">
+        <div className="mt-auto hidden sm:block">
           <div className="my-2 border-t" />
           <SummaryRowSkeleton />
           <SummaryRowSkeleton />
@@ -838,7 +828,6 @@ export function SoaPeriodCardSkeleton() {
           <Skeleton className="h-5 w-16 rounded-xs" />
           <Skeleton className="h-5 w-12 rounded-xs" />
         </div>
-        <Skeleton className="h-4 w-28" />
         <Skeleton className="mt-auto h-9 w-full rounded-sm" />
       </CardContent>
     </Card>
@@ -867,7 +856,6 @@ export function SoaPeriodTableSkeleton({ rows = 7 }: { rows?: number }) {
             <TableHead className="text-right">Outstanding</TableHead>
             <TableHead>Next due</TableHead>
             <TableHead>Channels</TableHead>
-            <TableHead>Last run</TableHead>
             <TableHead className="w-[52px]" />
           </TableRow>
         </TableHeader>
@@ -884,7 +872,7 @@ export function SoaPeriodTableSkeleton({ rows = 7 }: { rows?: number }) {
                 <Skeleton className="h-5 w-16 rounded-full" />
               </TableCell>
               <TableCell>
-                <Skeleton className="ml-auto h-4 w-6" />
+                <Skeleton className="ml-auto h-4 w-10" />
               </TableCell>
               <TableCell>
                 <Skeleton className="ml-auto h-4 w-20" />
@@ -897,9 +885,6 @@ export function SoaPeriodTableSkeleton({ rows = 7 }: { rows?: number }) {
                   <Skeleton className="h-5 w-10 rounded-full" />
                   <Skeleton className="h-5 w-12 rounded-full" />
                 </div>
-              </TableCell>
-              <TableCell>
-                <Skeleton className="h-4 w-28" />
               </TableCell>
               <TableCell>
                 <Skeleton className="h-8 w-8 rounded-md" />
