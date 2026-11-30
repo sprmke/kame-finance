@@ -1,0 +1,40 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, test } from "bun:test";
+
+const UI = join(import.meta.dir);
+
+function read(name: string): string {
+  return readFileSync(join(UI, name), "utf8");
+}
+
+describe("Stripe UI primitives", () => {
+  test("badge variants use tone tokens instead of hard-coded emerald/amber", () => {
+    const badge = read("badge.tsx");
+    expect(badge).toContain("bg-tone-brand-bg");
+    expect(badge).toContain("bg-tone-success-bg");
+    expect(badge).toContain("bg-tone-danger-bg");
+    expect(badge).toContain("bg-tone-warning-bg");
+    expect(badge).toContain("bg-tone-orange-bg");
+    expect(badge).not.toContain("bg-emerald-");
+    expect(badge).not.toContain("bg-amber-");
+  });
+
+  test("button focus ring and radii follow the Stripe geometry", () => {
+    const button = read("button.tsx");
+    expect(button).toContain("rounded-sm");
+    expect(button).toContain("--focus-ring");
+    expect(button).toContain("duration-240");
+    expect(button).toContain("ease-stripe-button");
+    expect(button).toContain("loading");
+
+  });
+
+  test("dialog footer uses the muted band that reaches the card edge", () => {
+    const dialog = read("dialog.tsx");
+    expect(dialog).toContain("bg-muted/70");
+    expect(dialog).toContain("!-mb-6");
+    expect(dialog).toContain("border-t");
+  });
+});
