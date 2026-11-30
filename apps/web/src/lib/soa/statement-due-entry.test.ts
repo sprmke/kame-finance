@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import {
+  resolveDueEntryForStatement,
   resolveUnpaidDueEntryForStatement,
   shouldOfferStatementPayNow,
   type StatementDueEntryRow,
@@ -70,5 +71,24 @@ describe("statement-due-entry", () => {
       true,
     );
     expect(offer).toEqual({ show: false });
+  });
+
+  it("does not resolve a prior cycle whose due date falls in this statement month", () => {
+    const november = {
+      issuerId: "metrobank",
+      cardLast4: "7732",
+      dueDateYmd: "2026-12-03",
+      statementMonth: 11,
+      statementYear: 2026,
+    };
+    const octoberDue = due({
+      id: "due-oct",
+      issuerId: "metrobank",
+      cardLast4: "7732",
+      dueDateYmd: "2026-11-03",
+      statementPeriodKey: "2026-10",
+      paidAt: new Date("2026-10-19"),
+    });
+    expect(resolveDueEntryForStatement(november, [octoberDue])).toBeUndefined();
   });
 });

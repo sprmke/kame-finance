@@ -48,8 +48,8 @@ function dueMatchesStatement(
   ) {
     return false;
   }
-  if (due.statementPeriodKey === periodKey) return true;
-  return due.dueDateYmd.slice(0, 7) === periodKey;
+  // Billing month only — due-date month would steal prior-cycle receipts.
+  return due.statementPeriodKey === periodKey;
 }
 
 function byNewest<T extends StatementReceiptLink>(left: T, right: T): number {
@@ -90,8 +90,7 @@ export function receiptsForStatement<T extends StatementReceiptLink>(
         return false;
       }
       if (!bankAligns(receipt.bankDetected, statement.issuerId)) return false;
-      if (receipt.statementPeriodKey === periodKey) return true;
-      return receipt.dueDateYmd?.slice(0, 7) === periodKey;
+      return receipt.statementPeriodKey === periodKey;
     })
     .sort(byNewest);
 }

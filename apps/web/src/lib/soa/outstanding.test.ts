@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import { computeOutstandingTotals } from "./outstanding";
+import {
+  computeOutstandingTotals,
+  resolvePaymentForStatement,
+} from "./outstanding";
 
 describe("computeOutstandingTotals", () => {
   test("counts distinct cards in a period, not duplicate statement rows", () => {
@@ -73,5 +76,33 @@ describe("computeOutstandingTotals", () => {
     expect(totals.cardCount).toBe(1);
     expect(totals.grossStatementDue).toBeCloseTo(31785.87, 2);
     expect(totals.totalDue).toBeCloseTo(31785.87, 2);
+  });
+
+  test("does not resolve payment from a prior cycle due in this calendar month", () => {
+    const payment = resolvePaymentForStatement(
+      {
+        issuerId: "rcbc",
+        cardLast4: "9001",
+        statementMonth: 11,
+        statementYear: 2026,
+        totalDue: "0.00",
+        minimumDue: "0.00",
+        dueDateYmd: "2026-12-04",
+      },
+      [
+        {
+          issuerId: "rcbc",
+          cardLast4: "9001",
+          dueDateYmd: "2026-11-03",
+          paidAt: new Date("2026-10-19"),
+          paidAmount: "61,170.00",
+          totalDue: "61,170.00",
+          minimumDue: "1,836.00",
+          statementPeriodKey: "2026-10",
+        },
+      ],
+    );
+
+    expect(payment).toBeNull();
   });
 });

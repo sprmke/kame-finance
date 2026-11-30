@@ -5,6 +5,7 @@ import { parseDueDateToYmd } from "@/lib/due/parse-due-date";
 import { formatInterestCharges } from "@/lib/soa/interest-charges";
 import { dueEntryKey } from "@/lib/soa/outstanding";
 import { dueStatementAmountKey } from "@/lib/soa/due-statement-match";
+import { isZeroBalanceStatement } from "@/lib/soa/paid-status";
 import { db } from "@/lib/db";
 import { creditCards, dueEntries } from "@/lib/db/schema";
 
@@ -129,10 +130,22 @@ export const dueEntryUpsertService = {
           ? expectedByCardMonth.get(`${card.id}:${ymd.slice(0, 7)}`)
           : undefined);
 
+      const zeroBalance = isZeroBalanceStatement({
+        totalDue: r.totalDue,
+        minimumDue: r.minimumDue,
+      });
+
       if (!existing) {
         const [inserted] = await db
           .insert(dueEntries)
-          .values({ userId, ...values })
+          .values({
+            userId,
+            ...values,
+            // Zero due needs no payment receipt — mark paid without linking one.
+            ...(zeroBalance
+              ? { paidAt: new Date(), paidAmount: "0.00" }
+              : {}),
+          })
           .returning();
         byKey.set(key, inserted!);
         if (card?.id) cardsWithSoaUpsert.add(card.id);
@@ -144,13 +157,19 @@ export const dueEntryUpsertService = {
       if (existing.source === "expected") convertedExpectedIds.add(existing.id);
       if (existing.dueDateYmd !== ymd || existing.paidAt) calendarDirty = true;
 
+      const paidAt =
+        existing.paidAt ?? (zeroBalance ? new Date() : null);
+      const paidAmount =
+        existing.paidAmount ?? (zeroBalance ? "0.00" : null);
+
       await db
         .update(dueEntries)
         .set({
           ...values,
-          paidAt: existing.paidAt,
-          paidAmount: existing.paidAmount,
-          receiptId: existing.receiptId,
+          paidAt,
+          paidAmount,
+          // Zero-balance cycles need no payment proof — drop any prior-cycle link.
+          receiptId: zeroBalance ? null : existing.receiptId,
         })
         .where(
           and(eq(dueEntries.id, existing.id), eq(dueEntries.userId, userId)),

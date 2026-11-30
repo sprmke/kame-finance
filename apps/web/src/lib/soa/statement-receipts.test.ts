@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import type { StatementDueEntryRow } from "./statement-due-entry";
 import {
@@ -104,5 +104,66 @@ describe("receiptsForStatement", () => {
       "2026-09-22T00:00:00.000Z",
       "2026-09-18T00:00:00.000Z",
     ]);
+  });
+
+  it("does not attach a prior-cycle receipt when the new SOA is zero balance", () => {
+    const novemberStatement = {
+      issuerId: "metrobank",
+      cardLast4: "7732",
+      dueDateYmd: "2026-12-03",
+      statementMonth: 11,
+      statementYear: 2026,
+    };
+    const octoberDue = due({
+      id: "due-oct",
+      issuerId: "metrobank",
+      cardLast4: "7732",
+      dueDateYmd: "2026-11-03",
+      statementPeriodKey: "2026-10",
+      paidAt: new Date("2026-10-19"),
+    });
+    const novemberDue = due({
+      id: "due-nov",
+      issuerId: "metrobank",
+      cardLast4: "7732",
+      dueDateYmd: "2026-12-03",
+      statementPeriodKey: "2026-11",
+      paidAt: new Date("2026-11-12"),
+    });
+    const octoberReceipt = receipt({
+      dueEntryId: "due-oct",
+      parsedCardLast4: "7732",
+      statementPeriodKey: "2026-10",
+      dueDateYmd: "2026-11-03",
+      createdAt: "2026-10-19T00:00:00.000Z",
+    });
+
+    const result = receiptsForStatement(
+      novemberStatement,
+      [octoberDue, novemberDue],
+      [octoberReceipt],
+    );
+
+    expect(result).toEqual([]);
+  });
+
+  it("does not match an unlinked receipt by due-date month alone", () => {
+    const novemberStatement = {
+      issuerId: "rcbc",
+      cardLast4: "9001",
+      dueDateYmd: "2026-12-04",
+      statementMonth: 11,
+      statementYear: 2026,
+    };
+    const result = receiptsForStatement(novemberStatement, [], [
+      receipt({
+        dueEntryId: null,
+        parsedCardLast4: "9001",
+        bankDetected: "RCBC",
+        statementPeriodKey: null,
+        dueDateYmd: "2026-11-03",
+      }),
+    ]);
+    expect(result).toEqual([]);
   });
 });

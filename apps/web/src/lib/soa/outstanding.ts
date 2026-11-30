@@ -104,8 +104,8 @@ export function resolvePaymentForStatement(
   );
 
   for (const due of paidForCard) {
+    // Billing month only — due-date month wrongly pulls the prior cycle.
     if (due.statementPeriodKey === statementPeriodKey) return due;
-    if (due.dueDateYmd.slice(0, 7) === statementPeriodKey) return due;
   }
 
   return null;
