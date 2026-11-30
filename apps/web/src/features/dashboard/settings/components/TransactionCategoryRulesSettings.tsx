@@ -81,7 +81,7 @@ export function TransactionCategoryRulesSettings() {
             type="submit"
             disabled={createRule.isPending || !keyword.trim()}
           >
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="size-4" />
             Add
           </Button>
         </form>
@@ -91,7 +91,7 @@ export function TransactionCategoryRulesSettings() {
         ) : !rules?.length ? (
           <p className="text-sm text-muted-foreground">No custom rules yet.</p>
         ) : (
-          <ul className="max-h-80 divide-y divide-border/60 overflow-y-auto rounded-lg border border-border/80">
+          <ul className="max-h-80 divide-y divide-border/60 overflow-y-auto rounded-md border border-border">
             {rules.map((rule) => (
               <li
                 key={rule.id}

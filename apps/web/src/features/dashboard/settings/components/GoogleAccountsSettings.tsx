@@ -110,7 +110,7 @@ function CreditCardLinkChecklist({
   }
 
   return (
-    <ul className="overflow-y-auto p-3 space-y-2 max-h-56 rounded-lg border border-border">
+    <ul className="overflow-y-auto p-3 space-y-2 max-h-56 rounded-md border border-border">
       {activeCards.map((card) => {
         const checked = selectedIds.includes(card.id);
         const inputId = `${idPrefix}-${card.id}`;
@@ -431,7 +431,7 @@ export function GoogleAccountsSettings() {
             {googleAccounts!.map((account) => (
               <li
                 key={account.id}
-                className="flex flex-wrap gap-3 justify-between items-center p-3 rounded-lg border border-border"
+                className="flex flex-wrap gap-3 justify-between items-center p-3 rounded-md border border-border"
               >
                 <div className="space-y-1 min-w-0">
                   <p className="text-sm font-medium truncate">

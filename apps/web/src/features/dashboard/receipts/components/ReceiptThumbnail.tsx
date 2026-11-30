@@ -71,10 +71,10 @@ export function ReceiptThumbnail({
   }, [receiptId, isPdf]);
 
   const shellClass = cn(
-    "flex shrink-0 items-center justify-center overflow-hidden bg-muted/30",
+    "flex shrink-0 items-center justify-center overflow-hidden bg-muted",
     layout === "cover"
-      ? "relative aspect-[4/3] w-full border-b border-border/80"
-      : "absolute inset-0 h-full w-full border-r border-border/80",
+      ? "relative aspect-[4/3] w-full border-b"
+      : "absolute inset-y-3 left-3 right-0 rounded-sm border",
     className,
   );
 
@@ -84,7 +84,7 @@ export function ReceiptThumbnail({
         <ThumbnailSkeleton layout={layout} />
       ) : isPdf ? (
         <div className="flex flex-col items-center gap-1 p-2 text-muted-foreground">
-          <FileText className="h-6 w-6" />
+          <FileText className="size-6 text-quiet" />
           <span className="text-[10px] font-medium">PDF</span>
         </div>
       ) : failed || !src ? (
@@ -113,7 +113,7 @@ export function ReceiptThumbnail({
         onClick={onClick}
         className={cn(
           shellClass,
-          "group transition hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "group transition hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
         )}
         aria-label={`View ${alt}`}
       >

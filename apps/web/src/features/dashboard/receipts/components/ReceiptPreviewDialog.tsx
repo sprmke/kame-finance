@@ -60,13 +60,16 @@ function DetailRow({
   emphasize?: boolean;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span
-        className={cn("text-right tabular-nums", emphasize && "font-semibold")}
+    <div className="flex items-start justify-between gap-3 py-2 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          "num text-right text-foreground",
+          emphasize && "font-medium",
+        )}
       >
         {value}
-      </span>
+      </dd>
     </div>
   );
 }
@@ -132,30 +135,30 @@ export function ReceiptPreviewDialog({
         showCloseButton={false}
         className="flex h-[min(92dvh,900px)] max-h-[92dvh] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:w-full sm:p-0"
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border px-4 sm:px-5">
-          <DialogTitle className="min-w-0 flex-1 truncate text-left font-display text-base font-semibold leading-none">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4 sm:px-5">
+          <DialogTitle className="min-w-0 flex-1 truncate text-left text-title leading-none">
             {title}
           </DialogTitle>
           <div className="flex shrink-0 items-center gap-0.5">
             {fileUrl ? (
               <>
-                <Button asChild variant="ghost" size="icon" className="h-9 w-9">
+                <Button asChild variant="ghost" size="icon" className="size-9 text-muted-foreground">
                   <a href={fileUrl} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="h-4 w-4" />
+                    <ExternalLink />
                     <span className="sr-only">Open in new tab</span>
                   </a>
                 </Button>
-                <Button asChild variant="ghost" size="icon" className="h-9 w-9">
+                <Button asChild variant="ghost" size="icon" className="size-9 text-muted-foreground">
                   <a href={fileUrl} download={title}>
-                    <Download className="h-4 w-4" />
+                    <Download />
                     <span className="sr-only">Download</span>
                   </a>
                 </Button>
               </>
             ) : null}
             <DialogClose asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <X className="h-4 w-4" />
+              <Button variant="ghost" size="icon" className="size-9 text-muted-foreground">
+                <X />
                 <span className="sr-only">Close</span>
               </Button>
             </DialogClose>
@@ -165,7 +168,7 @@ export function ReceiptPreviewDialog({
         {receipt ? (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-              <div className="relative h-[min(42dvh,520px)] min-h-0 shrink-0 overflow-hidden border-b border-border bg-muted/20 max-sm:max-h-[42dvh] lg:h-full lg:max-h-full lg:min-h-0 lg:flex-1 lg:border-b-0 lg:border-r">
+              <div className="relative h-[min(42dvh,520px)] min-h-0 shrink-0 overflow-hidden border-b bg-muted max-sm:max-h-[42dvh] lg:h-full lg:max-h-full lg:min-h-0 lg:flex-1 lg:border-b-0 lg:border-r dark:bg-navy-900">
                 <ReceiptImageCarousel
                   slides={slides}
                   index={imageIndex}
@@ -175,7 +178,7 @@ export function ReceiptPreviewDialog({
               </div>
 
               <div className="flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain lg:w-[380px] lg:shrink-0">
-                <div className="space-y-5 p-4 sm:p-5">
+                <div className="space-y-6 p-4 sm:p-5">
                   <section className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge
@@ -200,8 +203,8 @@ export function ReceiptPreviewDialog({
                   </section>
 
                   <section className="space-y-2">
-                    <h3 className="text-sm font-semibold">Card</h3>
-                    <div className="space-y-1.5 rounded-lg border border-border/80 bg-muted/10 p-3">
+                    <h3 className="text-eyebrow">Card</h3>
+                    <dl className="divide-y border-y">
                       <DetailRow
                         label="Card"
                         value={receiptCardLabel(receipt)}
@@ -223,18 +226,18 @@ export function ReceiptPreviewDialog({
                         value={receipt.totalDue ?? "—"}
                         emphasize
                       />
-                    </div>
+                    </dl>
                   </section>
 
                   {coverage ? (
                     <section className="space-y-2">
-                      <h3 className="text-sm font-semibold">Payment</h3>
-                      <div className="space-y-2 rounded-lg border border-border/80 bg-muted/10 p-3">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-display text-lg font-semibold tabular-nums">
+                      <h3 className="text-eyebrow">Payment</h3>
+                      <div className="space-y-3 rounded-md border p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="num text-[28px] font-light leading-none tracking-[-0.02em] text-foreground">
                             <span>{coverage.paidLabel}</span>
                             {coverage.totalLabel !== "—" && (
-                              <span className="text-sm font-medium text-muted-foreground">
+                              <span className="text-sm font-normal tracking-normal text-muted-foreground">
                                 {" "}
                                 / {coverage.totalLabel}
                               </span>
@@ -246,12 +249,12 @@ export function ReceiptPreviewDialog({
                           />
                         </div>
                         {coverage.totalDue > 0 && (
-                          <div className="h-1.5 overflow-hidden rounded-full bg-primary/15">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-muted dark:bg-navy-900">
                             <div
                               className={cn(
-                                "h-full rounded-full transition-all",
+                                "h-full rounded-full transition-[width] duration-500 ease-out-quart",
                                 coverage.coverageLabel === "full"
-                                  ? "bg-[hsl(var(--success))]"
+                                  ? "bg-success"
                                   : coverage.coverageLabel === "minimum"
                                     ? "bg-primary"
                                     : "bg-destructive",
@@ -265,7 +268,7 @@ export function ReceiptPreviewDialog({
                   ) : null}
 
                   <section className="space-y-2">
-                    <h3 className="text-sm font-semibold">AI validation</h3>
+                    <h3 className="text-eyebrow">AI validation</h3>
                     <ReceiptValidationChecklist
                       receipt={receipt}
                       alwaysExpanded
@@ -274,9 +277,10 @@ export function ReceiptPreviewDialog({
                 </div>
 
                 {(canMarkPaid && onMarkPaid) || onRevalidate || onDelete ? (
-                  <div className="mt-auto flex flex-wrap gap-2 border-t border-border p-4 sm:p-5">
+                  <div className="mt-auto flex flex-wrap gap-2 border-t bg-muted/50 px-4 py-3 sm:px-5">
                     {canMarkPaid && onMarkPaid ? (
                       <Button
+                        size="sm"
                         disabled={isMarkPaidPending || isRevalidatePending}
                         onClick={() => onMarkPaid(receipt.id)}
                       >
@@ -286,25 +290,27 @@ export function ReceiptPreviewDialog({
                     {onRevalidate ? (
                       <Button
                         variant="outline"
+                        size="sm"
                         disabled={isRevalidatePending || isMarkPaidPending}
                         onClick={() => onRevalidate(receipt.id)}
                       >
                         {isRevalidatePending ? (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <Loader2 className="animate-spin" />
                         ) : (
-                          <Sparkles className="mr-2 h-4 w-4" />
+                          <Sparkles />
                         )}
                         Re-validate with AI
                       </Button>
                     ) : null}
                     {onDelete ? (
                       <Button
-                        variant="outline"
-                        className="text-destructive hover:text-destructive"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive sm:ml-auto"
                         disabled={isRevalidatePending}
                         onClick={() => onDelete(activeImage ?? receipt)}
                       >
-                        <Trash2 className="mr-2 h-4 w-4" />
+                        <Trash2 />
                         Remove
                       </Button>
                     ) : null}

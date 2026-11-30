@@ -66,7 +66,7 @@ export function CustomTransactionCategoriesSettings() {
               type="submit"
               disabled={createCategory.isPending || label.trim().length < 2}
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="size-4" />
               Add
             </Button>
           </form>
@@ -78,7 +78,7 @@ export function CustomTransactionCategoriesSettings() {
               No custom categories.
             </p>
           ) : (
-            <ul className="divide-y divide-border/60 rounded-lg border border-border/80">
+            <ul className="divide-y divide-border/60 rounded-md border border-border">
               {customCategories.map((category) => (
                 <li
                   key={category.id}

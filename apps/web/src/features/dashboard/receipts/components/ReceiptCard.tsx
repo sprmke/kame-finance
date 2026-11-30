@@ -76,66 +76,66 @@ export function ReceiptCard({
   const totalLabel = coverage?.totalLabel ?? receipt.totalDue ?? null;
 
   return (
-    <Card className="relative overflow-hidden border-border/80 shadow-sm">
+    <Card className="group relative overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-sm">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-0.5 top-0.5 z-10 h-11 w-11 shrink-0"
+            className="absolute right-2 top-2 z-10 size-11 shrink-0 text-muted-foreground sm:size-8"
             aria-label="Receipt actions"
           >
-            <MoreVertical className="h-4 w-4" />
+            <MoreVertical />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            className="min-h-11"
+            className="min-h-11 sm:min-h-0"
             onClick={() => onView(receipt)}
           >
-            <Eye className="mr-2 h-4 w-4" />
+            <Eye className="size-4" />
             View
           </DropdownMenuItem>
           {onCardInfo ? (
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-11 sm:min-h-0"
               onSelect={() => onCardInfo(receipt)}
             >
-              <CreditCard className="mr-2 h-4 w-4" />
+              <CreditCard className="size-4" />
               Card info
             </DropdownMenuItem>
           ) : null}
           {onAddReceipt ? (
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-11 sm:min-h-0"
               disabled={addReceiptDisabled}
               onSelect={() => onAddReceipt(receipt)}
             >
-              <Upload className="mr-2 h-4 w-4" />
+              <Upload className="size-4" />
               Add receipt
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem
-            className="min-h-11"
+            className="min-h-11 sm:min-h-0"
             disabled={isRevalidatePending}
             onClick={() => onRevalidate(receipt)}
           >
-            <Sparkles className="mr-2 h-4 w-4" />
+            <Sparkles className="size-4" />
             Re-validate with AI
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="min-h-11 text-destructive focus:text-destructive"
+            className="min-h-11 text-destructive focus:text-destructive sm:min-h-0"
             onClick={() => onDelete(receipt)}
           >
-            <Trash2 className="mr-2 h-4 w-4" />
+            <Trash2 className="size-4" />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <div className="flex min-h-[7.5rem] items-stretch sm:min-h-[8rem]">
-        <div className="relative w-[5.25rem] shrink-0 self-stretch sm:w-24">
+      <div className="flex min-h-[8rem] items-stretch">
+        <div className="relative w-[5.5rem] shrink-0 self-stretch sm:w-24">
           <ReceiptThumbnail
             receiptId={previewId}
             fileName={thumbnailFileName ?? receipt.originalFileName}
@@ -146,7 +146,7 @@ export function ReceiptCard({
             onClick={() => onView(receipt)}
           />
           {imageCount > 1 ? (
-            <span className="pointer-events-none absolute bottom-1.5 left-1.5 z-10 rounded-full bg-foreground/85 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-background">
+            <span className="num pointer-events-none absolute bottom-4 left-4 z-10 rounded-xs bg-neutral-990/80 px-1.5 py-0.5 text-[10px] font-medium text-white">
               {imageCount}
             </span>
           ) : null}
@@ -155,7 +155,7 @@ export function ReceiptCard({
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 pr-12">
           <div className="min-w-0 space-y-0.5">
             <h3
-              className="truncate font-display text-sm font-semibold leading-snug"
+              className="truncate text-sm font-medium leading-snug text-foreground"
               title={title}
             >
               {title}
@@ -165,7 +165,7 @@ export function ReceiptCard({
                 {cardLabel}
               </p>
             ) : null}
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {dueDate
                 ? `Due ${dueDate}`
                 : formatReceiptDate(new Date(receipt.createdAt))}
@@ -194,17 +194,17 @@ export function ReceiptCard({
           </div>
 
           <div className="mt-auto space-y-1">
-            <p className="font-display text-base font-semibold tabular-nums leading-none">
+            <p className="num text-xl font-light leading-none tracking-[-0.01em] text-foreground">
               <span>{paidLabel}</span>
               {totalLabel && totalLabel !== "—" ? (
-                <span className="text-sm font-medium text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {" "}
                   / {totalLabel}
                 </span>
               ) : null}
             </p>
             {receipt.minimumDue && receipt.minimumDue !== "—" ? (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="num text-xs text-muted-foreground">
                 Min {receipt.minimumDue}
               </p>
             ) : null}

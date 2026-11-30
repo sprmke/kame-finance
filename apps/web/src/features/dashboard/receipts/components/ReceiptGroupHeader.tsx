@@ -16,17 +16,17 @@ const PAID_STATUS_CONFIG: Record<
 > = {
   all_paid: {
     Icon: CheckCircle2,
-    className: "text-[hsl(var(--success))]",
+    className: "text-tone-success-fg",
     label: "All paid",
   },
   partial: {
     Icon: Clock3,
-    className: "text-[hsl(var(--warning))]",
+    className: "text-tone-warning-fg",
     label: "Partially paid",
   },
   unpaid: {
     Icon: AlertCircle,
-    className: "text-[hsl(var(--warning))]",
+    className: "text-tone-warning-fg",
     label: "Unpaid",
   },
 };
@@ -43,7 +43,11 @@ export function ReceiptGroupHeader({
   paidSummary,
 }: ReceiptGroupHeaderProps) {
   if (!showPaidSummary || !paidSummary || paidSummary.totalCount === 0) {
-    return <h2 className="font-display text-lg font-semibold">{label}</h2>;
+    return (
+      <div className="border-b pb-3">
+        <h2 className="text-title text-foreground">{label}</h2>
+      </div>
+    );
   }
 
   const { paidCount, totalCount } = paidSummary;
@@ -51,18 +55,29 @@ export function ReceiptGroupHeader({
   const { Icon, className, label: statusLabel } = PAID_STATUS_CONFIG[status];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h2 className="font-display text-lg font-semibold">{label}</h2>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3">
+      <h2 className="text-title text-foreground">{label}</h2>
       <div
-        className={cn(
-          "flex items-center gap-1.5 text-sm font-medium",
-          className,
-        )}
+        className="flex items-center gap-3"
         aria-label={`${paidCount} of ${totalCount} paid. ${statusLabel}.`}
       >
-        <Icon className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="tabular-nums">
-          {paidCount}/{totalCount} paid
+        <div
+          className="hidden h-1 w-24 overflow-hidden rounded-full bg-muted sm:block dark:bg-navy-900"
+          aria-hidden
+        >
+          <div
+            className={cn(
+              "h-full rounded-full transition-[width] duration-500 ease-out-quart",
+              status === "all_paid" ? "bg-success" : "bg-primary",
+            )}
+            style={{ width: `${Math.round((paidCount / totalCount) * 100)}%` }}
+          />
+        </div>
+        <span className={cn("flex items-center gap-1.5 text-sm", className)}>
+          <Icon className="size-4 shrink-0" aria-hidden />
+          <span className="num">
+            {paidCount}/{totalCount} paid
+          </span>
         </span>
       </div>
     </div>

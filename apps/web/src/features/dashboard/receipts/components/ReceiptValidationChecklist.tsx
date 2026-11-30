@@ -13,11 +13,11 @@ import type { ReceiptListItem } from "../lib/receipt-utils";
 import { ReceiptAiVerdictBadge } from "./ReceiptAiVerdictBadge";
 
 function ChecklistIcon({ state }: { state: ChecklistState }) {
-  const className = "h-3.5 w-3.5 shrink-0 mt-0.5";
+  const className = "mt-0.5 size-3.5 shrink-0";
   if (state === "pass") {
     return (
       <CheckCircle2
-        className={cn(className, "text-[hsl(var(--success))]")}
+        className={cn(className, "text-success")}
         aria-hidden
       />
     );
@@ -29,7 +29,7 @@ function ChecklistIcon({ state }: { state: ChecklistState }) {
   }
   return (
     <HelpCircle
-      className={cn(className, "text-muted-foreground/70")}
+      className={cn(className, "text-quiet")}
       aria-hidden
     />
   );
@@ -61,7 +61,7 @@ export function ReceiptValidationChecklist({
     return (
       <div
         className={cn(
-          "overflow-hidden rounded-lg border border-border/80 bg-muted/10 p-3",
+          "overflow-hidden rounded-md border bg-muted/50 p-3",
           className,
         )}
       >
@@ -82,7 +82,7 @@ export function ReceiptValidationChecklist({
     return (
       <div
         className={cn(
-          "overflow-hidden rounded-lg border border-border/80 bg-muted/10 p-3",
+          "overflow-hidden rounded-md border bg-muted/50 p-3",
           className,
         )}
       >
@@ -94,7 +94,7 @@ export function ReceiptValidationChecklist({
             {failCount} check{failCount === 1 ? "" : "s"} failed
           </p>
         ) : null}
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {checks.map((check) => (
             <li
               key={check.id}
@@ -115,7 +115,7 @@ export function ReceiptValidationChecklist({
           ))}
         </ul>
         {receipt.aiSummary ? (
-          <p className="mt-3 border-t border-border/60 pt-2 text-[11px] leading-snug text-muted-foreground">
+          <p className="mt-3 border-t pt-2 text-xs leading-snug text-muted-foreground">
             {receipt.aiSummary}
           </p>
         ) : null}
@@ -126,7 +126,7 @@ export function ReceiptValidationChecklist({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-md border border-border/60 bg-muted/10",
+        "overflow-hidden rounded-md border bg-card",
         className,
       )}
     >
@@ -135,7 +135,7 @@ export function ReceiptValidationChecklist({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         className={cn(
-          "flex w-full items-center justify-between gap-2 text-left transition-colors hover:bg-muted/25",
+          "flex w-full items-center justify-between gap-2 text-left transition-colors hover:bg-muted/60",
           compact ? "px-2 py-1.5" : "px-3 py-2",
         )}
       >
@@ -151,7 +151,7 @@ export function ReceiptValidationChecklist({
           <ReceiptAiVerdictBadge verdict={verdict} compact />
           <ChevronDown
             className={cn(
-              "h-3.5 w-3.5 text-muted-foreground transition-transform",
+              "size-3.5 text-muted-foreground transition-transform duration-200",
               open && "rotate-180",
             )}
             aria-hidden
@@ -162,7 +162,7 @@ export function ReceiptValidationChecklist({
       {open ? (
         <div
           className={cn(
-            "border-t border-border/60",
+            "border-t bg-muted/40",
             compact ? "space-y-1.5 p-2 pt-1.5" : "space-y-2 p-3 pt-2",
           )}
         >
@@ -210,7 +210,7 @@ export function ReceiptValidationChecklist({
           {receipt.aiSummary ? (
             <p
               className={cn(
-                "border-t border-border/60 pt-1.5 leading-snug text-muted-foreground",
+                "border-t pt-1.5 leading-snug text-muted-foreground",
                 compact ? "text-[10px]" : "text-[11px]",
               )}
             >

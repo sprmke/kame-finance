@@ -162,7 +162,7 @@ export function ReceiptImageCarousel({
                     <iframe
                       src={src}
                       title={slideTitle}
-                      className="h-full max-h-full w-full rounded-md border border-border bg-background"
+                      className="h-full max-h-full w-full rounded-md border bg-background shadow-sm"
                     />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -170,7 +170,7 @@ export function ReceiptImageCarousel({
                       src={src}
                       alt={slideTitle}
                       draggable={false}
-                      className="h-full max-h-full w-full max-w-full object-contain"
+                      className="h-full max-h-full w-full max-w-full rounded-sm object-contain"
                     />
                   )}
                 </div>
@@ -186,26 +186,26 @@ export function ReceiptImageCarousel({
             type="button"
             variant="secondary"
             size="icon"
-            className="absolute left-2 top-1/2 z-10 h-11 w-11 -translate-y-1/2 bg-background/90 shadow-sm"
+            className="absolute left-3 top-1/2 z-10 size-11 -translate-y-1/2 rounded-full border bg-background/95 shadow-md backdrop-blur hover:bg-background sm:size-9"
             aria-label="Previous receipt"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => goTo(safeIndex - 1)}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft />
           </Button>
           <Button
             type="button"
             variant="secondary"
             size="icon"
-            className="absolute right-2 top-1/2 z-10 h-11 w-11 -translate-y-1/2 bg-background/90 shadow-sm"
+            className="absolute right-3 top-1/2 z-10 size-11 -translate-y-1/2 rounded-full border bg-background/95 shadow-md backdrop-blur hover:bg-background sm:size-9"
             aria-label="Next receipt"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => goTo(safeIndex + 1)}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight />
           </Button>
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-            <span className="rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium tabular-nums text-foreground shadow-sm">
+            <span className="num rounded-full bg-neutral-990/80 px-2.5 py-1 text-[11px] font-medium text-white">
               {safeIndex + 1} / {count}
             </span>
           </div>
