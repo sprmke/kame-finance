@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,59 +17,70 @@ import {
 } from "@/components/ui/sheet";
 import { ROUTES } from "@/config/routes";
 
+import { accountInitials, type DashboardUser } from "./AccountMenu";
 import { DashboardNavLinks } from "./DashboardNavLinks";
 
 interface MobileDashboardNavProps {
-  user: {
-    email?: string | null;
-    name?: string | null;
-  };
+  user: DashboardUser;
 }
 
 export function MobileDashboardNav({ user }: MobileDashboardNavProps) {
   const [open, setOpen] = useState(false);
-  const accountLabel = user.name ?? user.email ?? "Account";
 
   return (
-    <header className="sticky top-0 z-40 flex h-12 items-center justify-between border-b border-border bg-card/95 px-3 backdrop-blur-md md:hidden">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/90 px-3 backdrop-blur-md md:hidden">
       <BrandLogo href={ROUTES.dashboard.root} size="sm" />
       <div className="flex items-center gap-0.5">
-        <ThemeToggle className="h-11 w-11" />
+        <ThemeToggle className="size-11" />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="h-11 w-11"
+              className="size-11"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="!size-5" />
             </Button>
           </SheetTrigger>
           <SheetContent
-            side="right"
-            className="flex h-full w-[min(26rem,92vw)] max-w-none flex-col gap-0 border-l p-0 sm:max-w-none"
+            side="left"
+            className="flex h-full w-[min(20rem,88vw)] max-w-none flex-col gap-0 border-r bg-sidebar p-0 sm:max-w-none"
           >
-            <SheetHeader className="space-y-1 border-b border-border px-4 py-3 pr-14 text-left">
+            <SheetHeader className="h-14 justify-center px-4 pr-14">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <BrandLogo size="sm" />
-              <p className="truncate text-sm text-muted-foreground">
-                {accountLabel}
-              </p>
             </SheetHeader>
-            <nav className="flex-1 overflow-y-auto p-2">
+            <nav className="flex-1 overflow-y-auto px-3 pt-2" aria-label="Primary">
               <DashboardNavLinks
                 variant="mobile"
                 onNavigate={() => setOpen(false)}
               />
             </nav>
-            <div className="border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="space-y-1 border-t border-sidebar-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div className="flex items-center gap-2.5 px-2 py-1.5">
+                <Avatar className="size-8">
+                  <AvatarFallback className="text-xs">
+                    {accountInitials(user)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">
+                    {user.name ?? "Account"}
+                  </p>
+                  {user.email ? (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
               <Button
                 variant="ghost"
-                className="h-11 w-full justify-start text-muted-foreground"
+                className="h-11 w-full justify-start"
                 onClick={() => signOut({ callbackUrl: ROUTES.login })}
               >
-                <LogOut className="mr-2 h-4 w-4" />
+                <LogOut />
                 Sign out
               </Button>
             </div>

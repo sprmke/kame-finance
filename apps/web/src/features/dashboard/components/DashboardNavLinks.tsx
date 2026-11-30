@@ -14,7 +14,12 @@ import Link from "next/link";
 import { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
-import { DASHBOARD_NAV, ROUTES } from "@/config/routes";
+import {
+  DASHBOARD_NAV,
+  DASHBOARD_NAV_GROUPS,
+  ROUTES,
+  type DashboardNavGroup,
+} from "@/config/routes";
 import { useNavDataPrefetch } from "@/hooks/use-nav-data-prefetch";
 import { cn } from "@/lib/utils/cn";
 
@@ -38,6 +43,8 @@ export function isDashboardNavActive(pathname: string, href: string) {
 interface DashboardNavLinksProps {
   variant: "sidebar" | "mobile";
   onNavigate?: () => void;
+  /** Limit to some groups (e.g. render `account` pinned at the bottom). */
+  groups?: readonly DashboardNavGroup[];
 }
 
 type NavItem = (typeof DASHBOARD_NAV)[number];
@@ -55,56 +62,84 @@ function DashboardNavLinkContent({
   return (
     <>
       {pending ? (
-        <Loader2 className={cn(iconClassName, "shrink-0 animate-spin")} aria-hidden />
+        <Loader2
+          className={cn(iconClassName, "shrink-0 animate-spin")}
+          aria-hidden
+        />
       ) : (
         <Icon className={cn(iconClassName, "shrink-0")} aria-hidden />
       )}
-      <span className={cn(pending && "opacity-80")}>{item.title}</span>
+      <span className={cn("truncate", pending && "opacity-80")}>
+        {item.title}
+      </span>
     </>
   );
 }
 
+const ALL_GROUPS = Object.keys(DASHBOARD_NAV_GROUPS) as DashboardNavGroup[];
+
 export function DashboardNavLinks({
   variant,
   onNavigate,
+  groups = ALL_GROUPS,
 }: DashboardNavLinksProps) {
   const pathname = usePathname();
   const isSidebar = variant === "sidebar";
   const prefetchNavData = useNavDataPrefetch();
 
   return (
-    <>
-      {DASHBOARD_NAV.map((item) => {
-        const active = isDashboardNavActive(pathname, item.href);
+    <div className="space-y-5">
+      {groups.map((group) => {
+        const items = DASHBOARD_NAV.filter((item) => item.group === group);
+        if (items.length === 0) return null;
+        const label = DASHBOARD_NAV_GROUPS[group];
+
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            prefetch
-            onClick={onNavigate}
-            onMouseEnter={() => prefetchNavData(item.href)}
-            onFocus={() => prefetchNavData(item.href)}
-            className={cn(
-              "flex items-center gap-3 rounded-lg font-medium transition-colors touch-manipulation",
-              isSidebar
-                ? "px-3 py-2 text-sm"
-                : "min-h-12 px-3 text-base",
-              isSidebar
-                ? active
-                  ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow"
-                  : "text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                : active
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-foreground hover:bg-muted",
-            )}
-          >
-            <DashboardNavLinkContent
-              item={item}
-              iconClassName={isSidebar ? "h-4 w-4" : "h-5 w-5"}
-            />
-          </Link>
+          <div key={group} className="space-y-0.5">
+            {label ? (
+              <p
+                className={cn(
+                  "px-2.5 pb-1.5 text-eyebrow uppercase text-quiet",
+                  !isSidebar && "px-3",
+                )}
+              >
+                {label}
+              </p>
+            ) : null}
+            {items.map((item) => {
+              const active = isDashboardNavActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch
+                  onClick={onNavigate}
+                  onMouseEnter={() => prefetchNavData(item.href)}
+                  onFocus={() => prefetchNavData(item.href)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group flex items-center gap-2.5 rounded-sm font-medium outline-none transition-[color,background-color,box-shadow] duration-240 ease-stripe touch-manipulation focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
+                    isSidebar ? "h-8 px-2.5 text-sm" : "h-11 px-3 text-[15px]",
+                    active
+                      ? "bg-sidebar-accent text-primary shadow-xs dark:text-accent-foreground"
+                      : "text-soft hover:bg-sidebar-accent/70 hover:text-foreground",
+                  )}
+                >
+                  <DashboardNavLinkContent
+                    item={item}
+                    iconClassName={cn(
+                      "size-4",
+                      active
+                        ? "text-primary dark:text-accent-foreground"
+                        : "text-quiet group-hover:text-soft",
+                    )}
+                  />
+                </Link>
+              );
+            })}
+          </div>
         );
       })}
-    </>
+    </div>
   );
 }
