@@ -45,16 +45,17 @@ export const mobileFloatingSheetClassName = [
 ].join(" ");
 
 /**
- * Single portal child that wraps the dimmer + floating content.
- * Radix Select/Menu portals use `Presence` + `Portal asChild`, which require
- * exactly one element child (`React.Children.only`).
+ * Dimmer rendered *inside* Select/Dropdown content (not as a Portal sibling).
+ *
+ * Select's Portal always mounts its child; closed Content moves to a
+ * DocumentFragment. A sibling overlay under Portal therefore stayed on screen
+ * (Settings mobile). Keep the dimmer inside Content, pointer-events-none so
+ * outside-click dismiss still works.
  */
-export const mobileFloatingSheetFrameClassName =
-  "max-md:fixed max-md:inset-0 max-md:z-50 md:contents";
-
-/** Dimmer behind floating sheets on mobile (inside the portal frame). */
-export const mobileFloatingSheetOverlayClassName =
-  "fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] dark:bg-black/70 md:hidden";
+export const mobileFloatingSheetOverlayClassName = [
+  "pointer-events-none fixed inset-0 -z-10 bg-black/40 backdrop-blur-[2px]",
+  "dark:bg-black/70 md:hidden",
+].join(" ");
 
 /** Drag-handle pill for mobile sheets. */
 export const mobileSheetHandleClassName =

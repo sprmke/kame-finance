@@ -6,7 +6,6 @@ import { Check, ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 
 import {
   mobileFloatingSheetClassName,
-  mobileFloatingSheetFrameClassName,
   mobileFloatingSheetOverlayClassName,
   mobileSheetHandleClassName,
 } from "@/components/ui/mobile-sheet-surface";
@@ -78,37 +77,32 @@ const SelectContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", ...props }, ref) => (
   <SelectPrimitive.Portal>
-    <div className={mobileFloatingSheetFrameClassName}>
+    <SelectPrimitive.Content
+      ref={ref}
+      className={cn(
+        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.98] data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
+        position === "popper" &&
+          "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+        mobileFloatingSheetClassName,
+        className,
+      )}
+      position={position}
+      {...props}
+    >
       <div className={mobileFloatingSheetOverlayClassName} aria-hidden />
-      <SelectPrimitive.Content
-        ref={ref}
+      <div className={cn(mobileSheetHandleClassName, "mb-2 mt-1")} aria-hidden />
+      <SelectScrollUpButton />
+      <SelectPrimitive.Viewport
         className={cn(
-          "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.98] data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
+          "relative z-10 p-1 max-md:max-h-[min(70dvh,24rem)]",
           position === "popper" &&
-            "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          mobileFloatingSheetClassName,
-          className,
+            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] max-md:h-auto max-md:min-w-full",
         )}
-        position={position}
-        {...props}
       >
-        <div
-          className={cn(mobileSheetHandleClassName, "mb-2 mt-1")}
-          aria-hidden
-        />
-        <SelectScrollUpButton />
-        <SelectPrimitive.Viewport
-          className={cn(
-            "p-1 max-md:max-h-[min(70dvh,24rem)]",
-            position === "popper" &&
-              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] max-md:h-auto max-md:min-w-full",
-          )}
-        >
-          {children}
-        </SelectPrimitive.Viewport>
-        <SelectScrollDownButton />
-      </SelectPrimitive.Content>
-    </div>
+        {children}
+      </SelectPrimitive.Viewport>
+      <SelectScrollDownButton />
+    </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));
 SelectContent.displayName = SelectPrimitive.Content.displayName;

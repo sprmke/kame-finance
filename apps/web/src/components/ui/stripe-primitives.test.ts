@@ -49,34 +49,31 @@ describe("Stripe UI primitives", () => {
 
     expect(surface).toContain("mobileDialogSheetClassName");
     expect(surface).toContain("mobileFloatingSheetClassName");
-    expect(surface).toContain("mobileFloatingSheetFrameClassName");
+    expect(surface).toContain("pointer-events-none");
     expect(surface).toContain("slide-in-from-bottom");
 
     expect(dialog).toContain("mobileDialogSheetClassName");
     expect(dialog).toContain("mobileSheetHandleClassName");
     expect(alert).toContain("mobileAlertDialogSheetClassName");
-    expect(menu).toContain("mobileFloatingSheetFrameClassName");
     expect(menu).toContain("mobileFloatingSheetOverlayClassName");
-    expect(select).toContain("mobileFloatingSheetFrameClassName");
     expect(select).toContain("mobileFloatingSheetClassName");
+    expect(select).toContain("mobileFloatingSheetOverlayClassName");
     expect(sheet).toContain('side === "bottom"');
   });
 
-  test("select and dropdown portals keep a single child for Radix Presence", () => {
+  test("select/dropdown dimmers stay inside Content to avoid stuck overlays", () => {
     const menu = read("dropdown-menu.tsx");
     const select = read("select.tsx");
 
-    // Overlay must sit inside the frame, not as a Portal sibling — Radix
-    // Menu/Select portals use Presence + Portal asChild (Children.only).
+    // Select Portal always mounts; closed Content goes to a DocumentFragment.
+    // A Portal-level dimmer sibling would remain visible on Settings mobile.
     for (const source of [menu, select]) {
-      expect(source).toContain("mobileFloatingSheetFrameClassName");
-      const portalBlock = source.slice(
-        source.indexOf("Portal>"),
-        source.indexOf("Portal>") + 280,
+      expect(source).not.toContain("mobileFloatingSheetFrameClassName");
+      expect(source).toMatch(
+        /Content[\s\S]*?mobileFloatingSheetOverlayClassName/,
       );
-      expect(portalBlock).toContain("mobileFloatingSheetFrameClassName");
-      expect(portalBlock).not.toMatch(
-        /Portal>\s*\n\s*<div className=\{mobileFloatingSheetOverlayClassName\}/,
+      expect(source).not.toMatch(
+        /Portal>\s*\n\s*<div className=\{mobileFloatingSheet/,
       );
     }
   });
