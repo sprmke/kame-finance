@@ -31,7 +31,10 @@ import { isMissingSoaForStatementPeriod } from '@/lib/credit-cards/billing-cycle
 import { normalizeCardLast4 } from '@/lib/due/normalize';
 import { todayYmdLocal } from '@/lib/reminders/reminder-status';
 import { formatPhpAmount } from '@/lib/utils/format-money';
-import { isStatementMarkedPaid } from '@/lib/soa/paid-status';
+import {
+  isStatementMarkedPaid,
+  statementSettlementStatus,
+} from '@/lib/soa/paid-status';
 import { receiptsForStatement } from '@/lib/soa/statement-receipts';
 import type { ReceiptListItem } from '@/features/dashboard/receipts/lib/receipt-utils';
 
@@ -199,6 +202,9 @@ function SoaStatementDetailBody({
         dueDateYmd: due.dueDateYmd,
         paidAt: due.paidAt,
         statementPeriodKey: due.statementPeriodKey,
+        paidAmount: due.paidAmount,
+        totalDue: due.totalDue,
+        minimumDue: due.minimumDue,
       })),
     [dues],
   );
@@ -206,6 +212,11 @@ function SoaStatementDetailBody({
   const paid = useMemo(() => {
     if (!dues) return false;
     return isStatementMarkedPaid(statement, dueEntries);
+  }, [statement, dues, dueEntries]);
+
+  const settlement = useMemo(() => {
+    if (!dues) return "unpaid" as const;
+    return statementSettlementStatus(statement, dueEntries);
   }, [statement, dues, dueEntries]);
 
   const linkedReceipts = useMemo(
@@ -359,9 +370,9 @@ function SoaStatementDetailBody({
           <span className="text-sm text-muted-foreground">{stmtMonthLabel}</span>
           <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
             {dues ? (
-              <StatementPaidBadge paid={paid} />
+              <StatementPaidBadge status={settlement} />
             ) : (
-              <Skeleton className="h-5 w-14 rounded-sm" />
+              <Skeleton className="h-5 w-20 rounded-sm" />
             )}
             {countdown && !paid && (
               <StatusBadge label={countdown} variant={urgencyVariant} />

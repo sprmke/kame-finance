@@ -1,3 +1,4 @@
+import { computeDuePaymentCoverage } from "@/lib/receipts/partial-payment";
 import { dueEntryKey } from "@/lib/soa/outstanding";
 import { soaPeriodMonthKey } from "@/lib/soa/period";
 import { parsePhpAmount } from "@/lib/utils/format-money";
@@ -18,7 +19,16 @@ export type DueEntryPaidMatchInput = {
   dueDateYmd: string;
   paidAt: Date | string | null;
   statementPeriodKey?: string | null;
+  paidAmount?: string | null;
+  totalDue?: string | null;
+  minimumDue?: string | null;
 };
+
+/** SOA settlement badge: full statement vs any recorded payment vs none. */
+export type StatementSettlementStatus =
+  | "fully_paid"
+  | "partial"
+  | "unpaid";
 
 function cardPrefix(issuerId: string, cardLast4: string): string {
   return `${issuerId.toLowerCase()}:${cardLast4}`;
@@ -40,13 +50,84 @@ export function isZeroBalanceStatement(
   return total <= 0 && minimum <= 0;
 }
 
+function resolveDueForSettlement(
+  statement: StatementPaidMatchInput,
+  dues: DueEntryPaidMatchInput[],
+): DueEntryPaidMatchInput | undefined {
+  if (dues.length === 0) return undefined;
+
+  const statementKey = dueEntryKey(
+    statement.issuerId,
+    statement.cardLast4,
+    statement.dueDateYmd,
+  );
+  const byDueDate = dues.find(
+    (due) =>
+      dueEntryKey(due.issuerId, due.cardLast4, due.dueDateYmd) ===
+      statementKey,
+  );
+  if (byDueDate) return byDueDate;
+
+  const statementPeriodKey = soaPeriodMonthKey(
+    statement.statementYear,
+    statement.statementMonth,
+  );
+  const prefix = cardPrefix(statement.issuerId, statement.cardLast4);
+
+  return dues.find((due) => {
+    if (cardPrefix(due.issuerId, due.cardLast4) !== prefix) return false;
+    return due.statementPeriodKey === statementPeriodKey;
+  });
+}
+
 /**
- * Whether a SOA statement should show as paid — aligned with Reminders/Receipts.
- * Matches exact due-date keys first, then card + statement billing month when
- * the SOA due date is missing or phrased as "Pls Pay Immediately".
- *
- * Never match on due-date month alone: PH dues fall in the next calendar month,
- * so an October cycle due on Nov 3 would wrongly attach to the November SOA.
+ * Fully paid = total due covered (or zero balance).
+ * Partial = any recorded payment short of total (including minimum-only).
+ * Unpaid = no payment recorded.
+ */
+export function statementSettlementStatus(
+  statement: StatementPaidMatchInput,
+  dues: DueEntryPaidMatchInput[],
+): StatementSettlementStatus {
+  if (isZeroBalanceStatement(statement)) return "fully_paid";
+
+  const due = resolveDueForSettlement(statement, dues);
+  if (!due) return "unpaid";
+
+  const paidAmount = parsePhpAmount(due.paidAmount);
+  const totalDue = parsePhpAmount(statement.totalDue ?? due.totalDue);
+  const minimumDue = parsePhpAmount(statement.minimumDue ?? due.minimumDue);
+
+  // Legacy mark-paid rows often have paidAt without paidAmount → treat as full.
+  if (due.paidAt && paidAmount <= 0) return "fully_paid";
+
+  const coverage = computeDuePaymentCoverage(
+    paidAmount,
+    minimumDue,
+    totalDue,
+    false,
+  );
+  if (coverage === "full_paid") return "fully_paid";
+  if (coverage === "not_paid") return "unpaid";
+  return "partial";
+}
+
+export function settlementStatusLabel(
+  status: StatementSettlementStatus,
+): string {
+  switch (status) {
+    case "fully_paid":
+      return "Fully paid";
+    case "partial":
+      return "Partial";
+    case "unpaid":
+      return "Unpaid";
+  }
+}
+
+/**
+ * Whether reminders / pay-now should treat the statement as settled enough.
+ * True for zero balance or when the due entry has paidAt (min or full threshold).
  */
 export function isStatementMarkedPaid(
   statement: StatementPaidMatchInput,

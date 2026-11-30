@@ -7,13 +7,39 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ViewPaymentReceiptButton } from "@/components/shared/ViewPaymentReceiptButton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  settlementStatusLabel,
+  type StatementSettlementStatus,
+} from "@/lib/soa/paid-status";
 import { cn } from "@/lib/utils/cn";
 
-export function StatementPaidBadge({ paid }: { paid: boolean }) {
+function settlementVariant(
+  status: StatementSettlementStatus,
+): "success" | "warning" | "muted" {
+  switch (status) {
+    case "fully_paid":
+      return "success";
+    case "partial":
+      return "warning";
+    case "unpaid":
+      return "muted";
+  }
+}
+
+export function StatementPaidBadge({
+  status,
+  paid,
+}: {
+  status?: StatementSettlementStatus;
+  /** @deprecated Prefer `status` — maps true→fully_paid, false→unpaid. */
+  paid?: boolean;
+}) {
+  const resolved: StatementSettlementStatus =
+    status ?? (paid ? "fully_paid" : "unpaid");
   return (
     <StatusBadge
-      label={paid ? "Paid" : "Unpaid"}
-      variant={paid ? "success" : "muted"}
+      label={settlementStatusLabel(resolved)}
+      variant={settlementVariant(resolved)}
       className="whitespace-nowrap"
     />
   );
@@ -95,6 +121,7 @@ export function StatementPaymentButton({
 const eyebrowClass = "text-eyebrow text-muted-foreground";
 
 export function StatementSettlementRow({
+  status,
   paid,
   paidReady = true,
   paymentsReady = true,
@@ -102,19 +129,23 @@ export function StatementSettlementRow({
   onPreviewPayment,
   paymentCount,
 }: {
-  paid: boolean;
+  status?: StatementSettlementStatus;
+  /** @deprecated Prefer `status`. */
+  paid?: boolean;
   paidReady?: boolean;
   paymentsReady?: boolean;
   onPreviewSoa?: () => void;
   onPreviewPayment?: () => void;
   paymentCount: number;
 }) {
+  const resolved: StatementSettlementStatus =
+    status ?? (paid ? "fully_paid" : "unpaid");
   return (
     <div className="grid grid-cols-3 gap-3 rounded-md border bg-muted/50 p-3">
       <div className="min-w-0 space-y-1.5">
-        <p className={eyebrowClass}>Paid</p>
+        <p className={eyebrowClass}>Status</p>
         {paidReady ? (
-          <StatementPaidBadge paid={paid} />
+          <StatementPaidBadge status={resolved} />
         ) : (
           <Skeleton className="h-5 w-14 rounded-sm" />
         )}

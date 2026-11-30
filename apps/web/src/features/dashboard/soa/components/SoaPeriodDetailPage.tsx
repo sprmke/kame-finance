@@ -56,7 +56,10 @@ import { SoaStatementCard } from "./SoaStatementCard";
 import { SoaStatementTable } from "./SoaStatementTable";
 import { PaymentReceiptPreview } from "@/features/dashboard/receipts/components/PaymentReceiptPreview";
 import { usePersistedViewMode } from "@/hooks/use-persisted-view-mode";
-import { isStatementMarkedPaid } from "@/lib/soa/paid-status";
+import {
+  isStatementMarkedPaid,
+  statementSettlementStatus,
+} from "@/lib/soa/paid-status";
 import { receiptsForStatement } from "@/lib/soa/statement-receipts";
 import type { ReceiptListItem } from "@/features/dashboard/receipts/lib/receipt-utils";
 import {
@@ -247,6 +250,9 @@ function SoaPeriodDetailBody({
       dueDateYmd: due.dueDateYmd,
       paidAt: due.paidAt,
       statementPeriodKey: due.statementPeriodKey,
+      paidAmount: due.paidAmount,
+      totalDue: due.totalDue,
+      minimumDue: due.minimumDue,
     }));
   }, [dues]);
 
@@ -276,6 +282,9 @@ function SoaPeriodDetailBody({
         dueDateYmd: due.dueDateYmd,
         paidAt: due.paidAt,
         statementPeriodKey: due.statementPeriodKey,
+        paidAmount: due.paidAmount,
+        totalDue: due.totalDue,
+        minimumDue: due.minimumDue,
       })),
     [dues],
   );
@@ -594,6 +603,10 @@ function SoaPeriodDetailBody({
                             periodId={periodId}
                             statement={s}
                             paid={isStatementMarkedPaid(s, paidDues)}
+                            settlementStatus={statementSettlementStatus(
+                              s,
+                              paidDues,
+                            )}
                             dueEntries={dueEntries}
                             onPayNow={(dueEntryId) =>
                               receiptUpload.triggerFilePicker(dueEntryId)

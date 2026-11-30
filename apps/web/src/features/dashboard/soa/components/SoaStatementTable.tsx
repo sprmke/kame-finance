@@ -28,7 +28,10 @@ import {
   periodLabel,
   type SoaStatement,
 } from "../lib/soa-utils";
-import { isStatementMarkedPaid } from "@/lib/soa/paid-status";
+import {
+  isStatementMarkedPaid,
+  statementSettlementStatus,
+} from "@/lib/soa/paid-status";
 import type { DueEntryPaidMatchInput } from "@/lib/soa/paid-status";
 import {
   shouldOfferStatementPayNow,
@@ -83,7 +86,7 @@ export function SoaStatementTable({
             <TableHead className="text-right">Total due</TableHead>
             <TableHead className="text-right">Minimum</TableHead>
             <TableHead>Due</TableHead>
-            <TableHead className="w-[104px]">Paid</TableHead>
+            <TableHead className="w-[120px]">Status</TableHead>
             <TableHead className="w-[72px] text-center">SOA</TableHead>
             <TableHead className="w-[88px] text-center">Payment</TableHead>
           </TableRow>
@@ -92,6 +95,9 @@ export function SoaStatementTable({
           {statements.map((statement) => {
             const paid =
               paidReady && isStatementMarkedPaid(statement, paidDues);
+            const settlement = paidReady
+              ? statementSettlementStatus(statement, paidDues)
+              : "unpaid";
             const days = daysUntilDue(statement.dueDateYmd);
             const countdown = dueCountdownLabel(days);
             const hasPdf =
@@ -191,9 +197,9 @@ export function SoaStatementTable({
                 </TableCell>
                 <TableCell>
                   {paidReady ? (
-                    <StatementPaidBadge paid={paid} />
+                    <StatementPaidBadge status={settlement} />
                   ) : (
-                    <Skeleton className="h-5 w-14 rounded-sm" />
+                    <Skeleton className="h-5 w-20 rounded-sm" />
                   )}
                 </TableCell>
                 {hasPdf ? (
