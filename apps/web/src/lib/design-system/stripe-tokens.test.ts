@@ -86,6 +86,19 @@ describe("Stripe design tokens", () => {
     expect(brandAssets).not.toContain("#0d1738");
   });
 
+  test("actionable toasts use a full-width CTA on narrow viewports", () => {
+    const sonner = readFileSync(
+      join(ROOT, "src/components/ui/sonner.tsx"),
+      "utf8",
+    );
+    expect(sonner).toContain("kame-toast-action");
+    expect(sonner).toContain("!w-full");
+    expect(GLOBALS).toContain(
+      "[data-sonner-toast]:has([data-button])",
+    );
+    expect(GLOBALS).toContain("flex-wrap: wrap !important");
+  });
+
   test("dashboard chrome avoids duplicate page titles and sidebar account", () => {
     const topBar = readFileSync(
       join(ROOT, "src/features/dashboard/components/DashboardTopBar.tsx"),

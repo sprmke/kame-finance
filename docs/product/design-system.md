@@ -49,7 +49,8 @@ Load via `apps/web/src/lib/fonts.ts` and `next/font/google`.
 | Brand mark / logo / ribbon | `@/components/brand/*` |
 | Auth shell | `@/components/layout/AuthPageShell` — split brand panel + form; theme toggle |
 | Dashboard shell | `@/features/dashboard/components/{DashboardSidebar,DashboardTopBar,AccountMenu,MobileDashboardNav}` |
-| Page header / sections | `@/components/shared/DashboardPageHeader`, `DashboardSection` |
+| Page header / sections | `@/components/shared/DashboardPageHeader` (`inlineActions` for single-CTA pages on mobile), `DashboardSection` |
+| Mobile overlays | Dialog / AlertDialog / DropdownMenu / Select → bottom sheets under `md` via `@/components/ui/mobile-sheet-surface` |
 | Settings cards | `@/components/shared/SettingsCard` |
 | Choice rows | `@/components/shared/ChoiceButton` |
 | Card chip / face | `@/lib/credit-cards/CardVisual` |

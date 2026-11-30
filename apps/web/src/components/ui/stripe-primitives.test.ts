@@ -38,4 +38,25 @@ describe("Stripe UI primitives", () => {
     expect(dialog).toContain("!-mb-6");
     expect(dialog).toContain("border-t");
   });
+
+  test("overlays become bottom sheets on mobile", () => {
+    const surface = read("mobile-sheet-surface.ts");
+    const dialog = read("dialog.tsx");
+    const alert = read("alert-dialog.tsx");
+    const menu = read("dropdown-menu.tsx");
+    const select = read("select.tsx");
+    const sheet = read("sheet.tsx");
+
+    expect(surface).toContain("mobileDialogSheetClassName");
+    expect(surface).toContain("mobileFloatingSheetClassName");
+    expect(surface).toContain("slide-in-from-bottom");
+
+    expect(dialog).toContain("mobileDialogSheetClassName");
+    expect(dialog).toContain("mobileSheetHandleClassName");
+    expect(alert).toContain("mobileAlertDialogSheetClassName");
+    expect(menu).toContain("mobileFloatingSheetClassName");
+    expect(menu).toContain("mobileFloatingSheetOverlayClassName");
+    expect(select).toContain("mobileFloatingSheetClassName");
+    expect(sheet).toContain('side === "bottom"');
+  });
 });

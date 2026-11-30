@@ -103,19 +103,11 @@ export function SoaListPage() {
   return (
     <div className="space-y-4">
       <DashboardPageHeader
-        title="Statement of account"
+        title="SOA"
+        inlineActions
         actions={
           <PageActionBar
-            secondary={
-              <Button
-                variant="outline"
-                disabled={dedupe.isPending}
-                onClick={() => dedupe.mutate()}
-              >
-                <Sparkles className="size-4" />
-                Clean up duplicates
-              </Button>
-            }
+            className="w-auto"
             primary={
               <Button onClick={() => openRun()}>
                 <Play className="size-4" />
@@ -188,18 +180,31 @@ export function SoaListPage() {
             </div>
           )}
 
-          <ListViewToolbar
-            total={pagination.total}
-            itemLabel="SOAs"
-            page={pagination.page}
-            pageCount={pagination.pageCount}
-            rangeStart={pagination.rangeStart}
-            rangeEnd={pagination.rangeEnd}
-            hasMultiplePages={pagination.hasMultiplePages}
-            onPageChange={pagination.setPage}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-          />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <ListViewToolbar
+              total={pagination.total}
+              itemLabel="SOAs"
+              page={pagination.page}
+              pageCount={pagination.pageCount}
+              rangeStart={pagination.rangeStart}
+              rangeEnd={pagination.rangeEnd}
+              hasMultiplePages={pagination.hasMultiplePages}
+              onPageChange={pagination.setPage}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
+              className="flex-1"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="self-end sm:self-auto"
+              disabled={dedupe.isPending}
+              onClick={() => dedupe.mutate()}
+            >
+              <Sparkles className="size-4" />
+              Clean up duplicates
+            </Button>
+          </div>
           <ViewModeLayout
             viewMode={viewMode}
             table={

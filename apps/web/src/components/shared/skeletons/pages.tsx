@@ -197,6 +197,7 @@ export function ReceiptsPageSkeleton() {
     <div className="space-y-4">
       <DashboardPageHeader
         title="Receipts"
+        inlineActions
         actions={<PageActionBarSkeleton primaryWidth="w-32" />}
       />
       <ReceiptsContentSkeleton />
@@ -251,6 +252,7 @@ export function CreditCardsPageSkeleton({
     <div className="space-y-4">
       <DashboardPageHeader
         title="Credit cards"
+        inlineActions
         actions={<PageActionBarSkeleton primaryWidth="w-24" />}
       />
       <CreditCardsContentSkeleton viewMode={viewMode} />
@@ -303,10 +305,9 @@ export function SoaListPageSkeleton({
   return (
     <div className="space-y-4">
       <DashboardPageHeader
-        title="Statement of account"
-        actions={
-          <PageActionBarSkeleton secondaryCount={1} primaryWidth="w-24" />
-        }
+        title="SOA"
+        inlineActions
+        actions={<PageActionBarSkeleton primaryWidth="w-24" />}
       />
       <SoaListContentSkeleton viewMode={viewMode} />
     </div>

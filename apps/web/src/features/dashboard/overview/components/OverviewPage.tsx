@@ -85,10 +85,13 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
       />
 
       {!contentPending && (stats?.missingSoaCount ?? 0) > 0 ? (
-        <div className="flex flex-col gap-3 rounded-md border border-orange-350/25 bg-tone-orange-bg px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-md border border-orange-350/25 bg-tone-orange-bg p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+        >
           <div className="flex min-w-0 gap-3 text-tone-orange-fg">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-            <p className="text-sm">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <p className="text-sm leading-relaxed">
               <span className="font-medium">SOA missing.</span>{" "}
               {stats?.missingSoaCount} card
               {stats?.missingSoaCount === 1 ? "" : "s"} past the statement
@@ -96,10 +99,9 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
             </p>
           </div>
           <Button
-            variant="link"
-            size="sm"
+            variant="outline"
             asChild
-            className="h-auto shrink-0 self-start text-tone-orange-fg sm:self-auto dark:text-tone-orange-fg"
+            className="h-11 w-full shrink-0 justify-center border-orange-350/40 bg-card text-tone-orange-fg hover:border-orange-350/60 hover:bg-card hover:text-tone-orange-fg sm:h-9 sm:w-auto dark:border-orange-350/45 dark:bg-card/50 dark:text-tone-orange-fg dark:hover:bg-card/70"
           >
             <Link href={ROUTES.dashboard.reminders}>
               View due dates

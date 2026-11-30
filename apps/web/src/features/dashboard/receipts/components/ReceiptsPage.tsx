@@ -316,8 +316,10 @@ export function ReceiptsPage() {
     <div className="space-y-4">
       <DashboardPageHeader
         title="Receipts"
+        inlineActions
         actions={
           <PageActionBar
+            className="w-auto"
             primary={
               <>
                 <input
