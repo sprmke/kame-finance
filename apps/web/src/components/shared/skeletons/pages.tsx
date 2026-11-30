@@ -16,7 +16,6 @@ import {
   SettingsCard,
   SettingsSection,
 } from "@/components/shared/SettingsCard";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/config/routes";
@@ -34,7 +33,6 @@ import {
   AutomationCardSkeleton,
   BreadcrumbSkeleton,
   CardFormSkeleton,
-  CategoryDonutSkeleton,
   CategoryRulesSkeleton,
   CreditCardCardSkeleton,
   CreditCardsTableSkeleton,
@@ -49,7 +47,6 @@ import {
   PeriodSummaryCardSkeleton,
   ReceiptGroupHeaderSkeleton,
   ReceiptGridSkeleton,
-  ReminderGroupHeaderSkeleton,
   SegmentedToggleSkeleton,
   SkeletonShell,
   SoaPeriodCardSkeleton,
@@ -76,9 +73,9 @@ function DynamicPageHeaderSkeleton({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 border-l border-primary pl-3">
-        <Skeleton className={`h-6 ${titleWidth}`} />
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <Skeleton className={`h-8 sm:h-9 ${titleWidth}`} />
       </div>
       {actions ? (
         <div className="min-w-0 sm:max-w-[70%] sm:shrink-0">{actions}</div>
@@ -95,11 +92,13 @@ export function OverviewContentSkeleton() {
   return (
     <SkeletonShell label="Loading overview">
       <div className="space-y-4">
-        <OverviewPeriodMissionSkeleton />
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <SpendByCategoryCardSkeleton />
-          <PeriodSummaryCardSkeleton className="hidden border-border lg:block" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
+            <OverviewPeriodMissionSkeleton />
+          </div>
+          <PeriodSummaryCardSkeleton className="hidden lg:block" />
         </div>
+        <SpendByCategoryCardSkeleton layout="wide" />
       </div>
     </SkeletonShell>
   );
@@ -107,7 +106,7 @@ export function OverviewContentSkeleton() {
 
 export function OverviewPageSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <DashboardPageHeader
         title="Overview"
         actions={<OverviewHeaderActionsSkeleton />}
@@ -123,12 +122,9 @@ export function OverviewPageSkeleton() {
 
 function ReminderGroupsSkeleton() {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {Array.from({ length: 2 }).map((_, group) => (
-        <div key={group} className="space-y-4">
-          <ReminderGroupHeaderSkeleton />
-          <DueEntryGridSkeleton count={4} />
-        </div>
+        <DueEntryGridSkeleton key={group} count={3} />
       ))}
     </div>
   );
@@ -139,11 +135,7 @@ export function RemindersContentSkeleton() {
     <SkeletonShell label="Loading due dates">
       <div className="space-y-4">
         <DueDatesSummarySkeleton />
-        <Card className="border-border ">
-          <CardContent className="p-3 sm:p-4">
-            <ReminderGroupsSkeleton />
-          </CardContent>
-        </Card>
+        <ReminderGroupsSkeleton />
       </div>
     </SkeletonShell>
   );
@@ -152,18 +144,16 @@ export function RemindersContentSkeleton() {
 export function RemindersHubContentSkeleton() {
   return (
     <SkeletonShell label="Loading reminders">
-      <div className="space-y-4">
+      <div className="space-y-8">
         <DashboardSection title="Due dates">
-          <DueDatesSummarySkeleton />
-          <Card className="border-border ">
-            <CardContent className="p-3 sm:p-4">
-              <ReminderGroupsSkeleton />
-            </CardContent>
-          </Card>
+          <div className="space-y-4">
+            <DueDatesSummarySkeleton />
+            <ReminderGroupsSkeleton />
+          </div>
         </DashboardSection>
 
         <DashboardSection title="Schedule">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <AutomationCardSkeleton />
             <AutomationCardSkeleton />
           </div>
@@ -175,7 +165,7 @@ export function RemindersHubContentSkeleton() {
 
 export function RemindersPageSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <DashboardPageHeader title="Reminders" />
       <RemindersHubContentSkeleton />
     </div>
@@ -189,7 +179,7 @@ export function RemindersPageSkeleton() {
 export function ReceiptsContentSkeleton() {
   return (
     <SkeletonShell label="Loading receipts">
-      <div className="space-y-6">
+      <div className="space-y-8">
         <GroupedListToolbarSkeleton />
         {Array.from({ length: 2 }).map((_, group) => (
           <section key={group} className="space-y-4">
@@ -233,7 +223,7 @@ export function CreditCardsContentSkeleton({
               <CreditCardsTableSkeleton rows={5} />
             </div>
             <div className="md:hidden">
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <CreditCardCardSkeleton key={i} />
                 ))}
@@ -241,7 +231,7 @@ export function CreditCardsContentSkeleton({
             </div>
           </>
         ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <CreditCardCardSkeleton key={i} />
             ))}
@@ -290,7 +280,7 @@ export function SoaListContentSkeleton({
               <SoaPeriodTableSkeleton rows={4} />
             </div>
             <div className="md:hidden">
-              <div className="grid grid-cols-1 auto-rows-fr gap-3">
+              <div className="grid grid-cols-1 auto-rows-fr gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <SoaPeriodCardSkeleton key={i} />
                 ))}
@@ -340,8 +330,8 @@ function SoaOverviewTabSkeleton() {
       <StatCardsRowSkeleton
         titles={["Spend tracked", "Transactions", "Categories", "Cannot analyze"]}
       />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <SpendByCategoryCardSkeleton />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <SpendByCategoryCardSkeleton layout="wide" className="lg:col-span-2" />
         <PeriodSummaryCardSkeleton />
       </div>
     </div>
@@ -389,61 +379,49 @@ function SoaTransactionsTabSkeleton() {
 function SoaAnalyticsTabSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
-        <Card className="border-border xl:col-span-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
+        <Card className="xl:col-span-3">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-4">
-            <Skeleton className="h-5 w-40" />
+            <CardTitle>Category breakdown</CardTitle>
             <Skeleton className="h-4 w-20" />
           </CardHeader>
-          <CardContent className="space-y-2">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="rounded-md px-2 py-2">
-                <div className="mb-1.5 flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                    <Skeleton className="h-2.5 w-2.5 shrink-0 rounded-full" />
-                    <Skeleton className="h-4 w-28" />
+          <CardContent>
+            <div className="-mx-2 space-y-1">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="rounded-sm px-2 py-2">
+                  <div className="mb-1.5 flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      <Skeleton className="size-2 shrink-0 rounded-full" />
+                      <Skeleton className="h-4 w-28" />
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Skeleton className="h-3 w-8" />
+                      <Skeleton className="h-4 w-16" />
+                    </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Skeleton className="h-3 w-8" />
-                    <Skeleton className="h-4 w-16" />
-                  </div>
+                  <Skeleton className="h-1.5 w-full rounded-full" />
+                  <Skeleton className="mt-1 h-3 w-20" />
                 </div>
-                <Skeleton className="h-2 w-full rounded-full" />
-                <Skeleton className="mt-1 h-3 w-20" />
-              </div>
-            ))}
+              ))}
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border xl:col-span-2">
-          <CardHeader>
-            <div className="text-base font-medium">
-              Distribution
-            </div>
-          </CardHeader>
-          <CardContent>
-            <CategoryDonutSkeleton />
-            <ul className="mt-4 flex flex-wrap justify-center gap-x-2 gap-y-2">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <li key={i} className="inline-flex items-center gap-1.5 px-2 py-1.5">
-                  <Skeleton className="h-2 w-2 shrink-0 rounded-full" />
-                  <Skeleton className="h-3 w-12" />
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <SpendByCategoryCardSkeleton
+          title="Distribution"
+          className="xl:col-span-2"
+        />
       </div>
 
-      <Card className="border-border">
+      <Card>
         <CardHeader className="pb-3">
-          <div className="text-base font-medium">Tips</div>
+          <CardTitle>Tips</CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
-          <ul className="divide-y divide-border/60">
+          <ul className="divide-y">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                <Skeleton className="mt-0.5 h-4 w-4 shrink-0 rounded" />
+                <Skeleton className="mt-0.5 size-4 shrink-0 rounded-xs" />
                 <Skeleton className="h-4 w-full" />
               </li>
             ))}
@@ -469,14 +447,13 @@ export function SoaPeriodDetailContentSkeleton({
   return (
     <SkeletonShell label="Loading SOA period">
       <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="-ml-2">
-            <Link href={ROUTES.dashboard.soa as Route}>
-              <ArrowLeft className="size-4" />
-              SOA
-            </Link>
-          </Button>
-        </div>
+        <Link
+          href={ROUTES.dashboard.soa as Route}
+          className="inline-flex items-center gap-1.5 rounded-xs text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" />
+          SOA
+        </Link>
 
         <DynamicPageHeaderSkeleton
           titleWidth="w-52"
@@ -492,7 +469,7 @@ export function SoaPeriodDetailContentSkeleton({
           titles={["Outstanding", "Minimum due", "Total paid", "Next due"]}
         />
 
-        <div className="space-y-3">
+        <div className="space-y-5">
           <TabsSkeleton active={TAB_KEYS[tab]} />
           <SoaTabContentSkeleton tab={tab} />
         </div>
@@ -538,10 +515,8 @@ export function SoaStatementDetailContentSkeleton() {
         />
 
         <section className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-medium">
-              Transactions
-            </h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-title text-foreground">Transactions</h2>
             <Skeleton className="h-4 w-16" />
           </div>
           <TransactionListSkeleton />
@@ -566,7 +541,7 @@ export function SoaStatementPageSkeleton() {
 export function AutomationsContentSkeleton() {
   return (
     <SkeletonShell label="Loading automations">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <AutomationCardSkeleton />
         <AutomationCardSkeleton />
       </div>

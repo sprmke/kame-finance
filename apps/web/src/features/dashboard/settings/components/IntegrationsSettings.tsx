@@ -62,8 +62,6 @@ export function IntegrationsSettings() {
   }, [formConfigs]);
 
   const connected = new Set(integrations?.map((i) => i.provider) ?? []);
-  const gmailConnected =
-    connected.has('gmail') && (googleAccounts?.length ?? 0) > 0;
 
   if (isLoading || isLoadingConfigs || isLoadingGoogleAccounts) {
     return <IntegrationsSettingsSkeleton />;

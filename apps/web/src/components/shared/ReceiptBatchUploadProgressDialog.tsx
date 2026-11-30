@@ -103,12 +103,12 @@ function CardUploadProgressSection({
   const progressFinishedState = !isPending && !runFailed;
 
   return (
-    <div className="space-y-3 rounded-md border border-border bg-card/40 p-4">
+    <div className="space-y-3 rounded-md border p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-foreground">
           {job.cardLabel}
         </p>
-        <p className="text-xs text-muted-foreground num">
+        <p className="num text-xs text-muted-foreground">
           {job.receiptCount} {job.receiptCount === 1 ? "receipt" : "receipts"}
         </p>
       </div>
