@@ -1,13 +1,8 @@
 import { type ReactNode } from "react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { BrandRibbon } from "@/components/brand/BrandRibbon";
+import { ROUTES } from "@/config/routes";
 
 interface AuthPageShellProps {
   title: string;
@@ -16,9 +11,6 @@ interface AuthPageShellProps {
   footer?: ReactNode;
 }
 
-/**
- * Shared auth layout — warm mesh background + branded card.
- */
 export function AuthPageShell({
   title,
   description,
@@ -26,24 +18,23 @@ export function AuthPageShell({
   footer,
 }: AuthPageShellProps) {
   return (
-    <main className="brand-page-bg relative flex min-h-screen items-center justify-center px-4 py-12">
-      <Card className="relative z-10 w-full max-w-md border-border/80 shadow-elevated">
-        <CardHeader className="space-y-4 text-center">
-          <div className="mx-auto flex justify-center">
-            <BrandLogo size="md" showTagline />
+    <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-muted dark:bg-background">
+      <BrandRibbon className="-left-[30%] -top-[25%] -z-10 h-[520px] w-[130%] -scale-x-100 opacity-80 sm:-left-[10%] sm:h-[640px] sm:w-[90%]" />
+      <header className="container flex h-[72px] items-center">
+        <BrandLogo href={ROUTES.home} size="md" />
+      </header>
+      <div className="flex flex-1 items-start justify-center px-4 pb-16 pt-10 sm:items-center sm:pt-0">
+        <div className="w-full max-w-[420px] rounded-lg border bg-card p-8 shadow-float sm:p-10">
+          <h1 className="text-heading-md text-foreground">{title}</h1>
+          {description ? (
+            <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+          ) : null}
+          <div className="mt-8">
+            {children}
+            {footer}
           </div>
-          <div className="space-y-1">
-            <CardTitle className="font-display text-2xl">{title}</CardTitle>
-            {description ? (
-              <CardDescription>{description}</CardDescription>
-            ) : null}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {children}
-          {footer}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </main>
   );
 }

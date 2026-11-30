@@ -17,7 +17,7 @@ export default async function AuthErrorPage({
       title="Authentication error"
       description={authErrorMessage(error)}
     >
-      <Button asChild className="w-full">
+      <Button asChild size="lg" className="w-full">
         <Link href={ROUTES.login}>Back to sign in</Link>
       </Button>
     </AuthPageShell>
