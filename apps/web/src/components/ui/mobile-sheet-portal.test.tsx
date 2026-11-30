@@ -1,42 +1,39 @@
 /**
  * @jsxImportSource react
  *
- * Regression: Radix Select/Menu portals use Presence + Portal asChild, which
- * call React.Children.only. A bare overlay sibling under Portal crashes
- * Settings (and any open Select/Dropdown) with:
- * "React.Children.only expected to receive a single React element child."
+ * Select portals always mount their child. Closed Select Content moves into a
+ * DocumentFragment, so a Portal *sibling* dimmer would stay on screen (Settings
+ * mobile). Overlay must live inside Content.
  */
 import { describe, expect, test } from "bun:test";
-import { createElement, type ReactNode } from "react";
-import { Children } from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
-import { mobileFloatingSheetFrameClassName } from "./mobile-sheet-surface";
+const UI = import.meta.dir;
 
-function assertSinglePortalChild(node: ReactNode) {
-  expect(() => Children.only(node)).not.toThrow();
+function read(name: string) {
+  return readFileSync(join(UI, name), "utf8");
 }
 
-describe("mobile floating sheet portal frame", () => {
-  test("frame class is a single-element portal child contract", () => {
-    expect(mobileFloatingSheetFrameClassName).toContain("md:contents");
-    expect(mobileFloatingSheetFrameClassName).toContain("max-md:fixed");
-  });
+describe("mobile floating sheet portal overlays", () => {
+  test("select and dropdown keep the dimmer inside Content, not a Portal frame", () => {
+    const select = read("select.tsx");
+    const menu = read("dropdown-menu.tsx");
+    const surface = read("mobile-sheet-surface.ts");
 
-  test("wrapping overlay + content satisfies Children.only", () => {
-    const framed = createElement(
-      "div",
-      { className: mobileFloatingSheetFrameClassName },
-      createElement("div", { "aria-hidden": true }),
-      createElement("div", { role: "listbox" }, "item"),
-    );
-    assertSinglePortalChild(framed);
-  });
+    expect(surface).toContain("pointer-events-none");
+    expect(surface).not.toContain("mobileFloatingSheetFrameClassName");
 
-  test("overlay + content as portal siblings still fail Children.only", () => {
-    const broken = [
-      createElement("div", { key: "overlay", "aria-hidden": true }),
-      createElement("div", { key: "content", role: "listbox" }, "item"),
-    ];
-    expect(() => Children.only(broken)).toThrow(/Children\.only/);
+    for (const source of [select, menu]) {
+      expect(source).toContain("mobileFloatingSheetOverlayClassName");
+      expect(source).not.toContain("mobileFloatingSheetFrameClassName");
+      // Overlay must appear after Content opens, not as Portal's first child.
+      expect(source).not.toMatch(
+        /Portal>\s*\n\s*<div className=\{mobileFloatingSheet/,
+      );
+      expect(source).toMatch(
+        /Content[\s\S]*?mobileFloatingSheetOverlayClassName/,
+      );
+    }
   });
 });

@@ -44,8 +44,8 @@ export function MobileDashboardNav({ user }: MobileDashboardNavProps) {
             </Button>
           </SheetTrigger>
           <SheetContent
-            side="left"
-            className="flex h-full w-[min(20rem,88vw)] max-w-none flex-col gap-0 border-r bg-sidebar p-0 sm:max-w-none"
+            side="right"
+            className="flex h-full w-[min(20rem,88vw)] max-w-none flex-col gap-0 border-l bg-sidebar p-0 sm:max-w-none"
           >
             <SheetHeader className="h-14 justify-center px-4 pr-14">
               <SheetTitle className="sr-only">Navigation</SheetTitle>
