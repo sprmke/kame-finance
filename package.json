@@ -27,7 +27,8 @@
     "db:push": "turbo run db:push",
     "db:seed": "turbo run db:seed --filter=@kame-finance/web",
     "db:studio": "turbo run db:studio",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "brand:assets": "bun run --cwd apps/web brand:assets"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

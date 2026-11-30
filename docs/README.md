@@ -13,6 +13,7 @@ Central hub for **Kame Finance** documentation. Topic-based paths mirror Kame Ho
 | [Implementation](./implementation/README.md)                  | Roadmap and phases                                               |
 | [Rebuild](./rebuild/README.md)                                | **Greenfield app** — plan/stack, feature inventory, design system for v2 |
 | [Temp](./temp/README.md)                                      | Migration notes, exploratory docs                                |
+| [Screenshots](./screenshots/README.md)                        | README portfolio captures                                        |
 
 ## By role
 

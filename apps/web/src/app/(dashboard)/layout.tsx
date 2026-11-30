@@ -17,7 +17,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background md:flex-row">
-      <DashboardSidebar user={session.user} />
+      <DashboardSidebar />
       <div className="relative flex min-w-0 flex-1 flex-col">
         <MobileDashboardNav user={session.user} />
         <DashboardTopBar user={session.user} />

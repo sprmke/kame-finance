@@ -18,7 +18,8 @@
     "db:migrate": "bun --env-file=.env.local drizzle-kit migrate",
     "db:push": "bun --env-file=.env.local drizzle-kit push --force",
     "db:seed": "bun --env-file=.env.local run src/lib/db/seed.ts",
-    "db:studio": "bun --env-file=.env.local drizzle-kit studio"
+    "db:studio": "bun --env-file=.env.local drizzle-kit studio",
+    "brand:assets": "bun run scripts/generateBrandAssets.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.0",

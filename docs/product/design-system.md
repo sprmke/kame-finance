@@ -9,6 +9,7 @@ This page is the short product-facing summary. Prefer `DESIGN.md` when implement
 | Element | Value |
 | --- | --- |
 | Product name | **Kame Finance** |
+| Mark | Concept 05 — purple tile, two white shells, orange→pink accent (`/brand/kameFinanceIcon.svg`) |
 | Tone | Financial infrastructure — calm ink, single blurple action, sparse chrome |
 | Primary metaphor | Money in motion — automation that pays attention to due dates |
 
@@ -19,7 +20,7 @@ Defined as HSL CSS variables in `apps/web/src/app/globals.css`. Use semantic Tai
 | Role | Notes |
 | --- | --- |
 | Primary (blurple) | CTAs, active nav — `#533afd` family |
-| Ink / neutrals | Deep navy ink on white (light); navy canvas surfaces (dark) |
+| Ink / neutrals | Deep navy ink on white (light); charcoal zinc canvas (dark) |
 | Accents | Orange → magenta → violet ribbon for atmosphere only; tone-* for status washes |
 | Success / danger | Dedicated success green and ruby/danger — not brand purple |
 
@@ -46,7 +47,7 @@ Load via `apps/web/src/lib/fonts.ts` and `next/font/google`.
 | Component | Path |
 | --- | --- |
 | Brand mark / logo / ribbon | `@/components/brand/*` |
-| Auth shell | `@/components/layout/AuthPageShell` |
+| Auth shell | `@/components/layout/AuthPageShell` — split brand panel + form; theme toggle |
 | Dashboard shell | `@/features/dashboard/components/{DashboardSidebar,DashboardTopBar,AccountMenu,MobileDashboardNav}` |
 | Page header / sections | `@/components/shared/DashboardPageHeader`, `DashboardSection` |
 | Settings cards | `@/components/shared/SettingsCard` |

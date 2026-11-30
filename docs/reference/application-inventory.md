@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | Design tokens | `DESIGN.md`, `apps/web/src/app/globals.css`, `tailwind.config.ts` | Inter + Source Code Pro; light/dark HDS-derived palette |
 | Marketing | `features/marketing/components/*` | Landing header, hero mock, feature bento, footer |
-| Brand | `components/brand/{BrandMark,BrandLogo,BrandRibbon}` | Ribbon atmosphere for marketing/auth |
+| Brand | `components/brand/{BrandMark,BrandLogo,BrandRibbon}`, `lib/brand/brandAssets.ts` | Approved concept 05 shared by marketing, auth, desktop/mobile navigation. Vector master generates favicons, touch/install icons, lockups and sharing images; root metadata links the assets and `/manifest.webmanifest`. See [brand assets](../architecture/brand-assets.md). |
 | Dashboard shell | `features/dashboard/components/{DashboardSidebar,DashboardTopBar,AccountMenu,MobileDashboardNav}` | Grouped sidebar, top bar, account menu |
 | Shared chrome | `components/shared/{DashboardPageHeader,StatCard,SettingsCard,ChoiceButton,…}` | Page headers, joined stat strip, settings layout |
 | Card visuals | `lib/credit-cards/CardVisual` | `CardChip` / `CardFace` for issuers |
