@@ -41,6 +41,7 @@ See `docs/temp/pay-credit-cards-migration.md` and `.cursor/rules/18-credit-cards
 - **Re-run skip:** `runPipeline` accepts `skipExistingCards`. **Re-run** hides Period, month, and year and uses the period already open. The dialog shows **Skip cards with SOA** only from **Re-run**, default on. For each month in the range, a card with a real `soa_statements` row (`soaUnavailable` is not true) is left out of Gmail search and parse. Unavailable placeholders are retried. New statements still persist, refresh dues, and follow the Telegram, Slack, and Calendar toggles. Cards that were skipped are omitted from estimated calendar events so an existing statement is not replaced with a missing-SOA event. The summary PDF still includes the saved statements.
 - SOA ingestion upgrades the same card/month entry to `source = soa`.
 - **Zero balance:** when total and minimum due are `0.00`, the due is marked paid with no receipt. Statement ↔ due/receipt matching uses `statementPeriodKey` (billing month) only — never the due-date calendar month — so a prior cycle whose payment due falls in this month cannot show as this statement’s Paid receipt.
+- **Settlement badge:** SOA period/detail show **Fully paid** (total due covered or zero balance), **Partial** (any recorded payment short of total, including minimum-only), or **Unpaid**. Reminder suppression still uses `paidAt` (minimum or full threshold).
 
 ### Receipts
 

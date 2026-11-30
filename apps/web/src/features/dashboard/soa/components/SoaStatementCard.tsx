@@ -19,6 +19,7 @@ import {
   formatDisplayAmount,
   type SoaStatement,
 } from "../lib/soa-utils";
+import type { StatementSettlementStatus } from "@/lib/soa/paid-status";
 import {
   shouldOfferStatementPayNow,
   type StatementDueEntryRow,
@@ -30,6 +31,7 @@ type SoaStatementCardProps = {
   periodId: string;
   statement: SoaStatement;
   paid?: boolean;
+  settlementStatus?: StatementSettlementStatus;
   dueEntries?: StatementDueEntryRow[];
   onPayNow?: (dueEntryId: string) => void;
   payNowDisabled?: boolean;
@@ -45,6 +47,7 @@ export function SoaStatementCard({
   periodId,
   statement,
   paid,
+  settlementStatus,
   dueEntries = [],
   onPayNow,
   payNowDisabled,
@@ -64,6 +67,8 @@ export function SoaStatementCard({
   const txCount = statement.transactions?.length ?? 0;
   const detailHref = ROUTES.dashboard.soaStatement(periodId, statement.id);
   const isPaid = paidReady && Boolean(paid);
+  const status: StatementSettlementStatus =
+    settlementStatus ?? (isPaid ? "fully_paid" : "unpaid");
   const payNow = shouldOfferStatementPayNow(
     statement,
     dueEntries,
@@ -135,7 +140,7 @@ export function SoaStatementCard({
         {showMissingSoaNudge ? <MissingSoaNotice /> : null}
 
         <StatementSettlementRow
-          paid={isPaid}
+          status={status}
           paidReady={paidReady}
           paymentsReady={paymentsReady}
           onPreviewSoa={hasPdf ? onPreviewSource : undefined}
