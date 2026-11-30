@@ -10,6 +10,11 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ViewPaymentReceiptButton } from "@/components/shared/ViewPaymentReceiptButton";
 import { Button } from "@/components/ui/button";
 import { CardChip } from "@/lib/credit-cards/CardVisual";
+import {
+  isZeroBalanceStatement,
+  settlementStatusLabel,
+  statementSettlementStatus,
+} from "@/lib/soa/paid-status";
 import { cn } from "@/lib/utils/cn";
 
 import {
@@ -58,7 +63,39 @@ export function DueEntryCard({
   paymentCount = 0,
   disabled,
 }: DueEntryCardProps) {
-  const paid = Boolean(entry.paidAt);
+  const [periodYear, periodMonth] = entry.statementPeriodKey
+    .split("-")
+    .map(Number);
+  const settlement = statementSettlementStatus(
+    {
+      issuerId: entry.issuerId,
+      cardLast4: entry.cardLast4,
+      dueDateYmd: entry.dueDateYmd,
+      statementMonth: periodMonth || 1,
+      statementYear: periodYear || 1970,
+      totalDue: entry.totalDue,
+      minimumDue: entry.minimumDue,
+    },
+    [
+      {
+        issuerId: entry.issuerId,
+        cardLast4: entry.cardLast4,
+        dueDateYmd: entry.dueDateYmd,
+        paidAt: entry.paidAt,
+        statementPeriodKey: entry.statementPeriodKey,
+        paidAmount: entry.paidAmount,
+        totalDue: entry.totalDue,
+        minimumDue: entry.minimumDue,
+      },
+    ],
+  );
+  const zeroBalance = isZeroBalanceStatement({
+    totalDue: entry.totalDue,
+    minimumDue: entry.minimumDue,
+  });
+  // Zero-balance / fully paid: hide Mark paid (same as paidAt settled).
+  const paid =
+    settlement === "fully_paid" || Boolean(entry.paidAt) || zeroBalance;
   const awaitingStatement = entry.source === "expected";
   const soaMissing = entry.soaMissing ?? awaitingStatement;
   const title = formatDueCardTitle(entry);
@@ -66,6 +103,7 @@ export function DueEntryCard({
   const showCardLabel = cardLabel !== title && !title.includes(cardLabel);
   const canViewPayment = paymentCount > 0 && Boolean(onViewPayment);
   const scheduleLabel = !paid ? reminderStatus?.statusLabel : null;
+  // Zero due has nothing to reverse — don't offer Mark unpaid.
 
   return (
     <li
@@ -101,16 +139,16 @@ export function DueEntryCard({
               ? MISSING_SOA_LABEL
               : awaitingStatement
                 ? "Pending"
-                : paid
-                  ? "Paid"
-                  : "Unpaid"
+                : settlementStatusLabel(settlement)
           }
           variant={
-            paid
+            settlement === "fully_paid"
               ? "success"
-              : awaitingStatement && !soaMissing
-                ? "muted"
-                : "warning"
+              : settlement === "partial"
+                ? "warning"
+                : awaitingStatement && !soaMissing
+                  ? "muted"
+                  : "warning"
           }
         />
         {soaMissing ? (
@@ -157,16 +195,18 @@ export function DueEntryCard({
           className="size-11 text-muted-foreground md:size-8"
         />
         {paid ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none"
-            onClick={onMarkUnpaid}
-            disabled={disabled}
-          >
-            <RotateCcw />
-            Mark unpaid
-          </Button>
+          zeroBalance ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none"
+              onClick={onMarkUnpaid}
+              disabled={disabled}
+            >
+              <RotateCcw />
+              Mark unpaid
+            </Button>
+          )
         ) : (
           <Button
             size="sm"

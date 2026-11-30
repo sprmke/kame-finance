@@ -22,7 +22,7 @@ import {
   formatDaysBeforeDue,
   inWindowCountLabel,
 } from "@/lib/reminders/reminder-labels";
-import { dueMonthPaidSummary } from "@/lib/soa/due-month";
+import { dueMonthPaidSummary, isDueEntrySettled } from "@/lib/soa/due-month";
 import { receiptsForStatement } from "@/lib/soa/statement-receipts";
 
 import {
@@ -93,6 +93,8 @@ export function ReminderDueEntriesPanel() {
       dueItems.map((due) => ({
         statementPeriodKey: due.statementPeriodKey,
         paidAt: due.paidAt,
+        totalDue: due.totalDue,
+        minimumDue: due.minimumDue,
       })),
     [dueItems],
   );
@@ -148,7 +150,7 @@ export function ReminderDueEntriesPanel() {
   }, [dueItems, receipts]);
 
   const unpaidCount = dueItems.filter(
-    (d) => !d.paidAt && d.source !== "expected",
+    (d) => !isDueEntrySettled(d) && d.source !== "expected",
   ).length;
   const missingSoaCount = dueItems.filter((d) => d.soaMissing).length;
 

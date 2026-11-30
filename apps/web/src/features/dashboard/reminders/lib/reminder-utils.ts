@@ -15,6 +15,7 @@ export type DueEntryListItem = {
   minimumDue: string;
   totalDue: string;
   paidAt: Date | null;
+  paidAmount?: string | null;
   source?: string;
   /** Expected row whose statement day has already passed with no parsed SOA. */
   soaMissing?: boolean;
