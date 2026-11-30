@@ -108,6 +108,21 @@ export function SoaListPage() {
         actions={
           <PageActionBar
             className="w-auto"
+            secondary={
+              periods && periods.length > 0
+                ? [
+                    {
+                      id: "clean-duplicates",
+                      label: dedupe.isPending
+                        ? "Cleaning up…"
+                        : "Clean up duplicates",
+                      icon: <Sparkles />,
+                      disabled: dedupe.isPending,
+                      onSelect: () => dedupe.mutate(),
+                    },
+                  ]
+                : undefined
+            }
             primary={
               <Button onClick={() => openRun()}>
                 <Play className="size-4" />
@@ -180,31 +195,18 @@ export function SoaListPage() {
             </div>
           )}
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <ListViewToolbar
-              total={pagination.total}
-              itemLabel="SOAs"
-              page={pagination.page}
-              pageCount={pagination.pageCount}
-              rangeStart={pagination.rangeStart}
-              rangeEnd={pagination.rangeEnd}
-              hasMultiplePages={pagination.hasMultiplePages}
-              onPageChange={pagination.setPage}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              className="flex-1"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              className="self-end sm:self-auto"
-              disabled={dedupe.isPending}
-              onClick={() => dedupe.mutate()}
-            >
-              <Sparkles className="size-4" />
-              Clean up duplicates
-            </Button>
-          </div>
+          <ListViewToolbar
+            total={pagination.total}
+            itemLabel="SOAs"
+            page={pagination.page}
+            pageCount={pagination.pageCount}
+            rangeStart={pagination.rangeStart}
+            rangeEnd={pagination.rangeEnd}
+            hasMultiplePages={pagination.hasMultiplePages}
+            onPageChange={pagination.setPage}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+          />
           <ViewModeLayout
             viewMode={viewMode}
             table={

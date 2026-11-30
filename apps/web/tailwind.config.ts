@@ -246,6 +246,11 @@ const config: Config = {
           from: { opacity: "1", transform: "scale(1)" },
           to: { opacity: "0", transform: "scale(0.97)" },
         },
+        "pop-in": {
+          "0%": { opacity: "0", transform: "scale(0.72)" },
+          "70%": { opacity: "1", transform: "scale(1.06)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
         shimmer: {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
@@ -269,6 +274,7 @@ const config: Config = {
         "slide-in": "slide-in 0.3s cubic-bezier(0.25, 1, 0.5, 1) both",
         "scale-in": "scale-in 0.24s cubic-bezier(0.25, 1, 0.5, 1) both",
         "scale-out": "scale-out 0.2s ease-out both",
+        "pop-in": "pop-in 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) both",
         shimmer: "shimmer 2s linear infinite",
         "pulse-subtle": "pulse-subtle 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite",
         progress: "progress 1.4s cubic-bezier(0.65, 0.05, 0.36, 1) infinite",

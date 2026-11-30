@@ -1,23 +1,30 @@
 "use client";
 
 import { MoreHorizontal } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils/cn";
 
+export type PageActionBarItem = {
+  id: string;
+  label: ReactNode;
+  icon?: ReactNode;
+  onSelect: () => void;
+  disabled?: boolean;
+};
+
 interface PageActionBarProps {
-  /** The one action that stays visible on a phone. */
+  /** The one action that stays visible. */
   primary: ReactNode;
-  /** Extra actions. Inline from the small breakpoint up; a bottom sheet below that. */
-  secondary?: ReactNode;
+  /** Extra actions shown in a More (⋯) menu. */
+  secondary?: PageActionBarItem[];
   className?: string;
 }
 
@@ -26,7 +33,8 @@ export function PageActionBar({
   secondary,
   className,
 }: PageActionBarProps) {
-  const [open, setOpen] = useState(false);
+  const items = secondary?.filter(Boolean) ?? [];
+  const hasSecondary = items.length > 0;
 
   return (
     <div
@@ -35,41 +43,34 @@ export function PageActionBar({
         className,
       )}
     >
-      {secondary ? (
-        <>
-          <div className="hidden items-center gap-1.5 lg:flex [&_a]:h-9 [&_button]:h-9 [&_label]:h-9">
-            {secondary}
-          </div>
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11 shrink-0 lg:hidden"
-                aria-label="More actions"
-              >
-                <MoreHorizontal />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="bottom"
-              className="gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
+      {hasSecondary ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-11 shrink-0 lg:size-9"
+              aria-label="More actions"
             >
-              <SheetHeader className="space-y-0 text-left">
-                <SheetTitle className="text-title">Actions</SheetTitle>
-              </SheetHeader>
-              <div
-                className="flex flex-col gap-2 [&_a]:h-11 [&_a]:w-full [&_a]:justify-start [&_button]:h-11 [&_button]:w-full [&_button]:justify-start [&_label]:flex [&_label]:h-11 [&_label]:w-full [&_label]:items-center [&_label]:justify-start"
-                onClick={() => {
-                  requestAnimationFrame(() => setOpen(false));
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-48">
+            {items.map((item) => (
+              <DropdownMenuItem
+                key={item.id}
+                disabled={item.disabled}
+                onSelect={() => {
+                  item.onSelect();
                 }}
               >
-                {secondary}
-              </div>
-            </SheetContent>
-          </Sheet>
-        </>
+                {item.icon}
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
       <div className="min-w-0 [&_a]:h-11 lg:[&_a]:h-9 [&_button]:h-11 lg:[&_button]:h-9">
         {primary}

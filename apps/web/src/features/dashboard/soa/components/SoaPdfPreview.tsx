@@ -115,7 +115,7 @@ export function SoaPdfPreview({
     >
       <DialogContent
         showCloseButton={false}
-        className="flex h-[min(92dvh,900px)] max-h-[92dvh] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:w-full sm:p-0"
+        className="flex h-[min(94dvh,960px)] max-h-[94dvh] w-[calc(100%-1rem)] max-w-[min(72rem,calc(100vw-1rem))] flex-col gap-0 overflow-hidden p-0 sm:w-full sm:p-0 md:max-h-[calc(100dvh-2rem)] md:w-[calc(100%-2rem)] md:max-w-[min(72rem,calc(100vw-2rem))] md:p-0"
       >
         <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5 sm:flex-nowrap sm:px-5">
           <DialogTitle className="min-w-0 flex-1 truncate text-left text-title leading-none">
@@ -153,16 +153,16 @@ export function SoaPdfPreview({
           </div>
         </div>
 
-        <div className="relative min-h-[70vh] bg-muted">
+        <div className="relative min-h-0 flex-1 bg-muted">
           {!pdfUrl ? (
-            <div className="flex h-[70vh] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+            <div className="flex h-full min-h-[50dvh] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
               <FileText className="size-8 text-quiet" />
               Unavailable
             </div>
           ) : loading ? (
             <PdfPreviewSkeleton />
           ) : failed || !blobUrl ? (
-            <div className="flex h-[70vh] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-muted-foreground">
+            <div className="flex h-full min-h-[50dvh] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-muted-foreground">
               <FileText className="size-8 text-quiet" />
               <p>File not found. Open in a new tab.</p>
               <Button variant="outline" size="sm" asChild>
@@ -172,7 +172,7 @@ export function SoaPdfPreview({
               </Button>
             </div>
           ) : previewKind === "image" ? (
-            <div className="flex h-[70vh] items-center justify-center overflow-auto bg-muted p-4">
+            <div className="flex h-full min-h-[50dvh] items-center justify-center overflow-auto bg-muted p-4">
               <img
                 src={blobUrl}
                 alt={title}
@@ -183,7 +183,7 @@ export function SoaPdfPreview({
             <iframe
               title={title}
               src={blobUrl}
-              className="h-[70vh] w-full border-0 bg-background"
+              className="h-full min-h-[50dvh] w-full border-0 bg-background"
             />
           )}
         </div>

@@ -376,7 +376,7 @@ export function ReminderDueEntriesPanel() {
                 <span>Status</span>
                 <span className="text-right">Minimum</span>
                 <span className="text-right">Total due</span>
-                <span className="w-[calc(7.5rem+2.5rem)]" />
+                <span aria-hidden />
               </div>
               <ul className="divide-y">
                 {group.items.map((entry) => (

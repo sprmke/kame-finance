@@ -292,53 +292,55 @@ function SoaStatementDetailBody({
         actions={
           hasPdf || txStats.count > 0 || linkedReceipts.length > 0 ? (
             <PageActionBar
-              secondary={
-                (hasPdf && (txStats.count > 0 || linkedReceipts.length > 0)) ||
-                (!hasPdf && linkedReceipts.length > 0 && txStats.count > 0) ? (
-                <>
-                  {hasPdf && txStats.count > 0 ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => categorize.openChoiceDialog()}
-                      disabled={categorize.isPending}
-                    >
-                      <Sparkles />
-                      Categorize with AI
-                    </Button>
-                  ) : null}
-                  {hasPdf && linkedReceipts.length > 0 ? (
-                    <ViewPaymentReceiptButton
-                      count={linkedReceipts.length}
-                      label="Payment"
-                      className="w-auto"
-                      onClick={() => setPaymentOpen(true)}
-                    />
-                  ) : null}
-                  {!hasPdf &&
-                  linkedReceipts.length > 0 &&
-                  txStats.count > 0 ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => categorize.openChoiceDialog()}
-                      disabled={categorize.isPending}
-                    >
-                      <Sparkles />
-                      Categorize with AI
-                    </Button>
-                  ) : null}
-                </>
-                ) : undefined
-              }
+              secondary={[
+                ...(hasPdf && txStats.count > 0
+                  ? [
+                      {
+                        id: "categorize-ai",
+                        label: "Categorize with AI",
+                        icon: <Sparkles />,
+                        disabled: categorize.isPending,
+                        onSelect: () => categorize.openChoiceDialog(),
+                      },
+                    ]
+                  : []),
+                ...(hasPdf && linkedReceipts.length > 0
+                  ? [
+                      {
+                        id: "view-payment",
+                        label:
+                          linkedReceipts.length > 1
+                            ? `View ${linkedReceipts.length} payments`
+                            : "View payment",
+                        icon: <Receipt />,
+                        onSelect: () => setPaymentOpen(true),
+                      },
+                    ]
+                  : []),
+                ...(!hasPdf &&
+                linkedReceipts.length > 0 &&
+                txStats.count > 0
+                  ? [
+                      {
+                        id: "categorize-ai",
+                        label: "Categorize with AI",
+                        icon: <Sparkles />,
+                        disabled: categorize.isPending,
+                        onSelect: () => categorize.openChoiceDialog(),
+                      },
+                    ]
+                  : []),
+              ]}
               primary={
                 hasPdf ? (
                   <Button variant="outline" onClick={() => setPdfOpen(true)}>
                     <FileText />
-                    SOA
+                    View SOA
                   </Button>
                 ) : linkedReceipts.length > 0 ? (
                   <ViewPaymentReceiptButton
                     count={linkedReceipts.length}
-                    label="Payment"
+                    label="View payment"
                     className="w-auto"
                     onClick={() => setPaymentOpen(true)}
                   />

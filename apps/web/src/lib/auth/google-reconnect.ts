@@ -9,6 +9,9 @@ export function isGoogleReconnectRequiredMessage(message: string): boolean {
     (/sign in/.test(normalized) &&
       (/gmail/.test(normalized) || /google/.test(normalized))) ||
     /reconnect google/.test(normalized) ||
+    /reconnect gmail/.test(normalized) ||
+    /needs to be reconnected/.test(normalized) ||
+    /please connect google/.test(normalized) ||
     /grant gmail/.test(normalized) ||
     /refresh token expired/.test(normalized) ||
     /token has been expired or revoked/.test(normalized)

@@ -9,7 +9,7 @@ describe("formatUserFacingErrorMessage", () => {
         "Google OAuth failed: invalid_grant (refresh token expired, revoked, or not valid for this OAuth client). Fix: sign out and sign in again with Google from the Kame Finance login page. Ensure the Google Cloud OAuth client redirect URI matches your app URL + /api/auth/callback/google.",
       ),
     ).toBe(
-      "Your Google sign-in expired or was revoked. Sign in again to restore Gmail access.",
+      "Access expired or was revoked. Reconnect so we can keep reading statement emails.",
     );
   });
 

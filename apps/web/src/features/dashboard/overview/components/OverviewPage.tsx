@@ -119,7 +119,7 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
         <OverviewContentSkeleton />
       ) : showingPeriod ? (
         <div className="space-y-4" aria-busy={isFetching}>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">
           {isFetching ? (
             <span className="sr-only" aria-live="polite">
@@ -150,7 +150,7 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
           />
           </div>
           <SoaPeriodSummaryCard
-            className="hidden lg:block"
+            className="hidden lg:flex"
             totalPaid={showingPeriod.totalPaid}
             outstandingDue={showingPeriod.totalDue}
             grossStatementDue={showingPeriod.grossStatementDue}

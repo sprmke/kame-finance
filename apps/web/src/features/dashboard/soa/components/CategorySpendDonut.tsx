@@ -24,6 +24,16 @@ type HoverState = {
   y: number;
 };
 
+/** Keep the center amount inside the donut hole as digit count grows. */
+function donutCenterAmountClass(formatted: string): string {
+  const len = formatted.length;
+  if (len <= 8) return "text-2xl tracking-[-0.02em] sm:text-3xl";
+  if (len <= 10) return "text-xl tracking-[-0.02em] sm:text-2xl";
+  if (len <= 12) return "text-lg tracking-[-0.025em] sm:text-xl";
+  if (len <= 14) return "text-base tracking-[-0.03em] sm:text-lg";
+  return "text-sm tracking-[-0.03em] sm:text-base";
+}
+
 function buildDonutSlices(rows: CategorySpendRow[]): DonutSlice[] {
   const top = rows.slice(0, 6);
   const restTotal = rows.slice(6).reduce((sum, row) => sum + row.total, 0);
@@ -101,6 +111,7 @@ export function CategorySpendDonut({
   const selectedSlice =
     slices.find((slice) => slice.slug === selectedSlug) ?? null;
   const centerValue = selectedSlice?.value ?? spendTotal;
+  const centerAmount = formatPhpAmount(centerValue);
   const selectedInChart = Boolean(selectedSlice);
 
   function updateHover(slice: DonutSlice | undefined, event: ReactMouseEvent) {
@@ -196,15 +207,19 @@ export function CategorySpendDonut({
           </Pie>
         </PieChart>
       </ResponsiveContainer>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-        <span className="max-w-[9rem] truncate text-xs text-muted-foreground">
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-[18%] text-center">
+        <span className="max-w-full truncate text-xs text-muted-foreground">
           {selectedSlice?.name ?? "Total"}
         </span>
         <span
           key={`${animationKey}:${selectedSlug ?? "all"}`}
-          className="num mt-0.5 text-xl font-light tracking-[-0.02em] motion-safe:animate-fade-in sm:text-2xl"
+          className={cn(
+            "num mt-0.5 max-w-full truncate font-light motion-safe:animate-fade-in",
+            donutCenterAmountClass(centerAmount),
+          )}
+          title={centerAmount}
         >
-          {formatPhpAmount(centerValue)}
+          {centerAmount}
         </span>
       </div>
     </div>

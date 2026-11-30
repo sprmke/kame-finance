@@ -1,13 +1,35 @@
 import { isGoogleReconnectRequiredError } from "@/lib/auth/google-reconnect";
+import { parseGoogleReconnectAccount } from "@/lib/auth/google-reconnect-message";
+
+export type GoogleReconnectAccount = {
+  accountId: string | null;
+  accountEmail: string | null;
+  accountName: string | null;
+  accountLabel: string | null;
+};
 
 type GoogleReconnectSnapshot = {
   open: boolean;
   message: string | null;
+} & GoogleReconnectAccount;
+
+type OpenGoogleReconnectOptions = {
+  force?: boolean;
+  accountId?: string | null;
+  accountEmail?: string | null;
+  accountName?: string | null;
 };
 
 type Listener = () => void;
 
-const CLOSED_SNAPSHOT: GoogleReconnectSnapshot = { open: false, message: null };
+const CLOSED_SNAPSHOT: GoogleReconnectSnapshot = {
+  open: false,
+  message: null,
+  accountId: null,
+  accountEmail: null,
+  accountName: null,
+  accountLabel: null,
+};
 
 let snapshot: GoogleReconnectSnapshot = CLOSED_SNAPSHOT;
 let dismissed = false;
@@ -15,6 +37,28 @@ const listeners = new Set<Listener>();
 
 function emit() {
   for (const listener of listeners) listener();
+}
+
+function resolveAccountFields(
+  message: string | null,
+  options?: OpenGoogleReconnectOptions,
+): GoogleReconnectAccount {
+  const parsed = parseGoogleReconnectAccount(message);
+  const accountEmail =
+    options?.accountEmail?.trim().toLowerCase() || parsed.email || null;
+  const accountName = options?.accountName?.trim() || null;
+  const accountLabel =
+    parsed.label ||
+    (accountName && accountEmail
+      ? `${accountName} (${accountEmail})`
+      : accountEmail || accountName || null);
+
+  return {
+    accountId: options?.accountId?.trim() || null,
+    accountEmail,
+    accountName,
+    accountLabel,
+  };
 }
 
 export function subscribeGoogleReconnect(listener: Listener): () => void {
@@ -33,13 +77,15 @@ export function getGoogleReconnectServerSnapshot(): GoogleReconnectSnapshot {
 
 export function openGoogleReconnectModal(
   message?: string | null,
-  options?: { force?: boolean },
+  options?: OpenGoogleReconnectOptions,
 ): void {
   if (dismissed && !options?.force) return;
   if (options?.force) dismissed = false;
+  const trimmed = message?.trim() || null;
   snapshot = {
     open: true,
-    message: message?.trim() || null,
+    message: trimmed,
+    ...resolveAccountFields(trimmed, options),
   };
   emit();
 }
@@ -62,7 +108,10 @@ export function acknowledgeGoogleReconnect(): void {
   closeGoogleReconnectModal();
 }
 
-export function notifyGoogleReconnectRequired(error: unknown): void {
+export function notifyGoogleReconnectRequired(
+  error: unknown,
+  options?: Omit<OpenGoogleReconnectOptions, "force">,
+): void {
   if (!isGoogleReconnectRequiredError(error)) return;
   const message =
     error instanceof Error
@@ -73,5 +122,5 @@ export function notifyGoogleReconnectRequired(error: unknown): void {
           typeof (error as { message: unknown }).message === "string"
         ? (error as { message: string }).message
         : null;
-  openGoogleReconnectModal(message, { force: true });
+  openGoogleReconnectModal(message, { ...options, force: true });
 }

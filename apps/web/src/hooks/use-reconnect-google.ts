@@ -9,6 +9,8 @@ import { closeGoogleReconnectModal } from "@/lib/auth/google-reconnect-store";
 type ReconnectGoogleOptions = {
   callbackUrl?: string;
   creditCardIds?: string[];
+  /** Prefill Google account picker with this email. */
+  loginHint?: string | null;
 };
 
 export function useReconnectGoogle() {
@@ -24,9 +26,11 @@ export function useReconnectGoogle() {
         : ROUTES.dashboard.settings);
 
     try {
+      const loginHint = options?.loginHint?.trim() || undefined;
       const result = await getLinkUrl.mutateAsync({
         callbackUrl,
         creditCardIds: options?.creditCardIds,
+        ...(loginHint ? { loginHint } : {}),
       });
       closeGoogleReconnectModal();
       window.location.href = result.url;

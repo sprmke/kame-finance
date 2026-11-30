@@ -23,6 +23,7 @@ export const integrationsRouter = router({
       z.object({
         callbackUrl: z.string().optional(),
         creditCardIds: z.array(z.string().uuid()).optional(),
+        loginHint: z.string().email().optional(),
       }),
     )
     .mutation(({ ctx, input }) => {
@@ -31,6 +32,7 @@ export const integrationsRouter = router({
         url: gmailService.buildGoogleLinkUrl({
           callbackUrl,
           creditCardIds: input.creditCardIds,
+          loginHint: input.loginHint,
         }),
       };
     }),

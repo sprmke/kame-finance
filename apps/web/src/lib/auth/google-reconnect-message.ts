@@ -1,3 +1,6 @@
+const EMAIL_IN_PARENS = /\(([^@\s)]+@[^@\s)]+)\)/;
+const BARE_EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+
 function splitAccountScopedMessage(raw: string): {
   accountLabel?: string;
   errorText: string;
@@ -8,7 +11,7 @@ function splitAccountScopedMessage(raw: string): {
   }
 
   const prefix = raw.slice(0, colonIndex).trim();
-  if (!prefix.includes("@")) {
+  if (!prefix.includes("@") && !/^google account$/i.test(prefix)) {
     return { errorText: raw };
   }
 
@@ -18,43 +21,67 @@ function splitAccountScopedMessage(raw: string): {
   };
 }
 
-/** Plain-language reason for the reconnect Gmail modal. */
-export function formatGoogleReconnectReason(message: string | null): string {
-  if (!message?.trim()) {
-    return "Kame Finance can't read Gmail right now. Sign in with Google again to fetch statement emails.";
-  }
+function extractEmailFromLabel(label: string): string | undefined {
+  const inParens = label.match(EMAIL_IN_PARENS)?.[1]?.trim();
+  if (inParens) return inParens.toLowerCase();
+  const bare = label.match(BARE_EMAIL)?.[0]?.trim();
+  return bare ? bare.toLowerCase() : undefined;
+}
+
+/** Account identity parsed from a reconnect error message. */
+export function parseGoogleReconnectAccount(message: string | null): {
+  label: string | null;
+  email: string | null;
+} {
+  if (!message?.trim()) return { label: null, email: null };
 
   const { accountLabel, errorText } = splitAccountScopedMessage(message.trim());
+  if (accountLabel) {
+    return {
+      label: accountLabel,
+      email: extractEmailFromLabel(accountLabel) ?? null,
+    };
+  }
+
+  const fromBody = extractEmailFromLabel(errorText) ?? null;
+  return { label: fromBody, email: fromBody };
+}
+
+/**
+ * Short reason for the reconnect modal body.
+ * Account identity is shown separately in the UI — do not repeat it here.
+ */
+export function formatGoogleReconnectReason(message: string | null): string {
+  if (!message?.trim()) {
+    return "We need Google access to read statement emails from Gmail.";
+  }
+
+  const { errorText } = splitAccountScopedMessage(message.trim());
   const normalized = errorText.toLowerCase();
-  const forAccount = accountLabel ? ` for ${accountLabel}` : "";
 
   if (
     /gmail is not connected|not connected|connect a google account|sign in with google to grant/.test(
       normalized,
     )
   ) {
-    return accountLabel
-      ? `${accountLabel} isn't connected. Sign in with Google to fetch statement emails.`
-      : "Gmail isn't connected yet. Sign in with Google to fetch statement emails.";
+    return "Connect Google so we can fetch statement emails from Gmail.";
   }
 
   if (
-    /invalid_grant|refresh token expired|token has been expired or revoked|expired or revoked|google oauth failed/.test(
+    /invalid_grant|refresh token expired|token has been expired or revoked|expired or revoked|google oauth failed|needs to be reconnected/.test(
       normalized,
     )
   ) {
-    return `Your Google sign-in${forAccount} expired or was revoked. Sign in again to restore Gmail access.`;
+    return "Access expired or was revoked. Reconnect so we can keep reading statement emails.";
   }
 
   if (/gmail\.readonly|scope|grant gmail|missing gmail/.test(normalized)) {
-    return `Gmail access${forAccount} is incomplete. Sign in again and allow Gmail permissions.`;
+    return "Gmail permission is missing. Reconnect and allow Gmail access.";
   }
 
-  if (/reconnect google|reconnect gmail/.test(normalized)) {
-    return `Gmail access${forAccount} needs to be refreshed. Sign in with Google again.`;
+  if (/reconnect google|reconnect gmail|please connect/.test(normalized)) {
+    return "Google access needs a refresh. Reconnect to continue.";
   }
 
-  return accountLabel
-    ? `Gmail for ${accountLabel} isn't working. Sign in with Google again.`
-    : "Gmail isn't working right now. Sign in with Google again.";
+  return "We can't reach Gmail right now. Reconnect to continue.";
 }

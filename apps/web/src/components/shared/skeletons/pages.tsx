@@ -92,11 +92,11 @@ export function OverviewContentSkeleton() {
   return (
     <SkeletonShell label="Loading overview">
       <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">
             <OverviewPeriodMissionSkeleton />
           </div>
-          <PeriodSummaryCardSkeleton className="hidden lg:block" />
+          <PeriodSummaryCardSkeleton className="hidden lg:flex" />
         </div>
         <SpendByCategoryCardSkeleton layout="wide" />
       </div>
@@ -145,17 +145,17 @@ export function RemindersHubContentSkeleton() {
   return (
     <SkeletonShell label="Loading reminders">
       <div className="space-y-8">
-        <DashboardSection title="Due dates">
-          <div className="space-y-4">
-            <DueDatesSummarySkeleton />
-            <ReminderGroupsSkeleton />
-          </div>
-        </DashboardSection>
-
         <DashboardSection title="Schedule">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <AutomationCardSkeleton />
             <AutomationCardSkeleton />
+          </div>
+        </DashboardSection>
+
+        <DashboardSection title="Due dates">
+          <div className="space-y-4">
+            <DueDatesSummarySkeleton />
+            <ReminderGroupsSkeleton />
           </div>
         </DashboardSection>
       </div>
@@ -307,7 +307,9 @@ export function SoaListPageSkeleton({
       <DashboardPageHeader
         title="SOA"
         inlineActions
-        actions={<PageActionBarSkeleton primaryWidth="w-24" />}
+        actions={
+          <PageActionBarSkeleton secondaryCount={1} primaryWidth="w-24" />
+        }
       />
       <SoaListContentSkeleton viewMode={viewMode} />
     </div>
@@ -331,7 +333,7 @@ function SoaOverviewTabSkeleton() {
       <StatCardsRowSkeleton
         titles={["Spend tracked", "Transactions", "Categories", "Cannot analyze"]}
       />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-3">
         <SpendByCategoryCardSkeleton layout="wide" className="lg:col-span-2" />
         <PeriodSummaryCardSkeleton />
       </div>

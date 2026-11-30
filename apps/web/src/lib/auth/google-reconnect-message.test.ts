@@ -1,11 +1,14 @@
 import { describe, expect, test } from "vitest";
 
-import { formatGoogleReconnectReason } from "./google-reconnect-message";
+import {
+  formatGoogleReconnectReason,
+  parseGoogleReconnectAccount,
+} from "./google-reconnect-message";
 
 describe("formatGoogleReconnectReason", () => {
   test("default when message is missing", () => {
     expect(formatGoogleReconnectReason(null)).toBe(
-      "Kame Finance can't read Gmail right now. Sign in with Google again to fetch statement emails.",
+      "We need Google access to read statement emails from Gmail.",
     );
   });
 
@@ -14,9 +17,7 @@ describe("formatGoogleReconnectReason", () => {
       formatGoogleReconnectReason(
         "Gmail is not connected. Connect a Google account in Settings.",
       ),
-    ).toBe(
-      "Gmail isn't connected yet. Sign in with Google to fetch statement emails.",
-    );
+    ).toBe("Connect Google so we can fetch statement emails from Gmail.");
   });
 
   test("expired token with account label", () => {
@@ -25,7 +26,7 @@ describe("formatGoogleReconnectReason", () => {
         "Jane Doe (jane@gmail.com): Google OAuth failed: invalid_grant (refresh token expired, revoked, or not valid for this OAuth client).",
       ),
     ).toBe(
-      "Your Google sign-in for Jane Doe (jane@gmail.com) expired or was revoked. Sign in again to restore Gmail access.",
+      "Access expired or was revoked. Reconnect so we can keep reading statement emails.",
     );
   });
 
@@ -34,8 +35,48 @@ describe("formatGoogleReconnectReason", () => {
       formatGoogleReconnectReason(
         "Gmail token is missing gmail.readonly scope. Reconnect the affected Google account in Settings.",
       ),
+    ).toBe("Gmail permission is missing. Reconnect and allow Gmail access.");
+  });
+
+  test("needs to be reconnected", () => {
+    expect(
+      formatGoogleReconnectReason(
+        "work@company.com: Google account needs to be reconnected.",
+      ),
     ).toBe(
-      "Gmail access is incomplete. Sign in again and allow Gmail permissions.",
+      "Access expired or was revoked. Reconnect so we can keep reading statement emails.",
     );
+  });
+});
+
+describe("parseGoogleReconnectAccount", () => {
+  test("extracts email from labeled message", () => {
+    expect(
+      parseGoogleReconnectAccount(
+        "Jane Doe (jane@gmail.com): Google account needs to be reconnected.",
+      ),
+    ).toEqual({
+      label: "Jane Doe (jane@gmail.com)",
+      email: "jane@gmail.com",
+    });
+  });
+
+  test("extracts bare email label", () => {
+    expect(
+      parseGoogleReconnectAccount(
+        "work@company.com: Google OAuth failed: invalid_grant",
+      ),
+    ).toEqual({
+      label: "work@company.com",
+      email: "work@company.com",
+    });
+  });
+
+  test("returns nulls when no account in message", () => {
+    expect(
+      parseGoogleReconnectAccount(
+        "Gmail is not connected. Connect a Google account in Settings.",
+      ),
+    ).toEqual({ label: null, email: null });
   });
 });

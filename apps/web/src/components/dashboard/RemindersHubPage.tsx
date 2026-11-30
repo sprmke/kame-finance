@@ -8,8 +8,8 @@ export function RemindersHubPage() {
   return (
     <div className="space-y-8">
       <DashboardPageHeader title="Reminders" />
-      <ReminderDueEntriesPanel />
       <AutomationsPanel />
+      <ReminderDueEntriesPanel />
     </div>
   );
 }

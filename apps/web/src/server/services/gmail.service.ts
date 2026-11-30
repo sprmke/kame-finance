@@ -259,10 +259,16 @@ export const gmailService = {
     return [...ids];
   },
 
-  async checkAuthStatus(
-    userId: string,
-  ): Promise<
-    { ok: true } | { ok: false; requiresReconnect: true; message: string }
+  async checkAuthStatus(userId: string): Promise<
+    | { ok: true }
+    | {
+        ok: false;
+        requiresReconnect: true;
+        message: string;
+        accountId: string | null;
+        accountEmail: string | null;
+        accountName: string | null;
+      }
   > {
     try {
       const accountIds = await this.getGoogleAccountIdsForSoa(userId);
@@ -274,6 +280,9 @@ export const gmailService = {
             requiresReconnect: true,
             message:
               "Gmail is not connected. Connect a Google account in Settings.",
+            accountId: null,
+            accountEmail: null,
+            accountName: null,
           };
         }
         return { ok: true };
@@ -293,11 +302,17 @@ export const gmailService = {
             email: row.googleEmail,
           });
           const tokens = accountTokens(row);
+          const accountMeta = {
+            accountId: row.id,
+            accountEmail: row.googleEmail ?? null,
+            accountName: row.googleName ?? null,
+          };
 
           if (!tokens?.refresh_token) {
             return {
               ok: false as const,
               message: `${label}: Google account needs to be reconnected.`,
+              ...accountMeta,
             };
           }
           // A still-valid access token proves the grant is live; no network call needed.
@@ -311,7 +326,11 @@ export const gmailService = {
               error instanceof Error
                 ? error.message
                 : String(error ?? "Unknown error");
-            return { ok: false as const, message: `${label}: ${message}` };
+            return {
+              ok: false as const,
+              message: `${label}: ${message}`,
+              ...accountMeta,
+            };
           }
         }),
       );
@@ -322,6 +341,9 @@ export const gmailService = {
           ok: false,
           requiresReconnect: true,
           message: failed.message,
+          accountId: failed.accountId,
+          accountEmail: failed.accountEmail,
+          accountName: failed.accountName,
         };
       }
 
@@ -335,7 +357,14 @@ export const gmailService = {
         isInvalidGrantError(error) ||
         isGoogleReconnectRequiredMessage(message)
       ) {
-        return { ok: false, requiresReconnect: true, message };
+        return {
+          ok: false,
+          requiresReconnect: true,
+          message,
+          accountId: null,
+          accountEmail: null,
+          accountName: null,
+        };
       }
       return { ok: true };
     }
@@ -728,12 +757,16 @@ export const gmailService = {
   buildGoogleLinkUrl(input: {
     callbackUrl: string;
     creditCardIds?: string[];
+    /** Prefer this Google identity on the OAuth consent screen. */
+    loginHint?: string | null;
   }): string {
     const params = new URLSearchParams();
     params.set("callbackUrl", input.callbackUrl);
     for (const id of input.creditCardIds ?? []) {
       params.append("creditCardId", id);
     }
+    const hint = input.loginHint?.trim();
+    if (hint) params.set("loginHint", hint);
     return `/api/auth/google/link?${params.toString()}`;
   },
 };

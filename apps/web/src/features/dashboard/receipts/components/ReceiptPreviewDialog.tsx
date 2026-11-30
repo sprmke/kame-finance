@@ -133,7 +133,7 @@ export function ReceiptPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[min(92dvh,900px)] max-h-[92dvh] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:w-full sm:p-0"
+        className="flex h-[min(94dvh,960px)] max-h-[94dvh] w-[calc(100%-1rem)] max-w-[min(72rem,calc(100vw-1rem))] flex-col gap-0 overflow-hidden p-0 sm:w-full sm:p-0 md:max-h-[calc(100dvh-2rem)] md:w-[calc(100%-2rem)] md:max-w-[min(72rem,calc(100vw-2rem))] md:p-0"
       >
         <div className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4 sm:px-5">
           <DialogTitle className="min-w-0 flex-1 truncate text-left text-title leading-none">
@@ -168,7 +168,7 @@ export function ReceiptPreviewDialog({
         {receipt ? (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-              <div className="relative h-[min(42dvh,520px)] min-h-0 shrink-0 overflow-hidden border-b bg-muted max-sm:max-h-[42dvh] lg:h-full lg:max-h-full lg:min-h-0 lg:flex-1 lg:border-b-0 lg:border-r dark:bg-navy-900">
+              <div className="relative h-[min(48dvh,640px)] min-h-0 shrink-0 overflow-hidden border-b bg-muted max-sm:max-h-[48dvh] lg:h-full lg:max-h-full lg:min-h-0 lg:min-w-0 lg:flex-[1.4] lg:border-b-0 lg:border-r dark:bg-navy-900">
                 <ReceiptImageCarousel
                   slides={slides}
                   index={imageIndex}
@@ -177,7 +177,7 @@ export function ReceiptPreviewDialog({
                 />
               </div>
 
-              <div className="flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain lg:w-[380px] lg:shrink-0">
+              <div className="flex min-h-0 w-full flex-col overflow-y-auto overscroll-contain lg:w-[min(24rem,34%)] lg:max-w-md lg:shrink-0">
                 <div className="space-y-6 p-4 sm:p-5">
                   <section className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">

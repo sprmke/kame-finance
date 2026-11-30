@@ -26,7 +26,11 @@ export function GoogleReconnectMonitor() {
   useEffect(() => {
     if (!enabled || !data) return;
     if (!data.ok) {
-      openGoogleReconnectModal(data.message);
+      openGoogleReconnectModal(data.message, {
+        accountId: data.accountId,
+        accountEmail: data.accountEmail,
+        accountName: data.accountName,
+      });
       return;
     }
     acknowledgeGoogleReconnect();
