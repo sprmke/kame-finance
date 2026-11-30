@@ -78,6 +78,12 @@ For full guidance, see [Mobile Readiness Plan](./mobile-readiness.md).
   - Built-in accessibility
   - Small bundle size
 
+**Typography & design system**
+
+- **Inter** (sans) and **Source Code Pro** (mono) via `next/font/google` (`apps/web/src/lib/fonts.ts`)
+- Stripe-derived tokens in root `DESIGN.md`; CSS variables in `apps/web/src/app/globals.css`
+- Product summary: `docs/product/design-system.md`
+
 ### State Management
 
 **Zustand + TanStack Query v5**

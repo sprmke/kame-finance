@@ -61,3 +61,7 @@ upload month confirm, edit SOA period, categorize with AI (+ progress), mark pai
 due action progress, receipt upload (+ batch progress, transaction choice), receipt preview +
 carousel, automation form, automation run progress, confirm dialogs, Google reconnect, SOA
 advance-run prompt, mobile nav sheet, page action sheet.
+
+## Progress (branch `feat/stripe-design-system`)
+
+Phases 1–7 implemented: foundation, primitives, shared, shell, marketing/auth, feature pages (overview, cards, SOA, reminders, receipts, settings, automations), charts, and aligned skeletons. Docs synced to `DESIGN.md` / `docs/product/design-system.md`.

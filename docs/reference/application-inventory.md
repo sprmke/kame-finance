@@ -25,6 +25,20 @@
 | `/dashboard/receipts`                     | `dashboard/receipts` — month and card views show the open billing month with one placeholder per registered card, unpaid cards first (the next month is not opened early); a placeholder with no statement shows **SOA not yet available** and disables SOA until a file exists, otherwise it opens the SOA preview; Upload still accepts a receipt for that card (several files ask **One payment** or **Separate payments**); a filled card’s menu **Add receipt** attaches more files to that bank and statement month; **Card info** on a placeholder or uploaded receipt copies payment fields (masked number on screen, full digits on copy) | Implemented                                                         |
 | `/dashboard/settings`                     | `dashboard/settings` — integrations, SOA early-run reminder day, transaction category rules                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Implemented                                                         |
 
+
+## UI / components (Stripe redesign)
+
+| Area | Path | Notes |
+| --- | --- | --- |
+| Design tokens | `DESIGN.md`, `apps/web/src/app/globals.css`, `tailwind.config.ts` | Inter + Source Code Pro; light/dark HDS-derived palette |
+| Marketing | `features/marketing/components/*` | Landing header, hero mock, feature bento, footer |
+| Brand | `components/brand/{BrandMark,BrandLogo,BrandRibbon}` | Ribbon atmosphere for marketing/auth |
+| Dashboard shell | `features/dashboard/components/{DashboardSidebar,DashboardTopBar,AccountMenu,MobileDashboardNav}` | Grouped sidebar, top bar, account menu |
+| Shared chrome | `components/shared/{DashboardPageHeader,StatCard,SettingsCard,ChoiceButton,…}` | Page headers, joined stat strip, settings layout |
+| Card visuals | `lib/credit-cards/CardVisual` | `CardChip` / `CardFace` for issuers |
+| Charts | `lib/charts/palette.ts` | Stripe accent order for Recharts |
+| Skeletons | `components/shared/skeletons/{pages,parts}.tsx` | Mirror redesigned page layouts |
+
 ## tRPC API
 
 | Router                  | Procedures                                                                                                                                                                                                                                  | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
