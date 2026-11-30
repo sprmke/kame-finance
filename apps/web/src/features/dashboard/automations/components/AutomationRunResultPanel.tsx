@@ -25,31 +25,31 @@ const TONE_CONFIG: Record<
   }
 > = {
   success: {
-    container: "border-success/30 bg-success/10",
-    icon: "text-[hsl(var(--success))]",
+    container: "bg-tone-success-bg",
+    icon: "text-tone-success-fg",
     primary: "text-foreground",
     secondary: "text-muted-foreground",
     Icon: CheckCircle2,
   },
   neutral: {
-    container: "border-border/80 bg-muted/25",
-    icon: "text-muted-foreground",
+    container: "bg-muted",
+    icon: "text-quiet",
     primary: "text-foreground",
     secondary: "text-muted-foreground",
     Icon: Info,
   },
   warning: {
-    container: "border-warning/40 bg-warning/10",
-    icon: "text-[hsl(var(--warning-foreground))] dark:text-warning",
+    container: "bg-tone-warning-bg",
+    icon: "text-tone-warning-fg",
     primary: "text-foreground",
     secondary: "text-muted-foreground",
     Icon: AlertTriangle,
   },
   error: {
-    container: "border-destructive/30 bg-destructive/10",
-    icon: "text-destructive",
-    primary: "text-destructive",
-    secondary: "text-destructive/90",
+    container: "bg-tone-danger-bg",
+    icon: "text-tone-danger-fg",
+    primary: "text-tone-danger-fg",
+    secondary: "text-tone-danger-fg/90",
     Icon: AlertCircle,
   },
 };
@@ -67,12 +67,12 @@ export function AutomationRunResultPanel({
   return (
     <div
       className={cn(
-        "flex gap-2.5 rounded-lg border px-3 py-2.5",
+        "flex gap-2.5 rounded-sm px-3 py-2.5",
         config.container,
       )}
     >
       <Icon
-        className={cn("mt-0.5 h-4 w-4 shrink-0", config.icon)}
+        className={cn("mt-0.5 size-4 shrink-0", config.icon)}
         aria-hidden
       />
       <div className="min-w-0 space-y-1">
