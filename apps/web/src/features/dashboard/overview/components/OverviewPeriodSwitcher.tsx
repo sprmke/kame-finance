@@ -61,7 +61,7 @@ export function OverviewPeriodSwitcher({
       <PeriodStepButton
         label={`Previous ${grainNoun}`}
         disabled={!canGoPrev}
-        className="hidden rounded-l-sm sm:inline-flex"
+        className="rounded-l-sm"
         onClick={() => onChange(shiftOverviewPeriod(period, "prev"))}
       >
         <ChevronLeft aria-hidden />
@@ -70,7 +70,7 @@ export function OverviewPeriodSwitcher({
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(
-            "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm border border-border-strong bg-card px-3 text-sm font-medium text-foreground sm:min-h-9 sm:min-w-[9.5rem] sm:flex-none sm:rounded-none sm:border-x-0 sm:px-3",
+            "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border border-x-0 border-border-strong bg-card px-2.5 text-sm font-medium text-foreground sm:min-h-9 sm:min-w-[9.5rem] sm:flex-none sm:px-3",
             "transition-colors duration-200 hover:bg-muted",
             "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
             "data-[state=open]:bg-muted",
@@ -89,21 +89,6 @@ export function OverviewPeriodSwitcher({
           />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem
-            className="min-h-11 sm:hidden"
-            disabled={!canGoPrev}
-            onSelect={() => onChange(shiftOverviewPeriod(period, "prev"))}
-          >
-            Previous {grainNoun}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="min-h-11 sm:hidden"
-            disabled={!canGoNext}
-            onSelect={() => onChange(shiftOverviewPeriod(period, "next"))}
-          >
-            Next {grainNoun}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator className="sm:hidden" />
           <DropdownMenuLabel>View by</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={period.grain}
@@ -140,7 +125,7 @@ export function OverviewPeriodSwitcher({
       <PeriodStepButton
         label={`Next ${grainNoun}`}
         disabled={!canGoNext}
-        className="hidden rounded-r-sm sm:inline-flex"
+        className="rounded-r-sm"
         onClick={() => onChange(shiftOverviewPeriod(period, "next"))}
       >
         <ChevronRight aria-hidden />

@@ -678,6 +678,25 @@
   min-width: 0;
 }
 
+/* Actionable toasts: stack a full-width CTA under the copy on narrow viewports. */
+[data-sonner-toast]:has([data-button]) {
+  flex-wrap: wrap !important;
+  row-gap: 0.75rem !important;
+}
+
+[data-sonner-toast] [data-button],
+[data-sonner-toast] .kame-toast-action,
+[data-sonner-toast] .kame-toast-cancel {
+  margin-inline-start: 0 !important;
+}
+
+@media (min-width: 640px) {
+  [data-sonner-toast]:has([data-button]) {
+    flex-wrap: nowrap !important;
+    row-gap: 0 !important;
+  }
+}
+
 [data-sonner-toast] .kame-toast-close,
 [data-sonner-toast] [data-close-button] {
   position: absolute !important;

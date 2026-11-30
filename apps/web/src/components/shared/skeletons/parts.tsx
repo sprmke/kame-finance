@@ -105,11 +105,15 @@ export function PageActionBarSkeleton({
   );
 }
 
-/** Overview header: period switcher + Run SOA. */
+/** Overview header: period switcher (prev / label / next) + Run SOA. */
 export function OverviewHeaderActionsSkeleton() {
   return (
     <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-      <Skeleton className="h-11 min-w-0 flex-1 rounded-md sm:h-9 sm:w-[13.5rem] sm:flex-none" />
+      <div className="flex min-w-0 flex-1 items-stretch sm:flex-none">
+        <Skeleton className="h-11 w-11 shrink-0 rounded-l-sm sm:h-9 sm:w-9" />
+        <Skeleton className="h-11 min-w-0 flex-1 rounded-none sm:h-9 sm:w-[9.5rem] sm:flex-none" />
+        <Skeleton className="h-11 w-11 shrink-0 rounded-r-sm sm:h-9 sm:w-9" />
+      </div>
       <Skeleton className="h-11 w-[5.75rem] shrink-0 rounded-md sm:h-9" />
     </div>
   );

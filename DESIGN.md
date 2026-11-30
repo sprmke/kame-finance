@@ -356,7 +356,10 @@ CTA right. Transparent over the ribbon, white with hairline after scroll.
 ## 8. Patterns
 
 - **Page header**: title (`heading-lg`, 300) + optional two-tone description line, actions on the
-  right (one primary).
+  right (one primary). Single-action pages keep the button on the same row as the title on
+  mobile (`inlineActions`); multi-control headers (Overview period + Run SOA) stay stacked.
+- **Mobile overlays**: dialogs, alert dialogs, dropdown menus, and selects present as bottom
+  sheets under `md` (drag handle + dimmer); desktop keeps centered modals / anchored menus.
 - **Framed section**: hairline-bounded block with eyebrow label and content; prefer over
   nested cards.
 - **Empty state**: small brand-tinted icon tile, `title`, one muted line, one button.

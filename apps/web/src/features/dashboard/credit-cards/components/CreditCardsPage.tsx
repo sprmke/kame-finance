@@ -430,8 +430,10 @@ export function CreditCardsPage() {
     <div className="space-y-4">
       <DashboardPageHeader
         title="Credit cards"
+        inlineActions
         actions={
           <PageActionBar
+            className="w-auto"
             primary={
           <Dialog
             open={addOpen}
