@@ -49,14 +49,35 @@ describe("Stripe UI primitives", () => {
 
     expect(surface).toContain("mobileDialogSheetClassName");
     expect(surface).toContain("mobileFloatingSheetClassName");
+    expect(surface).toContain("mobileFloatingSheetFrameClassName");
     expect(surface).toContain("slide-in-from-bottom");
 
     expect(dialog).toContain("mobileDialogSheetClassName");
     expect(dialog).toContain("mobileSheetHandleClassName");
     expect(alert).toContain("mobileAlertDialogSheetClassName");
-    expect(menu).toContain("mobileFloatingSheetClassName");
+    expect(menu).toContain("mobileFloatingSheetFrameClassName");
     expect(menu).toContain("mobileFloatingSheetOverlayClassName");
+    expect(select).toContain("mobileFloatingSheetFrameClassName");
     expect(select).toContain("mobileFloatingSheetClassName");
     expect(sheet).toContain('side === "bottom"');
+  });
+
+  test("select and dropdown portals keep a single child for Radix Presence", () => {
+    const menu = read("dropdown-menu.tsx");
+    const select = read("select.tsx");
+
+    // Overlay must sit inside the frame, not as a Portal sibling — Radix
+    // Menu/Select portals use Presence + Portal asChild (Children.only).
+    for (const source of [menu, select]) {
+      expect(source).toContain("mobileFloatingSheetFrameClassName");
+      const portalBlock = source.slice(
+        source.indexOf("Portal>"),
+        source.indexOf("Portal>") + 280,
+      );
+      expect(portalBlock).toContain("mobileFloatingSheetFrameClassName");
+      expect(portalBlock).not.toMatch(
+        /Portal>\s*\n\s*<div className=\{mobileFloatingSheetOverlayClassName\}/,
+      );
+    }
   });
 });
