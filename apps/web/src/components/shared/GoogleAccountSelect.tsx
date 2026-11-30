@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Label } from "@/components/ui/label";
@@ -74,9 +75,9 @@ export function GoogleAccountSelect({
 
   if (isLoading) {
     return (
-      <div className="space-y-2" aria-busy="true">
+      <div className="space-y-1.5" aria-busy="true">
         <Label htmlFor={id}>Gmail account</Label>
-        <Skeleton className="h-10 w-full rounded-md" />
+        <Skeleton className="h-9 w-full rounded-sm" />
         <span className="sr-only">Loading Gmail accounts</span>
       </div>
     );
@@ -84,7 +85,7 @@ export function GoogleAccountSelect({
 
   if (!accounts?.length) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor={id}>Gmail account</Label>
         <ButtonLikeSelect
           id={id}
@@ -99,7 +100,7 @@ export function GoogleAccountSelect({
   const selectValue = value ?? accounts[0]!.id;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Label htmlFor={id}>Gmail account</Label>
       <Select
         value={selectValue}
@@ -154,9 +155,10 @@ function ButtonLikeSelect({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex h-10 w-full min-h-[44px] items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex h-9 w-full items-center justify-between gap-2 rounded-sm border border-dashed border-border-strong bg-card px-3 text-sm text-primary transition-colors duration-200 hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-navy-950/60"
     >
       <span>{disabled ? "Redirecting…" : label}</span>
+      <Plus className="size-4" aria-hidden />
     </button>
   );
 }

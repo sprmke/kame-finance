@@ -44,7 +44,7 @@ export function ListViewToolbar({
     >
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground tabular-nums">
+          <span className="num font-medium text-foreground">
             {total}
           </span>{" "}
           {label}
@@ -52,32 +52,32 @@ export function ListViewToolbar({
         {hasMultiplePages && (
           <>
             <span className="hidden text-muted-foreground sm:inline">·</span>
-            <p className="hidden text-sm tabular-nums text-muted-foreground sm:block">
+            <p className="num hidden text-[13px] text-muted-foreground sm:block">
               {rangeStart}–{rangeEnd} of {total}
             </p>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
                 variant="outline"
-                size="icon"
+                size="icon-sm"
                 disabled={page <= 1}
                 onClick={() => onPageChange(page - 1)}
                 aria-label="Previous page"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft />
               </Button>
-              <span className="min-w-[4.5rem] text-center text-sm text-muted-foreground tabular-nums">
+              <span className="num min-w-[4.5rem] text-center text-[13px] text-muted-foreground">
                 {page} / {pageCount}
               </span>
               <Button
                 type="button"
                 variant="outline"
-                size="icon"
+                size="icon-sm"
                 disabled={page >= pageCount}
                 onClick={() => onPageChange(page + 1)}
                 aria-label="Next page"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight />
               </Button>
             </div>
           </>

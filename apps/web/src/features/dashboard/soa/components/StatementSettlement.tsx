@@ -51,7 +51,7 @@ export function StatementDocumentButton({
       type="button"
       variant="ghost"
       size="icon"
-      className={cn("h-11 w-11 shrink-0", className)}
+      className={cn("size-11 shrink-0 sm:size-9", className)}
       aria-label={accessible}
       onClick={onClick}
     >
@@ -92,8 +92,7 @@ export function StatementPaymentButton({
   return <ViewPaymentReceiptButton layout="icon" count={count} onClick={onClick} />;
 }
 
-const eyebrowClass =
-  "text-[10px] font-medium uppercase tracking-wider text-muted-foreground";
+const eyebrowClass = "text-eyebrow text-muted-foreground";
 
 export function StatementSettlementRow({
   paid,
@@ -111,13 +110,13 @@ export function StatementSettlementRow({
   paymentCount: number;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/80 bg-muted/30 p-3">
+    <div className="grid grid-cols-3 gap-3 rounded-md border bg-muted/50 p-3">
       <div className="min-w-0 space-y-1.5">
         <p className={eyebrowClass}>Paid</p>
         {paidReady ? (
           <StatementPaidBadge paid={paid} />
         ) : (
-          <Skeleton className="h-5 w-14 rounded-full" />
+          <Skeleton className="h-5 w-14 rounded-sm" />
         )}
       </div>
       <div className="min-w-0 space-y-1.5">
@@ -127,15 +126,15 @@ export function StatementSettlementRow({
             type="button"
             variant="outline"
             size="sm"
-            className="h-11 w-full"
+            className="h-11 w-full sm:h-9"
             aria-label="View SOA"
             onClick={onPreviewSoa}
           >
-            <FileText className="mr-1.5 size-3.5" />
+            <FileText />
             View
           </Button>
         ) : (
-          <p className="flex h-11 items-center text-sm text-muted-foreground">
+          <p className="flex h-11 items-center text-sm text-muted-foreground sm:h-9">
             —
             <span className="sr-only">No SOA</span>
           </p>
@@ -144,7 +143,7 @@ export function StatementSettlementRow({
       <div className="min-w-0 space-y-1.5">
         <p className={eyebrowClass}>Payment</p>
         {!paymentsReady ? (
-          <Skeleton className="h-11 w-full rounded-lg" />
+          <Skeleton className="h-11 w-full rounded-sm sm:h-9" />
         ) : paymentCount > 0 && onPreviewPayment ? (
           <ViewPaymentReceiptButton
             count={paymentCount}
@@ -152,7 +151,7 @@ export function StatementSettlementRow({
             onClick={onPreviewPayment}
           />
         ) : (
-          <p className="flex h-11 items-center text-sm text-muted-foreground">
+          <p className="flex h-11 items-center text-sm text-muted-foreground sm:h-9">
             —
             <span className="sr-only">No payment receipt</span>
           </p>

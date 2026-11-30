@@ -61,7 +61,7 @@ export function OverviewPeriodSwitcher({
       <PeriodStepButton
         label={`Previous ${grainNoun}`}
         disabled={!canGoPrev}
-        className="hidden rounded-l-lg sm:inline-flex"
+        className="hidden rounded-l-sm sm:inline-flex"
         onClick={() => onChange(shiftOverviewPeriod(period, "prev"))}
       >
         <ChevronLeft aria-hidden />
@@ -70,21 +70,21 @@ export function OverviewPeriodSwitcher({
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(
-            "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-input bg-background px-3 text-sm font-semibold text-foreground sm:min-h-9 sm:min-w-[9.5rem] sm:flex-none sm:rounded-none sm:border-x-0 sm:px-3",
-            "transition-colors duration-200 hover:bg-accent hover:text-accent-foreground",
-            "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            "data-[state=open]:bg-accent",
+            "inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm border border-border-strong bg-card px-3 text-sm font-medium text-foreground sm:min-h-9 sm:min-w-[9.5rem] sm:flex-none sm:rounded-none sm:border-x-0 sm:px-3",
+            "transition-colors duration-200 hover:bg-muted",
+            "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
+            "data-[state=open]:bg-muted",
             "motion-reduce:transition-none",
           )}
           aria-label={`${label}. Choose month or year`}
         >
           <CalendarDays
-            className="hidden size-4 shrink-0 text-muted-foreground sm:block"
+            className="hidden size-3.5 shrink-0 text-quiet sm:block"
             aria-hidden
           />
           <span className="truncate">{label}</span>
           <ChevronDown
-            className="size-4 shrink-0 text-muted-foreground motion-reduce:transition-none"
+            className="size-3.5 shrink-0 text-quiet motion-reduce:transition-none"
             aria-hidden
           />
         </DropdownMenuTrigger>
@@ -140,7 +140,7 @@ export function OverviewPeriodSwitcher({
       <PeriodStepButton
         label={`Next ${grainNoun}`}
         disabled={!canGoNext}
-        className="hidden rounded-r-lg sm:inline-flex"
+        className="hidden rounded-r-sm sm:inline-flex"
         onClick={() => onChange(shiftOverviewPeriod(period, "next"))}
       >
         <ChevronRight aria-hidden />
@@ -169,11 +169,11 @@ function PeriodStepButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "inline-flex w-11 shrink-0 items-center justify-center border border-input bg-background text-muted-foreground sm:w-9",
-        "transition-colors duration-200 hover:bg-accent hover:text-accent-foreground",
-        "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "inline-flex w-11 shrink-0 items-center justify-center border border-border-strong bg-card text-muted-foreground sm:w-9",
+        "transition-colors duration-200 hover:bg-muted hover:text-foreground",
+        "focus-visible:z-10 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
         "disabled:pointer-events-none disabled:opacity-40",
-        "active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+        "motion-reduce:transition-none",
         "touch-manipulation [&_svg]:size-4",
         className,
       )}

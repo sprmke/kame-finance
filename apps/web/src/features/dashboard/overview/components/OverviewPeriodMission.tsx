@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { Route } from "next";
 import {
-  AlertCircle,
   ArrowRight,
   Bell,
   CheckCircle2,
@@ -12,7 +11,7 @@ import {
 
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/config/routes";
 import { formatDueCardTitle } from "@/features/dashboard/reminders/lib/reminder-utils";
 import { cn } from "@/lib/utils/cn";
@@ -80,19 +79,52 @@ function ProgressTrack({
 }) {
   const pct = Math.min(100, Math.max(0, value));
   return (
-    <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-brand-50 dark:bg-navy-800">
       <div
         className={cn(
-          "h-full rounded-full transition-all duration-500 ease-out",
-          variant === "success" && "bg-[hsl(var(--success))]",
-          variant === "warning" && "bg-warning",
-          variant === "primary" && "bg-primary",
+          "h-full rounded-full transition-[width] duration-700 ease-stripe",
+          variant === "success" && "bg-success",
+          variant === "warning" && "bg-gradient-to-r from-orange-350 to-magenta-350",
+          variant === "primary" && "bg-gradient-to-r from-brand-500 via-primary to-magenta-350",
         )}
         style={{ width: `${pct}%` }}
       />
     </div>
   );
 }
+
+function Meter({
+  label,
+  value,
+  progress,
+  variant,
+  hint,
+}: {
+  label: string;
+  value: string;
+  progress: number;
+  variant: "primary" | "success" | "warning";
+  hint: string;
+}) {
+  return (
+    <div className="min-w-0 space-y-2.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[13px] text-muted-foreground">{label}</span>
+        <span className="num text-sm font-medium text-foreground">{value}</span>
+      </div>
+      <ProgressTrack value={progress} variant={variant} />
+      <p className="num hidden truncate text-xs text-muted-foreground sm:block">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
+const ATTENTION_DOT: Record<AttentionItem["variant"], string> = {
+  destructive: "bg-ruby-400",
+  warning: "bg-lemon-200",
+  muted: "bg-neutral-300 dark:bg-navy-500",
+};
 
 function formatNextDue(ymd: string | null | undefined): string {
   if (!ymd) return "—";
@@ -204,25 +236,17 @@ export function OverviewPeriodMission({
     cardsComplete && outstandingDue <= 0 && attention.length === 0;
 
   return (
-    <Card className="overflow-hidden border-border/80 shadow-card">
-      <div
-        className={cn(
-          "w-full h-1",
-          allClear
-            ? "bg-[hsl(var(--success))]"
-            : "bg-gradient-to-r from-primary via-[hsl(var(--chart-2))] to-primary/60",
-        )}
-      />
-      <CardContent className="space-y-4 p-3 sm:p-4">
-        <div className="flex flex-wrap gap-4 justify-between items-start">
-          <div className="space-y-1">
-            <div className="flex flex-wrap gap-2 items-center">
+    <Card className="overflow-hidden">
+      <div className="flex flex-col gap-6 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               {allClear ? (
-                <CheckCircle2 className="h-5 w-5 text-[hsl(var(--success))]" />
+                <CheckCircle2 className="size-4 text-success" />
               ) : (
-                <Circle className="w-5 h-5 text-primary" />
+                <Circle className="size-4 text-primary" />
               )}
-              <h2 className="text-lg font-semibold tracking-tight font-display">
+              <h2 className="text-title text-foreground">
                 {allClear ? "All caught up" : periodLabel}
               </h2>
               {cardsComplete && !allClear ? (
@@ -240,116 +264,112 @@ export function OverviewPeriodMission({
           <Button variant="outline" size="sm" asChild>
             <Link href={soaHref}>
               View SOA
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              <ArrowRight />
             </Link>
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="space-y-2">
-            <div className="flex gap-2 justify-between items-baseline text-sm">
-              <span className="text-muted-foreground">Paid vs statement</span>
-              <span className="font-medium tabular-nums">
-                {paymentProgress}%
-              </span>
-            </div>
-            <ProgressTrack
-              value={paymentProgress}
-              variant={paymentProgress >= 100 ? "success" : "primary"}
-            />
-            <p className="hidden text-xs tabular-nums text-muted-foreground sm:block">
-              {formatPhpAmount(totalPaid)} paid ·{" "}
-              {formatPhpAmount(outstandingDue)} outstanding
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <div className="min-w-0">
+            <p className="text-[13px] text-muted-foreground">Outstanding</p>
+            <p className="num mt-1 break-words text-[40px] font-light leading-none tracking-[-0.03em] text-foreground sm:text-[48px]">
+              {formatPhpAmount(outstandingDue)}
             </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex gap-2 justify-between items-baseline text-sm">
-              <span className="text-muted-foreground">Minimum met</span>
-              <span className="font-medium tabular-nums">
-                {minimumCleared ? "All" : `${minimumMetCardCount}/${cardCount}`}
-              </span>
+            <div className="mt-5 space-y-2">
+              <div className="flex items-baseline justify-between gap-2 text-[13px]">
+                <span className="text-muted-foreground">Paid vs statement</span>
+                <span className="num font-medium text-foreground">
+                  {paymentProgress}%
+                </span>
+              </div>
+              <ProgressTrack
+                value={paymentProgress}
+                variant={paymentProgress >= 100 ? "success" : "primary"}
+              />
+              <p className="num hidden text-xs text-muted-foreground sm:block">
+                {formatPhpAmount(totalPaid)} paid ·{" "}
+                {formatPhpAmount(outstandingDue)} outstanding
+              </p>
             </div>
-            <ProgressTrack
-              value={minimumProgress}
+          </div>
+          <div className="grid grid-cols-2 gap-5 lg:gap-6">
+            <Meter
+              label="Minimum met"
+              value={minimumCleared ? "All" : `${minimumMetCardCount}/${cardCount}`}
+              progress={minimumProgress}
               variant={minimumCleared ? "success" : "warning"}
+              hint={
+                minimumCleared
+                  ? `Sum of mins ${formatPhpAmount(grossMinimumDue)}`
+                  : cardsBelowMinimum.length === 1
+                    ? `${cardsBelowMinimum[0]!.label} · min ${formatPhpAmount(cardsBelowMinimum[0]!.minimumRemaining || cardsBelowMinimum[0]!.grossMinimumDue)}`
+                    : `${cardsBelowMinimum.length} cards below minimum`
+              }
             />
-            <p className="hidden text-xs text-muted-foreground sm:block">
-              {minimumCleared
-                ? `Sum of mins ${formatPhpAmount(grossMinimumDue)}`
-                : cardsBelowMinimum.length === 1
-                  ? `${cardsBelowMinimum[0]!.label} · min ${formatPhpAmount(cardsBelowMinimum[0]!.minimumRemaining || cardsBelowMinimum[0]!.grossMinimumDue)}`
-                  : `${cardsBelowMinimum.length} cards below minimum`}
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex gap-2 justify-between items-baseline text-sm">
-              <span className="text-muted-foreground">Cards</span>
-              <span className="font-medium tabular-nums">
-                {paidCardCount}/{cardCount}
-              </span>
-            </div>
-            <ProgressTrack
-              value={cardProgress}
+            <Meter
+              label="Cards"
+              value={`${paidCardCount}/${cardCount}`}
+              progress={cardProgress}
               variant={cardsComplete ? "success" : "primary"}
+              hint={
+                cardsComplete
+                  ? "All cards marked paid"
+                  : `${cardCount - paidCardCount} card${cardCount - paidCardCount === 1 ? "" : "s"} unpaid`
+              }
             />
-            <p className="hidden text-xs text-muted-foreground sm:block">
-              {cardsComplete
-                ? "All cards marked paid"
-                : `${cardCount - paidCardCount} card${cardCount - paidCardCount === 1 ? "" : "s"} unpaid`}
-            </p>
           </div>
         </div>
+      </div>
 
-        {attention.length > 0 ? (
-          <div className="space-y-1.5 border-t border-border/60 pt-3">
-            <p className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
-              Needs attention
-            </p>
-            <ul className="space-y-2">
-              {attention.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border/80 px-3 py-2 transition-colors hover:bg-muted/40"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <AlertCircle
-                        className={cn(
-                          "h-4 w-4 shrink-0",
-                          item.variant === "destructive" && "text-destructive",
-                          item.variant === "warning" && "text-warning",
-                          item.variant === "muted" && "text-muted-foreground",
-                        )}
-                      />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium truncate">
-                          {item.label}
-                        </p>
-                        {item.detail ? (
-                          <p className="text-xs truncate text-muted-foreground">
-                            {item.detail}
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : remindersInWindow > 0 ? (
-          <div className="flex gap-2 items-center pt-5 text-sm border-t border-border/60 text-muted-foreground">
-            <Bell className="w-4 h-4 shrink-0" />
-            <span>
-              {remindersInWindow} card
-              {remindersInWindow === 1 ? "" : "s"} in reminder window
+      {attention.length > 0 ? (
+        <div className="border-t">
+          <div className="flex items-center justify-between bg-muted/70 px-5 py-2.5 sm:px-6">
+            <p className="text-eyebrow uppercase text-quiet">Needs attention</p>
+            <span className="num text-xs text-muted-foreground">
+              {attention.length}
             </span>
           </div>
-        ) : null}
-      </CardContent>
+          <ul className="divide-y">
+            {attention.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  className="group flex min-h-12 items-center justify-between gap-3 px-5 py-2.5 transition-colors duration-150 hover:bg-muted/60 sm:px-6"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={cn(
+                        "size-2 shrink-0 rounded-full",
+                        ATTENTION_DOT[item.variant],
+                      )}
+                      aria-hidden
+                    />
+                    <div className="min-w-0 sm:flex sm:items-baseline sm:gap-3">
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {item.label}
+                      </p>
+                      {item.detail ? (
+                        <p className="num truncate text-xs text-muted-foreground sm:text-[13px]">
+                          {item.detail}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  <ArrowRight className="size-3.5 shrink-0 text-quiet transition-transform duration-240 ease-stripe group-hover:translate-x-0.5 group-hover:text-primary" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : remindersInWindow > 0 ? (
+        <div className="flex items-center gap-2 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
+          <Bell className="size-4 shrink-0" />
+          <span>
+            {remindersInWindow} card
+            {remindersInWindow === 1 ? "" : "s"} in reminder window
+          </span>
+        </div>
+      ) : null}
     </Card>
   );
 }

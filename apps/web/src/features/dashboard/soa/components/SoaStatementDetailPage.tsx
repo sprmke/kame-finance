@@ -23,7 +23,7 @@ import { StatusBadge } from '@/components/shared/StatusBadge';
 import { ViewPaymentReceiptButton } from '@/components/shared/ViewPaymentReceiptButton';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardHeader } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { ROUTES } from '@/config/routes';
 import { api } from '@/lib/api/client';
 import type { AppRouter } from '@/server/routers/_app';
@@ -44,7 +44,7 @@ import { PaymentReceiptPreview } from '@/features/dashboard/receipts/components/
 import { StatementPaidBadge } from './StatementSettlement';
 import { SoaTransactionList } from './SoaTransactionList';
 import { CardBankLabel } from '@/lib/credit-cards/CardBankLabel';
-import { resolveCardAccent } from '@/lib/credit-cards/card-accent';
+import { CardChip } from '@/lib/credit-cards/CardVisual';
 
 import {
   daysUntilDue,
@@ -149,7 +149,7 @@ export function SoaStatementDetailPage({
         </p>
         <Button variant="outline" asChild>
           <Link href={ROUTES.dashboard.soaPeriod(periodId)}>
-            <ArrowLeft className="mr-2 w-4 h-4" />
+            <ArrowLeft />
             Back
           </Link>
         </Button>
@@ -234,7 +234,6 @@ function SoaStatementDetailBody({
     return { charges, credits, interest, fees, count: transactions.length };
   }, [statement.transactions]);
 
-  const accent = resolveCardAccent(statement.issuerId, statement.cardColor);
   const days = daysUntilDue(statement.dueDateYmd);
   const countdown = dueCountdownLabel(days);
   const hasPdf =
@@ -269,25 +268,13 @@ function SoaStatementDetailBody({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-y-1 gap-x-2 items-center text-sm text-muted-foreground">
-        <Link
-          href={ROUTES.dashboard.soa}
-          className="transition-colors shrink-0 hover:text-foreground"
-        >
-          SOA
-        </Link>
-        <span className="shrink-0">/</span>
-        <Link
-          href={ROUTES.dashboard.soaPeriod(periodId)}
-          className="min-w-0 max-w-[12rem] truncate transition-colors hover:text-foreground sm:max-w-none"
-        >
-          {period.label}
-        </Link>
-        <span className="shrink-0">/</span>
-        <span className="min-w-0 truncate text-foreground">
-          {statementTitle(statement)}
-        </span>
-      </div>
+      <Link
+        href={ROUTES.dashboard.soaPeriod(periodId)}
+        className="inline-flex max-w-full items-center gap-1.5 rounded-xs text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]"
+      >
+        <ArrowLeft className="size-3.5 shrink-0" />
+        <span className="truncate">{period.label}</span>
+      </Link>
 
       <DashboardPageHeader
         title={statementTitle(statement)}
@@ -304,7 +291,7 @@ function SoaStatementDetailBody({
                       onClick={() => categorize.openChoiceDialog()}
                       disabled={categorize.isPending}
                     >
-                      <Sparkles className="mr-2 w-4 h-4" />
+                      <Sparkles />
                       Categorize with AI
                     </Button>
                   ) : null}
@@ -324,7 +311,7 @@ function SoaStatementDetailBody({
                       onClick={() => categorize.openChoiceDialog()}
                       disabled={categorize.isPending}
                     >
-                      <Sparkles className="mr-2 w-4 h-4" />
+                      <Sparkles />
                       Categorize with AI
                     </Button>
                   ) : null}
@@ -334,7 +321,7 @@ function SoaStatementDetailBody({
               primary={
                 hasPdf ? (
                   <Button variant="outline" onClick={() => setPdfOpen(true)}>
-                    <FileText className="mr-2 w-4 h-4" />
+                    <FileText />
                     SOA
                   </Button>
                 ) : linkedReceipts.length > 0 ? (
@@ -350,7 +337,7 @@ function SoaStatementDetailBody({
                     onClick={() => categorize.openChoiceDialog()}
                     disabled={categorize.isPending}
                   >
-                    <Sparkles className="mr-2 w-4 h-4" />
+                    <Sparkles />
                     Categorize with AI
                   </Button>
                 )
@@ -360,62 +347,57 @@ function SoaStatementDetailBody({
         }
       />
 
-      <Card
-        className="overflow-hidden border-border/80 shadow-card"
-        style={accent.stripeStyle}
-      >
-        <CardHeader className="space-y-3 pb-3">
-          <div className="flex flex-wrap gap-2 items-center">
-            <CardBankLabel
-              issuerId={statement.issuerId}
-              color={statement.cardColor}
-              label={statement.cardDisplayLabel}
-            />
-            <span className="text-xs text-muted-foreground">
-              {stmtMonthLabel}
-            </span>
+      <Card className="overflow-hidden">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-5 py-3">
+          <CardChip issuerId={statement.issuerId} color={statement.cardColor} />
+          <CardBankLabel
+            issuerId={statement.issuerId}
+            color={statement.cardColor}
+            label={statement.cardDisplayLabel}
+            showSwatch={false}
+          />
+          <span className="text-sm text-muted-foreground">{stmtMonthLabel}</span>
+          <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
             {dues ? (
               <StatementPaidBadge paid={paid} />
             ) : (
-              <Skeleton className="h-5 w-14 rounded-full" />
+              <Skeleton className="h-5 w-14 rounded-sm" />
             )}
             {countdown && !paid && (
               <StatusBadge label={countdown} variant={urgencyVariant} />
             )}
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Total due
-              </p>
-              <p className="font-display text-xl font-semibold tabular-nums sm:text-2xl">
-                {formatDisplayAmount(statement.totalDue)}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Minimum
-              </p>
-              <p className="font-display text-base font-semibold tabular-nums sm:text-lg">
-                {formatDisplayAmount(statement.minimumDue)}
-              </p>
-            </div>
-            <div>
-              <p className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                <Calendar className="w-3 h-3" />
-                Due
-              </p>
-              <p className="font-medium">{statement.dueDate ?? '—'}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Statement date
-              </p>
-              <p className="font-medium">{statement.statementDate ?? '—'}</p>
-            </div>
+        <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+          <div className="bg-card px-5 py-4">
+            <dt className="text-sm text-muted-foreground">Total due</dt>
+            <dd className="num mt-1 text-[28px] font-light leading-none tracking-[-0.02em] text-foreground">
+              {formatDisplayAmount(statement.totalDue)}
+            </dd>
           </div>
-        </CardHeader>
+          <div className="bg-card px-5 py-4">
+            <dt className="text-sm text-muted-foreground">Minimum</dt>
+            <dd className="num mt-1.5 text-lg text-foreground">
+              {formatDisplayAmount(statement.minimumDue)}
+            </dd>
+          </div>
+          <div className="bg-card px-5 py-4">
+            <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Calendar className="size-3.5" />
+              Due
+            </dt>
+            <dd className="mt-1.5 text-lg text-foreground">
+              {statement.dueDate ?? '—'}
+            </dd>
+          </div>
+          <div className="bg-card px-5 py-4">
+            <dt className="text-sm text-muted-foreground">Statement date</dt>
+            <dd className="mt-1.5 text-lg text-foreground">
+              {statement.statementDate ?? '—'}
+            </dd>
+          </div>
+        </dl>
       </Card>
 
       {missingSoa ? <MissingSoaNotice /> : null}
@@ -444,10 +426,10 @@ function SoaStatementDetailBody({
       )}
 
       <section className="space-y-4">
-        <div className="flex gap-3 justify-between items-center">
-          <h2 className="font-display text-base font-semibold">Transactions</h2>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-title text-foreground">Transactions</h2>
           {txStats.count > 0 && (
-            <p className="text-sm tabular-nums text-muted-foreground">
+            <p className="text-sm num text-muted-foreground">
               {txStats.count} {txStats.count === 1 ? 'line' : 'lines'}
             </p>
           )}

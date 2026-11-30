@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CalendarDays,
+  FileText,
   MoreHorizontal,
   Pencil,
   Play,
@@ -100,10 +100,14 @@ export function SoaPeriodTable({
                 key={period.id}
                 href={ROUTES.dashboard.soaPeriod(period.id)}
               >
-                <TableCell className="font-medium">
+                <TableCell>
+                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-foreground">
+                    <FileText className="size-4" />
+                  </div>
                   <div className="min-w-0">
                     <span
-                      className="line-clamp-2 font-display text-sm font-semibold leading-snug"
+                      className="line-clamp-2 text-sm font-medium leading-snug text-foreground"
                       title={title}
                     >
                       {title}
@@ -116,6 +120,7 @@ export function SoaPeriodTable({
                       {subtitle ?? "\u00A0"}
                     </p>
                   </div>
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -125,10 +130,10 @@ export function SoaPeriodTable({
                     />
                   </div>
                 </TableCell>
-                <TableCell className="text-right tabular-nums">
+                <TableCell className="text-right num">
                   {period.cardCount}
                 </TableCell>
-                <TableCell className="text-right font-medium tabular-nums">
+                <TableCell className="num text-right text-foreground">
                   {formatPhpAmount(period.totalDue)}
                 </TableCell>
                 <TableCell>{formatShortDate(period.nextDueYmd)}</TableCell>
@@ -152,8 +157,7 @@ export function SoaPeriodTable({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {period.lastRunAt ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs">
-                      <CalendarDays className="h-3.5 w-3.5" />
+                    <span className="num whitespace-nowrap text-sm">
                       {new Date(period.lastRunAt).toLocaleDateString("en-PH", {
                         month: "short",
                         day: "numeric",
@@ -170,7 +174,7 @@ export function SoaPeriodTable({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="shrink-0"
+                        className="size-8 shrink-0 text-muted-foreground"
                         aria-label="Period actions"
                       >
                         <MoreHorizontal className="h-4 w-4" />
@@ -178,11 +182,11 @@ export function SoaPeriodTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onRerun(period)}>
-                        <Play className="mr-2 h-4 w-4" />
+                        <Play className="size-4" />
                         Re-run
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onEdit(period.id)}>
-                        <Pencil className="mr-2 h-4 w-4" />
+                        <Pencil className="size-4" />
                         Edit settings
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
@@ -190,7 +194,7 @@ export function SoaPeriodTable({
                         className="text-destructive focus:text-destructive"
                         onClick={() => onDelete(period.id)}
                       >
-                        <Trash2 className="mr-2 h-4 w-4" />
+                        <Trash2 className="size-4" />
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>

@@ -75,12 +75,12 @@ function DonutSliceTooltip({
         transform: "translate(-50%, calc(-100% - 10px))",
       }}
     >
-      <div className="rounded-lg border border-border/80 bg-card px-3 py-2 shadow-elevated">
+      <div className="rounded-sm bg-neutral-990 px-3 py-2 text-white shadow-lg dark:bg-navy-50 dark:text-navy-990">
         <p className="text-sm font-medium">{hover.slice.name}</p>
-        <p className="text-sm tabular-nums text-foreground">
+        <p className="num text-sm">
           {formatPhpAmount(hover.slice.value)}
         </p>
-        <p className="text-xs text-muted-foreground">{pct}% of spend</p>
+        <p className="text-xs opacity-70">{pct}% of spend</p>
       </div>
     </div>
   );
@@ -148,10 +148,11 @@ export function CategorySpendDonut({
             nameKey="name"
             cx="50%"
             cy="50%"
-            innerRadius="58%"
-            outerRadius="82%"
-            paddingAngle={2}
-            stroke="hsl(var(--background))"
+            innerRadius="66%"
+            outerRadius="86%"
+            paddingAngle={1.5}
+            cornerRadius={2}
+            stroke="hsl(var(--card))"
             strokeWidth={2}
             isAnimationActive
             animationDuration={800}
@@ -196,12 +197,12 @@ export function CategorySpendDonut({
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-        <span className="max-w-[9rem] truncate text-[11px] uppercase tracking-wide text-muted-foreground">
+        <span className="max-w-[9rem] truncate text-xs text-muted-foreground">
           {selectedSlice?.name ?? "Total"}
         </span>
         <span
           key={`${animationKey}:${selectedSlug ?? "all"}`}
-          className="font-display text-xl font-bold tabular-nums tracking-tight motion-safe:animate-fade-in sm:text-2xl"
+          className="num mt-0.5 text-xl font-light tracking-[-0.02em] motion-safe:animate-fade-in sm:text-2xl"
         >
           {formatPhpAmount(centerValue)}
         </span>
@@ -214,16 +215,79 @@ export function CategorySpendLegend({
   rows,
   selectedSlug = null,
   onSelectCategory,
+  layout = "inline",
+  spendTotal,
 }: {
   rows: CategorySpendRow[];
   selectedSlug?: string | null;
   onSelectCategory?: (slug: string) => void;
+  /** `list` renders ranked rows with amount and share. */
+  layout?: "inline" | "list";
+  spendTotal?: number;
 }) {
   const slices = buildDonutSlices(rows).filter(
     (slice) => slice.slug !== CANNOT_ANALYZE_SLUG,
   );
 
   if (!slices.length) return null;
+
+  if (layout === "list") {
+    const total =
+      spendTotal && spendTotal > 0
+        ? spendTotal
+        : slices.reduce((sum, slice) => sum + slice.value, 0);
+    return (
+      <ul className="divide-y">
+        {slices.map((slice) => {
+          const isOther = slice.slug === "other";
+          const interactive = Boolean(onSelectCategory) && !isOther;
+          const share = total > 0 ? Math.round((slice.value / total) * 100) : 0;
+          const body = (
+            <>
+              <span
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: slice.color }}
+                aria-hidden
+              />
+              <span className="min-w-0 flex-1 truncate text-left text-sm text-foreground">
+                {slice.name}
+              </span>
+              <span className="hidden w-24 sm:block">
+                <span className="block h-1 overflow-hidden rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full"
+                    style={{ width: `${share}%`, backgroundColor: slice.color }}
+                  />
+                </span>
+              </span>
+              <span className="num w-10 text-right text-xs text-muted-foreground">
+                {share}%
+              </span>
+              <span className="num w-28 text-right text-sm text-foreground">
+                {formatPhpAmount(slice.value)}
+              </span>
+            </>
+          );
+          return (
+            <li key={slice.name}>
+              {interactive ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectCategory?.(slice.slug)}
+                  aria-pressed={selectedSlug === slice.slug}
+                  className="flex min-h-11 w-full items-center gap-3 px-1 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] sm:min-h-10"
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className="flex min-h-10 items-center gap-3 px-1">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
 
   return (
     <ul className="mt-4 flex flex-wrap justify-center gap-x-2 gap-y-2">
@@ -251,10 +315,10 @@ export function CategorySpendLegend({
                 onClick={() => onSelectCategory?.(slice.slug)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs sm:min-h-8",
+                  "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-xs sm:min-h-8",
                   "text-muted-foreground transition-colors duration-150",
-                  "hover:bg-muted/60 hover:text-foreground",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "hover:bg-muted hover:text-foreground",
+                  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
                   isSelected && "bg-muted text-foreground",
                 )}
               >

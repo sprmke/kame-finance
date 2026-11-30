@@ -39,7 +39,7 @@ export function CategorySpendTransactions({
   }
 
   return (
-    <ul className={cn("divide-y divide-border/60", className)}>
+    <ul className={cn("divide-y", className)}>
       {transactions.map((tx) => {
         const kind = classifyTransaction(tx.description, tx.amount);
         const meta = TRANSACTION_KIND_META[kind];
@@ -58,18 +58,18 @@ export function CategorySpendTransactions({
           >
             <div className="min-w-0 flex-1 space-y-2">
               <div>
-                <p className="truncate text-sm font-medium leading-snug">
+                <p className="truncate text-sm leading-snug text-foreground">
                   {description}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="text-xs tabular-nums text-muted-foreground">
+                  <p className="text-xs num text-muted-foreground">
                     {dateLabel}
                     {showCard ? ` · ${cardIdentity(tx)}` : null}
                   </p>
                   {meta.label ? (
                     <span
                       className={cn(
-                        "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+                        "inline-flex whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-medium",
                         meta.badge,
                       )}
                     >
@@ -82,12 +82,12 @@ export function CategorySpendTransactions({
                 transactionId={tx.id}
                 value={tx.categorySlug ?? CANNOT_ANALYZE_SLUG}
                 ariaLabel={`Category for ${description}`}
-                className="h-11 w-full max-w-none sm:w-[11rem] sm:max-w-[11rem]"
+                className="h-10 w-full max-w-none sm:h-7 sm:w-[11rem] sm:max-w-[11rem]"
               />
             </div>
             <p
               className={cn(
-                "shrink-0 pt-0.5 text-sm font-semibold tabular-nums",
+                "shrink-0 pt-0.5 text-sm font-medium num",
                 meta.amount,
               )}
             >

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
+  ChevronDown,
   CreditCard,
   HelpCircle,
   MoreHorizontal,
@@ -21,10 +22,11 @@ import { CreditCardFormDialogSkeleton } from "@/components/shared/skeletons";
 import { MissingSoaBadge } from "@/components/shared/MissingSoaBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -54,6 +56,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { api } from "@/lib/api/client";
+import { cn } from "@/lib/utils/cn";
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { useListPagination } from "@/lib/hooks/use-list-pagination";
 import {
@@ -86,7 +89,7 @@ import { CreditCardsLoadingView } from "./CreditCardsLoadingView";
 import { useHasHydrated } from "@/hooks/use-has-hydrated";
 import { useGoogleLinkCallback } from "@/hooks/use-google-link-callback";
 import { usePersistedViewMode } from "@/hooks/use-persisted-view-mode";
-import { resolveCardAccent } from "@/lib/credit-cards/card-accent";
+import { CardChip, CardFace } from "@/lib/credit-cards/CardVisual";
 import {
   clearAddCardDraft,
   loadAddCardDraft,
@@ -443,7 +446,7 @@ export function CreditCardsPage() {
             <DialogTrigger asChild>
               <Button>Add card</Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+            <DialogContent className="max-w-xl">
               <DialogHeader>
                 <DialogTitle>Add credit card</DialogTitle>
               </DialogHeader>
@@ -494,7 +497,7 @@ export function CreditCardsPage() {
 
       {!cards?.length ? (
         <EmptyState
-          icon={<CreditCard className="w-6 h-6 text-muted-foreground" />}
+          icon={<CreditCard />}
           title="No cards configured"
           message="Add your first credit card to start running SOA and due reminders."
         />
@@ -522,51 +525,35 @@ export function CreditCardsPage() {
               />
             }
             grid={
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {pagination.items.map((card) => {
-                  const accent = resolveCardAccent(card.issuer, card.color);
-                  return (
-                    <Card
-                      key={card.id}
-                      className="overflow-hidden transition-all group border-border/80 shadow-card hover:shadow-card-hover"
-                    >
-                      <div
-                        className="h-1"
-                        style={{ backgroundColor: accent.color }}
-                      />
-                      <CardHeader className="pb-3">
-                        <div className="flex gap-2 justify-between items-start">
-                          <div className="space-y-1 min-w-0">
-                            <CardTitle className="text-lg leading-tight font-display">
-                              {card.label ?? formatBankIssuer(card.issuer)}
-                            </CardTitle>
-                            <p className="text-sm tabular-nums text-muted-foreground">
-                              •••• {card.last4}
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                              <StatusBadge
-                                label={card.isActive ? "Active" : "Inactive"}
-                                variant={card.isActive ? "success" : "muted"}
-                              />
-                              {card.soaMissing ? <MissingSoaBadge /> : null}
-                            </div>
-                          </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {pagination.items.map((card) => (
+                  <Card
+                    key={card.id}
+                    className="group flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-sm"
+                  >
+                    <div className="p-3 pb-0">
+                      <CardFace
+                        issuerId={card.issuer}
+                        color={card.color}
+                        title={card.label ?? formatBankIssuer(card.issuer)}
+                        subtitle={formatBankIssuer(card.issuer)}
+                        last4={card.last4}
+                        corner={
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-10 w-10 shrink-0"
+                              <button
+                                type="button"
+                                className="-mr-1.5 -mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-sm text-current opacity-80 transition hover:bg-white/15 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                                 aria-label="Card actions"
                               >
-                                <MoreHorizontal className="w-4 h-4" />
-                              </Button>
+                                <MoreHorizontal className="size-4" />
+                              </button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
                                 onClick={() => openEdit(card.id)}
                               >
-                                <Pencil className="mr-2 w-4 h-4" />
+                                <Pencil />
                                 Edit
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
@@ -574,73 +561,77 @@ export function CreditCardsPage() {
                                 className="text-destructive focus:text-destructive"
                                 onClick={() => setDeleteId(card.id)}
                               >
-                                <Trash2 className="mr-2 w-4 h-4" />
+                                <Trash2 />
                                 Remove
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
+                        }
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3">
+                      <StatusBadge
+                        label={card.isActive ? "Active" : "Inactive"}
+                        variant={card.isActive ? "success" : "muted"}
+                      />
+                      {card.soaMissing ? <MissingSoaBadge /> : null}
+                      {(card.gmailMonthOffset ?? 0) !== 0 ? (
+                        <StatusBadge
+                          label={`Statement month +${card.gmailMonthOffset}`}
+                          variant="muted"
+                        />
+                      ) : null}
+                    </div>
+                    <dl className="flex-1 divide-y px-4 py-2 text-sm">
+                      <div className="flex items-baseline justify-between gap-4 py-2">
+                        <dt className="text-muted-foreground">Billing</dt>
+                        <dd className="num text-right">
+                          {card.statementDay || card.dueDay ? (
+                            <>
+                              {card.statementDay
+                                ? `Stmt ${card.statementDay}`
+                                : null}
+                              {card.statementDay && card.dueDay ? " · " : null}
+                              {card.dueDay
+                                ? `Due ${card.dueDay}`
+                                : "Due not set"}
+                            </>
+                          ) : (
+                            "Not set"
+                          )}
+                        </dd>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-4 py-2">
+                        <dt className="text-muted-foreground">Reminders</dt>
+                        <dd className="min-w-0 text-right">
+                          {formatReminderSummary(
+                            card.reminderWindowDays,
+                            card.reminderIntervalMinutes,
+                          )}
+                        </dd>
+                      </div>
+                      {card.googleAccountLabel ? (
+                        <div className="hidden items-baseline justify-between gap-4 py-2 sm:flex">
+                          <dt className="text-muted-foreground">Gmail</dt>
+                          <dd className="min-w-0 truncate text-right">
+                            {card.googleAccountLabel}
+                          </dd>
                         </div>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        <div className="grid grid-cols-2 gap-3 text-sm">
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                              Reminders
-                            </p>
-                            <p className="font-medium leading-snug">
-                              {formatReminderSummary(
-                                card.reminderWindowDays,
-                                card.reminderIntervalMinutes,
-                              )}
-                            </p>
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                              Due date
-                            </p>
-                            <p className="font-medium leading-snug">
-                              {card.statementDay || card.dueDay ? (
-                                <>
-                                  {card.statementDay
-                                    ? `Stmt ${card.statementDay}`
-                                    : null}
-                                  {card.statementDay && card.dueDay ? " · " : null}
-                                  {card.dueDay ? `Due ${card.dueDay}` : "Due not set"}
-                                </>
-                              ) : (
-                                "Not set"
-                              )}
-                            </p>
-                          </div>
-                          {card.googleAccountLabel ? (
-                            <div className="col-span-2 hidden sm:block">
-                              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                                Gmail
-                              </p>
-                              <p className="truncate font-medium">
-                                {card.googleAccountLabel}
-                              </p>
-                            </div>
-                          ) : null}
-                        </div>
-                        {(card.gmailMonthOffset ?? 0) !== 0 && (
-                          <StatusBadge
-                            label={`Statement month +${card.gmailMonthOffset}`}
-                            variant="muted"
-                          />
-                        )}
-                        <Button
-                          className="hidden w-full sm:inline-flex"
-                          variant="outline"
-                          onClick={() => openEdit(card.id)}
-                        >
-                          <Pencil className="mr-2 w-4 h-4" />
-                          Edit card
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                      ) : null}
+                    </dl>
+                    <div className="hidden border-t bg-muted/50 px-4 py-2.5 sm:block">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="-ml-2"
+                        onClick={() => openEdit(card.id)}
+                      >
+                        <Pencil />
+                        Edit card
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
               </div>
             }
           />
@@ -658,7 +649,7 @@ export function CreditCardsPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+        <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle>Edit card</DialogTitle>
           </DialogHeader>
@@ -841,139 +832,180 @@ function CardForm({
   submitLabel: string;
 }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const idSuffix = creditCardId ?? "add";
+  const previewLast4 = fullPan.replace(/\D/g, "").slice(-4);
 
   return (
     <form
-      className="space-y-4"
+      className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}
     >
-      <GoogleAccountSelect
-        value={googleAccountId}
-        onChange={setGoogleAccountId}
-        creditCardId={creditCardId}
-        onBeforeConnect={onBeforeConnectOtherGmail}
-        id={`google-account-${creditCardId ?? "add"}`}
-      />
-      <div className="space-y-2">
-        <Label htmlFor={`bank-${creditCardId ?? "add"}`}>Bank</Label>
-        <BankIssuerSelect
-          id={`bank-${creditCardId ?? "add"}`}
-          value={issuer}
-          onValueChange={(next) => {
-            setIssuer(next);
-            setSoaSubject(defaultSoaSubject(next));
-            setColor(DEFAULT_CARD_COLORS[next]);
-          }}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label>Label</Label>
-        <Input value={label} onChange={(e) => setLabel(e.target.value)} />
-      </div>
-      <div className="space-y-2">
-        <Label>Full card number</Label>
-        <Input
-          value={fullPan}
-          onChange={(e) => setFullPan(e.target.value)}
-          placeholder="4532 XXXX XXXX 9012"
-          required={fullPanRequired}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`statement-day-${creditCardId ?? "add"}`}>
-          Statement date
-        </Label>
-        <Input
-          id={`statement-day-${creditCardId ?? "add"}`}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={31}
-          value={statementDay}
-          onChange={(e) => setStatementDay(e.target.value)}
-          placeholder="Day of month"
-          required
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`due-day-${creditCardId ?? "add"}`}>Due date</Label>
-        <Input
-          id={`due-day-${creditCardId ?? "add"}`}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={31}
-          value={dueDay}
-          onChange={(e) => setDueDay(e.target.value)}
-          placeholder="Day of month"
-          required
-        />
+      <div className="flex items-center gap-3 rounded-md border bg-muted/50 p-3">
+        <CardChip issuerId={issuer} color={color} className="h-8 w-12" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-foreground">
+            {label || formatBankIssuer(issuer)}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {formatBankIssuer(issuer)}
+          </p>
+        </div>
+        <span className="num text-sm text-muted-foreground">
+          •••• {previewLast4.padStart(4, "•")}
+        </span>
       </div>
 
-      <div className="space-y-2">
-        <Label>SOA subject</Label>
-        <Input
-          value={soaSubject}
-          onChange={(e) => setSoaSubject(e.target.value)}
-          placeholder={DEFAULT_SOA_SUBJECTS[issuer]}
+      <FormSection title="Card">
+        <GoogleAccountSelect
+          value={googleAccountId}
+          onChange={setGoogleAccountId}
+          creditCardId={creditCardId}
+          onBeforeConnect={onBeforeConnectOtherGmail}
+          id={`google-account-${idSuffix}`}
         />
-      </div>
-      <div className="space-y-2">
-        <Label>PDF password</Label>
-        <PasswordInput
-          value={pdfPassword}
-          onChange={(e) => setPdfPassword(e.target.value)}
-          required={!passwordOptional}
-        />
-      </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`bank-${idSuffix}`}>Bank</Label>
+          <BankIssuerSelect
+            id={`bank-${idSuffix}`}
+            value={issuer}
+            onValueChange={(next) => {
+              setIssuer(next);
+              setSoaSubject(defaultSoaSubject(next));
+              setColor(DEFAULT_CARD_COLORS[next]);
+            }}
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor={`label-${idSuffix}`}>Label</Label>
+            <Input
+              id={`label-${idSuffix}`}
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`pan-${idSuffix}`}>Full card number</Label>
+            <Input
+              id={`pan-${idSuffix}`}
+              className="num"
+              value={fullPan}
+              onChange={(e) => setFullPan(e.target.value)}
+              placeholder="4532 XXXX XXXX 9012"
+              required={fullPanRequired}
+            />
+          </div>
+        </div>
+      </FormSection>
 
-      <div className="space-y-3">
-        <Button
+      <FormSection title="Billing cycle">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor={`statement-day-${idSuffix}`}>Statement date</Label>
+            <Input
+              id={`statement-day-${idSuffix}`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={31}
+              value={statementDay}
+              onChange={(e) => setStatementDay(e.target.value)}
+              placeholder="Day of month"
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`due-day-${idSuffix}`}>Due date</Label>
+            <Input
+              id={`due-day-${idSuffix}`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={31}
+              value={dueDay}
+              onChange={(e) => setDueDay(e.target.value)}
+              placeholder="Day of month"
+              required
+            />
+          </div>
+        </div>
+      </FormSection>
+
+      <FormSection title="Statement email">
+        <div className="space-y-1.5">
+          <Label htmlFor={`soa-subject-${idSuffix}`}>SOA subject</Label>
+          <Input
+            id={`soa-subject-${idSuffix}`}
+            value={soaSubject}
+            onChange={(e) => setSoaSubject(e.target.value)}
+            placeholder={DEFAULT_SOA_SUBJECTS[issuer]}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={`pdf-password-${idSuffix}`}>PDF password</Label>
+          <PasswordInput
+            id={`pdf-password-${idSuffix}`}
+            value={pdfPassword}
+            onChange={(e) => setPdfPassword(e.target.value)}
+            required={!passwordOptional}
+          />
+        </div>
+      </FormSection>
+
+      <div className="rounded-md border">
+        <button
           type="button"
-          variant="link"
-          className="px-0 h-auto text-sm font-normal"
+          className="flex h-11 w-full items-center justify-between gap-3 rounded-md px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]"
           onClick={() => setAdvancedOpen((open) => !open)}
           aria-expanded={advancedOpen}
         >
           {advancedOpen ? "Hide advanced settings" : "Show advanced settings"}
-        </Button>
+          <ChevronDown
+            className={cn(
+              "size-4 text-muted-foreground transition-transform duration-200",
+              advancedOpen && "rotate-180",
+            )}
+          />
+        </button>
 
         {advancedOpen ? (
-          <div className="p-4 space-y-4 rounded-lg border border-border/80 bg-muted/20">
-            <div className="space-y-2">
-              <Label htmlFor={`card-type-${creditCardId ?? "add"}`}>
-                Card type
-              </Label>
-              <Select
-                value={cardNetwork ?? "unset"}
-                onValueChange={(value) =>
-                  setCardNetwork(
-                    value === "unset" ? null : (value as CardNetwork),
-                  )
-                }
-              >
-                <SelectTrigger
-                  id={`card-type-${creditCardId ?? "add"}`}
-                  className="min-h-11"
+          <div className="space-y-4 border-t p-4 motion-safe:animate-fade-in">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor={`card-type-${idSuffix}`}>Card type</Label>
+                <Select
+                  value={cardNetwork ?? "unset"}
+                  onValueChange={(value) =>
+                    setCardNetwork(
+                      value === "unset" ? null : (value as CardNetwork),
+                    )
+                  }
                 >
-                  <SelectValue placeholder="Not set" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="unset">Not set</SelectItem>
-                  {CARD_NETWORKS.map((network) => (
-                    <SelectItem key={network} value={network}>
-                      {CARD_NETWORK_LABELS[network]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  <SelectTrigger id={`card-type-${idSuffix}`}>
+                    <SelectValue placeholder="Not set" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="unset">Not set</SelectItem>
+                    {CARD_NETWORKS.map((network) => (
+                      <SelectItem key={network} value={network}>
+                        {CARD_NETWORK_LABELS[network]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Color</Label>
+                <CardColorPicker value={color} onChange={setColor} />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label>Contact line</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor={`contact-line-${idSuffix}`}>Contact line</Label>
               <Textarea
+                id={`contact-line-${idSuffix}`}
                 value={contactLine}
                 onChange={(e) => setContactLine(e.target.value)}
                 rows={2}
@@ -981,11 +1013,9 @@ function CardForm({
               />
             </div>
             <fieldset className="space-y-3">
-              <legend className="text-sm font-medium leading-none">
-                Reminders
-              </legend>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-2">
+              <legend className="text-label text-foreground">Reminders</legend>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="reminder-window-days">Days before due</Label>
                   <Input
                     id="reminder-window-days"
@@ -997,7 +1027,7 @@ function CardForm({
                     placeholder={`Default (${DEFAULT_WINDOW})`}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="reminder-interval">How often</Label>
                   <Select
                     value={String(reminderIntervalMinutes)}
@@ -1021,11 +1051,7 @@ function CardForm({
                 </div>
               </div>
             </fieldset>
-            <div className="space-y-2">
-              <Label>Color</Label>
-              <CardColorPicker value={color} onChange={setColor} />
-            </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <FieldLabelWithHint
                 htmlFor="gmail-month-offset"
                 label="Statement month shift"
@@ -1038,9 +1064,10 @@ function CardForm({
                 onChange={(e) => setGmailMonthOffset(e.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label>Notes</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor={`notes-${idSuffix}`}>Notes</Label>
               <Textarea
+                id={`notes-${idSuffix}`}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
@@ -1050,9 +1077,26 @@ function CardForm({
         ) : null}
       </div>
 
-      <Button type="submit" disabled={pending} className="w-full">
-        {submitLabel}
-      </Button>
+      <DialogFooter className="sticky bottom-[-1.5rem] z-10 mt-0">
+        <Button type="submit" loading={pending} className="w-full sm:w-auto">
+          {submitLabel}
+        </Button>
+      </DialogFooter>
     </form>
+  );
+}
+
+function FormSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-4">
+      <h3 className="text-eyebrow text-muted-foreground">{title}</h3>
+      {children}
+    </section>
   );
 }

@@ -117,8 +117,8 @@ export function SoaPdfPreview({
         showCloseButton={false}
         className="flex h-[min(92dvh,900px)] max-h-[92dvh] w-[calc(100%-1rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0 sm:w-full sm:p-0"
       >
-        <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2.5 sm:flex-nowrap sm:px-5">
-          <DialogTitle className="min-w-0 flex-1 truncate text-left font-display text-base font-semibold leading-none">
+        <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-2.5 sm:flex-nowrap sm:px-5">
+          <DialogTitle className="min-w-0 flex-1 truncate text-left text-title leading-none">
             {title}
           </DialogTitle>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -131,39 +131,39 @@ export function SoaPdfPreview({
                       href={downloadHref}
                       download={downloadFilename(title, previewKind)}
                     >
-                      <Download className="mr-1.5 h-3.5 w-3.5" />
+                      <Download className="size-3.5" />
                       Download
                     </a>
                   </Button>
                 )}
                 <Button variant="outline" size="sm" asChild>
                   <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                    <ExternalLink className="size-3.5" />
                     Open
                   </a>
                 </Button>
               </>
             )}
             <DialogClose asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9">
-                <X className="h-4 w-4" />
+              <Button variant="ghost" size="icon" className="size-8 text-muted-foreground">
+                <X />
                 <span className="sr-only">Close</span>
               </Button>
             </DialogClose>
           </div>
         </div>
 
-        <div className="relative min-h-[70vh] bg-muted/30">
+        <div className="relative min-h-[70vh] bg-muted">
           {!pdfUrl ? (
             <div className="flex h-[70vh] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-              <FileText className="h-8 w-8 opacity-50" />
+              <FileText className="size-8 text-quiet" />
               Unavailable
             </div>
           ) : loading ? (
             <PdfPreviewSkeleton />
           ) : failed || !blobUrl ? (
             <div className="flex h-[70vh] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-muted-foreground">
-              <FileText className="h-8 w-8 opacity-50" />
+              <FileText className="size-8 text-quiet" />
               <p>File not found. Open in a new tab.</p>
               <Button variant="outline" size="sm" asChild>
                 <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
@@ -172,7 +172,7 @@ export function SoaPdfPreview({
               </Button>
             </div>
           ) : previewKind === "image" ? (
-            <div className="flex h-[70vh] items-center justify-center overflow-auto bg-muted/30 p-4">
+            <div className="flex h-[70vh] items-center justify-center overflow-auto bg-muted p-4">
               <img
                 src={blobUrl}
                 alt={title}

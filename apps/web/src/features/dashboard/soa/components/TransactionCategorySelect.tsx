@@ -71,7 +71,7 @@ export function TransactionCategorySelect({
     return (
       <Skeleton
         className={cn(
-          "h-8 rounded-md",
+          "h-7 rounded-xs",
           editable ? TRANSACTION_CATEGORY_SELECT_WIDTH_CLASS : "w-20",
           className,
         )}
@@ -100,7 +100,7 @@ export function TransactionCategorySelect({
     >
       <SelectTrigger
         className={cn(
-          "h-8 border-dashed text-xs",
+          "h-7 rounded-xs border-transparent bg-muted/70 text-xs shadow-none hover:border-border-strong dark:bg-navy-900 dark:hover:border-navy-600",
           TRANSACTION_CATEGORY_SELECT_WIDTH_CLASS,
           value === CANNOT_ANALYZE_SLUG && "text-muted-foreground",
           className,

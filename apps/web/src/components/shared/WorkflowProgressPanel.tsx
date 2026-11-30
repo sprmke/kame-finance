@@ -34,13 +34,13 @@ type WorkflowProgressPanelProps = {
   itemProgress?: { index: number; total: number } | null;
 };
 
-function ProgressBar({ value }: { value: number }) {
+function ProgressBar({ value, done }: { value: number; done: boolean }) {
   return (
-    <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-primary/20">
+    <div className="relative h-1 w-full overflow-hidden rounded-full bg-brand-50 dark:bg-navy-800">
       <div
         className={cn(
-          "h-full rounded-full transition-all duration-300 ease-out",
-          value >= 100 ? "bg-[hsl(var(--success))]" : "bg-primary",
+          "h-full rounded-full transition-[width] duration-500 ease-stripe",
+          done ? "bg-success" : "bg-gradient-to-r from-brand-500 via-primary to-magenta-350",
         )}
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
@@ -70,118 +70,102 @@ export function WorkflowProgressPanel({
   const showItemProgress =
     !done && !failed && itemProgress != null && itemProgress.total > 1;
 
+  const title = done ? doneTitle : failed ? failedTitle : current?.label;
+
   return (
     <div
-      className="min-w-0 space-y-6 overflow-hidden py-2"
+      className="min-w-0 space-y-5 overflow-hidden"
       aria-live="polite"
       aria-busy={!finished}
     >
-      <div className="flex w-full min-w-0 flex-col items-center gap-4 pt-2 text-center">
-        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
-          {!done && !failed && (
-            <>
-              <span
-                className="absolute inset-0 animate-ping rounded-full border-2 border-primary/20"
-                aria-hidden
-              />
-              <span
-                className="absolute inset-1 animate-spin rounded-full border-2 border-primary/30"
-                style={{ animationDuration: "3s" }}
-                aria-hidden
-              />
-            </>
+      <div className="flex min-w-0 items-start gap-3.5">
+        <div
+          className={cn(
+            "relative flex size-10 shrink-0 items-center justify-center rounded-md [&_svg]:size-5",
+            done && "bg-tone-success-bg text-tone-success-fg",
+            failed && "bg-tone-danger-bg text-tone-danger-fg",
+            !done && !failed && "bg-accent text-accent-foreground",
           )}
-          <div
-            className={cn(
-              "relative flex h-11 w-11 items-center justify-center rounded-full",
-              failed ? "bg-destructive/10" : "bg-primary/10",
-            )}
-          >
-            {done ? (
-              <CheckCircle2 className="h-6 w-6 text-[hsl(var(--success))]" />
-            ) : failed ? (
-              <XCircle className="h-6 w-6 text-destructive" />
-            ) : (
-              <Icon className="h-5 w-5 text-primary" />
-            )}
-          </div>
+        >
+          {!done && !failed && (
+            <span
+              className="absolute inset-0 animate-pulse-subtle rounded-md ring-1 ring-brand-200 dark:ring-brand-800"
+              aria-hidden
+            />
+          )}
+          {done ? <CheckCircle2 /> : failed ? <XCircle /> : <Icon />}
         </div>
-
-        <div className="w-full min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1 pt-0.5">
           {showItemProgress ? (
-            <p className="text-xs font-medium tabular-nums text-muted-foreground">
+            <p className="num text-xs text-muted-foreground">
               Receipt {itemProgress!.index} of {itemProgress!.total}
             </p>
           ) : null}
-          <p
-            className="truncate font-display text-base font-semibold"
-            title={done ? doneTitle : failed ? failedTitle : current?.label}
-          >
-            {done ? doneTitle : failed ? failedTitle : current?.label}
+          <p className="truncate text-title text-foreground" title={title}>
+            {title}
           </p>
           {failed && displayError ? (
             <p className="text-sm text-destructive">{displayError}</p>
           ) : !finished && detail ? (
-            <p
-              className="truncate text-sm text-muted-foreground"
-              title={detail}
-            >
+            <p className="truncate text-sm text-muted-foreground" title={detail}>
               {detail}
             </p>
           ) : null}
         </div>
+        <span className="num shrink-0 pt-0.5 text-sm text-muted-foreground">
+          {progress}%
+        </span>
       </div>
 
-      <div className="min-w-0 space-y-2">
-        <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="shrink-0">Progress</span>
-          <span className="shrink-0 tabular-nums font-medium text-foreground">
-            {progress}%
-          </span>
-        </div>
-        <ProgressBar value={progress} />
-      </div>
+      <ProgressBar value={progress} done={done} />
 
       {done && summaryLines?.length ? (
-        <ul className="space-y-1 rounded-lg border border-border/80 bg-muted/20 p-3 text-sm text-muted-foreground">
+        <ul className="space-y-1 rounded-md border bg-muted px-4 py-3 text-sm text-soft">
           {summaryLines.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       ) : null}
 
-      <ol className="space-y-2 rounded-lg border border-border/80 bg-muted/20 p-4">
+      <ol className="relative space-y-0">
         {steps.map((step, index) => {
           const isComplete =
             done || step.status === "done" || index < activeStepIndex;
           const isCurrent = !finished && !failed && index === activeStepIndex;
+          const isLast = index === steps.length - 1;
 
           return (
             <li
               key={step.id}
               className={cn(
-                "flex min-w-0 items-center gap-3 text-sm transition-colors",
-                isComplete && "text-muted-foreground",
+                "relative flex min-w-0 items-start gap-3 pb-3 text-sm transition-colors duration-300",
+                isLast && "pb-0",
+                isComplete && "text-soft",
                 isCurrent && "font-medium text-foreground",
-                !isComplete && !isCurrent && "text-muted-foreground/45",
+                !isComplete && !isCurrent && "text-quiet",
               )}
             >
-              {isComplete ? (
-                <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-[hsl(var(--success))]"
-                  aria-hidden
-                />
-              ) : isCurrent ? (
-                <Loader2
-                  className="h-4 w-4 shrink-0 animate-spin text-primary"
-                  aria-hidden
-                />
-              ) : (
-                <Circle
-                  className="h-4 w-4 shrink-0 text-muted-foreground/35"
+              {!isLast && (
+                <span
+                  className={cn(
+                    "absolute left-[7px] top-5 h-[calc(100%-1.25rem)] w-px",
+                    isComplete ? "bg-success/40" : "bg-border",
+                  )}
                   aria-hidden
                 />
               )}
+              <span className="relative mt-0.5 flex size-4 shrink-0 items-center justify-center">
+                {isComplete ? (
+                  <CheckCircle2 className="size-4 text-success" aria-hidden />
+                ) : isCurrent ? (
+                  <Loader2
+                    className="size-4 animate-spin text-primary dark:text-accent-foreground"
+                    aria-hidden
+                  />
+                ) : (
+                  <Circle className="size-3.5 text-border-strong" aria-hidden />
+                )}
+              </span>
               <span className="min-w-0 truncate">{step.label}</span>
             </li>
           );

@@ -52,7 +52,7 @@ export function CategorySpendBreakdown({
   }
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("-mx-2 space-y-1", className)}>
       {rows.map((row, index) => {
         const pct =
           spendTotal > 0 ? Math.round((row.total / spendTotal) * 1000) / 10 : 0;
@@ -67,8 +67,8 @@ export function CategorySpendBreakdown({
           <div
             key={row.slug}
             className={cn(
-              "rounded-lg border border-transparent transition-[border-color,background-color,opacity,transform] duration-500 ease-out",
-              isUnanalyzed && "border-warning/20 bg-warning/5",
+              "rounded-md border border-transparent transition-[border-color,background-color,opacity,transform] duration-500 ease-out",
+              isUnanalyzed && "bg-tone-orange-bg/50",
               isAnalyzing && isUnanalyzed && "animate-pulse-subtle",
               animateUpdate && !isUnanalyzed && "animate-fade-in",
               animateUpdate && !isUnanalyzed && stagger,
@@ -84,25 +84,25 @@ export function CategorySpendBreakdown({
                   : undefined
               }
               className={cn(
-                "group w-full rounded-lg px-2 py-2 text-left",
+                "group w-full rounded-md px-2 py-2 text-left",
                 "min-h-11 touch-manipulation",
                 "transition-colors duration-150",
                 onSelectCategory &&
-                  "cursor-pointer hover:bg-muted/50 focus-visible:bg-muted/50",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "cursor-pointer hover:bg-muted/70 focus-visible:bg-muted/70",
+                "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
                 !onSelectCategory && "cursor-default",
               )}
             >
               <div className="mb-1.5 flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full transition-colors duration-700 ease-out"
+                    className="size-2 shrink-0 rounded-full transition-colors duration-700 ease-out"
                     style={{ backgroundColor: color }}
                     aria-hidden
                   />
                   <span
                     className={cn(
-                      "truncate text-sm font-medium transition-colors duration-500",
+                      "truncate text-sm text-foreground transition-colors duration-500",
                       isUnanalyzed && "text-muted-foreground",
                     )}
                   >
@@ -110,23 +110,23 @@ export function CategorySpendBreakdown({
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <div className="flex items-baseline gap-2 tabular-nums">
+                  <div className="flex items-baseline gap-2 num">
                     <span className="text-xs text-muted-foreground transition-all duration-700 ease-out">
                       {pct}%
                     </span>
-                    <span className="text-sm font-semibold transition-all duration-700 ease-out">
+                    <span className="text-sm text-foreground transition-all duration-700 ease-out">
                       {formatPhpAmount(row.total)}
                     </span>
                   </div>
                   {onSelectCategory ? (
                     <ChevronRight
-                      className="h-4 w-4 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
+                      className="size-4 shrink-0 text-quiet transition-transform duration-150 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5"
                       aria-hidden
                     />
                   ) : null}
                 </div>
               </div>
-              <div className="relative h-2 overflow-hidden rounded-full bg-muted/50">
+              <div className="relative h-1.5 overflow-hidden rounded-full bg-muted dark:bg-navy-900">
                 <div
                   className="h-full rounded-full transition-[width] duration-700 ease-out"
                   style={{
@@ -136,7 +136,7 @@ export function CategorySpendBreakdown({
                   }}
                 />
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {countLabel}
               </p>
             </button>
@@ -146,14 +146,14 @@ export function CategorySpendBreakdown({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 gap-1.5 px-2.5 text-xs"
+                  className="bg-card"
                   onClick={onCategorizeWithAi}
                   disabled={isAnalyzing}
                 >
                   {isAnalyzing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="animate-spin" />
                   ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles />
                   )}
                   Categorized with AI
                 </Button>

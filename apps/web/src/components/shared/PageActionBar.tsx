@@ -46,18 +46,18 @@ export function PageActionBar({
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-11 w-11 shrink-0 lg:hidden"
+                className="size-11 shrink-0 lg:hidden"
                 aria-label="More actions"
               >
-                <MoreHorizontal className="h-5 w-5" />
+                <MoreHorizontal />
               </Button>
             </SheetTrigger>
             <SheetContent
               side="bottom"
-              className="gap-3 rounded-t-2xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden"
+              className="gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 lg:hidden"
             >
               <SheetHeader className="space-y-0 text-left">
-                <SheetTitle className="text-base">Actions</SheetTitle>
+                <SheetTitle className="text-title">Actions</SheetTitle>
               </SheetHeader>
               <div
                 className="flex flex-col gap-2 [&_a]:h-11 [&_a]:w-full [&_a]:justify-start [&_button]:h-11 [&_button]:w-full [&_button]:justify-start [&_label]:flex [&_label]:h-11 [&_label]:w-full [&_label]:items-center [&_label]:justify-start"

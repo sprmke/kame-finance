@@ -1,12 +1,11 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { ListChecks, Sparkles } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ChoiceButton } from "@/components/shared/ChoiceButton";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -36,30 +35,25 @@ export function CategorizeWithAiDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-display">Categorize with AI</DialogTitle>
+          <DialogTitle>Categorize with AI</DialogTitle>
         </DialogHeader>
-        <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-          <Button
-            type="button"
-            className="w-full"
+        <div className="grid gap-2">
+          <ChoiceButton
+            icon={Sparkles}
+            emphasis
+            label="Cannot analyze only"
+            meta={unknownCount > 0 ? unknownCount : undefined}
             disabled={isPending || unknownCount === 0}
             onClick={() => onSelectScope("unknown_only")}
-          >
-            <Sparkles className="mr-2 h-4 w-4" />
-            Cannot analyze only
-            {unknownCount > 0 ? ` (${unknownCount})` : ""}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
+          />
+          <ChoiceButton
+            icon={ListChecks}
+            label="All transactions"
+            meta={allEligibleCount > 0 ? allEligibleCount : undefined}
             disabled={isPending || allEligibleCount === 0}
             onClick={() => onSelectScope("all")}
-          >
-            All transactions
-            {allEligibleCount > 0 ? ` (${allEligibleCount})` : ""}
-          </Button>
-        </DialogFooter>
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

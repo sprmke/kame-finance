@@ -8,9 +8,9 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 
 import { DashboardPageHeader } from "@/components/shared/DashboardPageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { OverviewContentSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { ROUTES } from "@/config/routes";
 import {
   SoaPeriodSpendByCategoryCard,
@@ -67,7 +67,7 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
   const contentPending = isLoading || isPlaceholderData;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <DashboardPageHeader
         title="Overview"
         actions={
@@ -77,7 +77,7 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
               onChange={commit}
               className="min-w-0 flex-1 sm:flex-none"
             />
-            <Button className="h-11 shrink-0 px-3 sm:h-9" asChild>
+            <Button className="h-11 shrink-0 px-4 sm:h-9" asChild>
               <Link href={ROUTES.dashboard.soa}>Run SOA</Link>
             </Button>
           </div>
@@ -85,37 +85,40 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
       />
 
       {!contentPending && (stats?.missingSoaCount ?? 0) > 0 ? (
-        <Card className="border-warning/50 bg-warning/10 shadow-card">
-          <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
-              <div>
-                <p className="font-display font-semibold">SOA missing</p>
-                <p className="text-sm text-muted-foreground">
-                  {stats?.missingSoaCount} card
-                  {stats?.missingSoaCount === 1 ? "" : "s"} past the statement
-                  date without an SOA. Check email or upload manually.
-                </p>
-              </div>
-            </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={ROUTES.dashboard.reminders}>
-                View due dates
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-3 rounded-md border border-orange-350/25 bg-tone-orange-bg px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 gap-3 text-tone-orange-fg">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <p className="text-sm">
+              <span className="font-medium">SOA missing.</span>{" "}
+              {stats?.missingSoaCount} card
+              {stats?.missingSoaCount === 1 ? "" : "s"} past the statement
+              date without an SOA. Check email or upload manually.
+            </p>
+          </div>
+          <Button
+            variant="link"
+            size="sm"
+            asChild
+            className="h-auto shrink-0 self-start text-tone-orange-fg sm:self-auto dark:text-tone-orange-fg"
+          >
+            <Link href={ROUTES.dashboard.reminders}>
+              View due dates
+              <ArrowRight />
+            </Link>
+          </Button>
+        </div>
       ) : null}
 
       {error && !stats ? (
-        <p className="text-destructive">
+        <p className="text-sm text-destructive">
           Failed to load dashboard. Please refresh.
         </p>
       ) : contentPending && !showingPeriod ? (
         <OverviewContentSkeleton />
       ) : showingPeriod ? (
         <div className="space-y-4" aria-busy={isFetching}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
           {isFetching ? (
             <span className="sr-only" aria-live="polite">
               Loading {label}
@@ -143,9 +146,27 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
             remindersInWindow={stats?.reminders.inWindowCount ?? 0}
             unanalyzedCount={showingPeriod.unanalyzed}
           />
+          </div>
+          <SoaPeriodSummaryCard
+            className="hidden lg:block"
+            totalPaid={showingPeriod.totalPaid}
+            outstandingDue={showingPeriod.totalDue}
+            grossStatementDue={showingPeriod.grossStatementDue}
+            grossMinimumDue={showingPeriod.grossMinimumDue}
+            minimumRemaining={showingPeriod.totalMinimum}
+            minimumMetCardCount={showingPeriod.minimumMetCardCount}
+            cardCount={showingPeriod.cardCount}
+            paidCardCount={showingPeriod.paidCardCount}
+            nextDueYmd={showingPeriod.nextDueYmd}
+            spendTotal={showingPeriod.spendTotal}
+            topCategory={showingPeriod.topCategory ?? undefined}
+            interestFeesTotal={showingPeriod.interestFeesTotal}
+            unanalyzedCount={showingPeriod.unanalyzed}
+          />
+          </div>
 
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             <SoaPeriodSpendByCategoryCard
+              layout="wide"
               rows={showingPeriod.analyzedCategoryRows}
               spendTotal={showingPeriod.spendTotal}
               onSelectCategory={
@@ -163,36 +184,22 @@ export function OverviewPage({ grain, year, month }: OverviewPageProps) {
                   : undefined
               }
             />
-            <SoaPeriodSummaryCard
-              className="hidden border-border/80 shadow-card lg:block"
-              totalPaid={showingPeriod.totalPaid}
-              outstandingDue={showingPeriod.totalDue}
-              grossStatementDue={showingPeriod.grossStatementDue}
-              grossMinimumDue={showingPeriod.grossMinimumDue}
-              minimumRemaining={showingPeriod.totalMinimum}
-              minimumMetCardCount={showingPeriod.minimumMetCardCount}
-              cardCount={showingPeriod.cardCount}
-              paidCardCount={showingPeriod.paidCardCount}
-              nextDueYmd={showingPeriod.nextDueYmd}
-              spendTotal={showingPeriod.spendTotal}
-              topCategory={showingPeriod.topCategory ?? undefined}
-              interestFeesTotal={showingPeriod.interestFeesTotal}
-              unanalyzedCount={showingPeriod.unanalyzed}
-            />
-          </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-border bg-card/50 px-4 py-10 text-center shadow-card">
-          <p className="font-display text-lg font-semibold">
-            No SOA for {label}
-          </p>
-          {period.grain === "month" &&
-          overviewStatsInput(period) === undefined ? (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Run SOA to fetch statements and track payments.
-            </p>
-          ) : null}
-        </div>
+        <EmptyState
+          title={`No SOA for ${label}`}
+          message={
+            period.grain === "month" &&
+            overviewStatsInput(period) === undefined
+              ? "Run SOA to fetch statements and track payments."
+              : ""
+          }
+          action={
+            <Button asChild>
+              <Link href={ROUTES.dashboard.soa}>Run SOA</Link>
+            </Button>
+          }
+        />
       )}
     </div>
   );

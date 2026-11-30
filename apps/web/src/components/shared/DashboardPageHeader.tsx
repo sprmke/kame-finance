@@ -1,6 +1,6 @@
-import { type ReactNode } from 'react';
+import { type ReactNode } from "react";
 
-import { cn } from '@/lib/utils/cn';
+import { cn } from "@/lib/utils/cn";
 
 interface DashboardPageHeaderProps {
   title: string;
@@ -16,18 +16,18 @@ export function DashboardPageHeader({
   className,
 }: DashboardPageHeaderProps) {
   return (
-    <div
+    <header
       className={cn(
-        "flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
-      <div className="min-w-0 border-l border-primary pl-3">
-        <h1 className="break-words font-display text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+      <div className="min-w-0">
+        <h1 className="break-words text-heading-md text-foreground sm:text-heading-lg">
           {title}
         </h1>
         {description ? (
-          <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -35,6 +35,6 @@ export function DashboardPageHeader({
       {actions ? (
         <div className="min-w-0 sm:max-w-[70%] sm:shrink-0">{actions}</div>
       ) : null}
-    </div>
+    </header>
   );
 }

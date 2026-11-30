@@ -38,15 +38,16 @@ export function GoogleReconnectModal() {
     >
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-primary" />
-            <DialogTitle>Reconnect Gmail</DialogTitle>
+          <div className="mb-2 flex size-10 items-center justify-center rounded-md bg-accent text-accent-foreground">
+            <Mail className="size-5" />
           </div>
+          <DialogTitle>Reconnect Gmail</DialogTitle>
           <DialogDescription>{reason}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <Button
-            className="h-11 w-full"
+            size="lg"
+            className="w-full"
             onClick={() => reconnectGoogle()}
             disabled={isReconnectPending}
           >
@@ -54,8 +55,9 @@ export function GoogleReconnectModal() {
           </Button>
           <Button
             type="button"
-            variant="outline"
-            className="h-11 w-full"
+            variant="ghost"
+            size="lg"
+            className="w-full"
             onClick={dismissGoogleReconnectModal}
           >
             Not now

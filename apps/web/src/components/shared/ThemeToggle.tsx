@@ -32,7 +32,7 @@ export function ThemeToggle({
         className={cn('relative', className)}
         disabled
       >
-        <span className="h-5 w-5" />
+        <span className="size-4" />
         <span className="sr-only">Toggle theme</span>
       </Button>
     );
@@ -62,7 +62,7 @@ export function ThemeToggle({
         strokeLinecap="round"
         strokeLinejoin="round"
         className={cn(
-          'h-5 w-5 transition-all',
+          'size-4 transition-transform duration-300 ease-stripe',
           isDark ? 'rotate-0 scale-100' : 'rotate-90 scale-0'
         )}
       >
@@ -86,7 +86,7 @@ export function ThemeToggle({
         strokeLinecap="round"
         strokeLinejoin="round"
         className={cn(
-          'absolute h-5 w-5 transition-all',
+          'absolute size-4 transition-transform duration-300 ease-stripe',
           isDark ? 'rotate-90 scale-0' : 'rotate-0 scale-100'
         )}
       >

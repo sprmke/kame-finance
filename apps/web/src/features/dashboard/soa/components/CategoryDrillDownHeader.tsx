@@ -27,20 +27,15 @@ export function CategoryDrillDownHeader({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl border border-border/70 bg-muted/25",
+        "relative overflow-hidden rounded-md border bg-muted/50",
         className,
       )}
     >
-      <div
-        className="absolute inset-y-0 left-0 w-1"
-        style={{ backgroundColor: accentColor }}
-        aria-hidden
-      />
-      <div className="flex flex-col gap-2 p-3 pl-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-3.5 sm:pl-5">
+      <div className="flex flex-col gap-2 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <h3
             id="category-drill-title"
-            className="flex min-w-0 items-center gap-2 font-display text-base font-semibold leading-tight tracking-tight text-foreground"
+            className="flex min-w-0 items-center gap-2 text-title text-foreground"
           >
             <span
               className="h-2 w-2 shrink-0 rounded-full"
@@ -49,7 +44,7 @@ export function CategoryDrillDownHeader({
             />
             <span className="truncate">{label}</span>
           </h3>
-          <p className="mt-0.5 pl-4 text-xs tabular-nums text-muted-foreground">
+          <p className="mt-0.5 pl-4 text-xs num text-muted-foreground">
             {countLabel}
             {sharePct > 0 ? (
               <>
@@ -60,12 +55,12 @@ export function CategoryDrillDownHeader({
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <p className="font-display text-lg font-semibold tabular-nums leading-none text-foreground">
+          <p className="num text-xl font-light leading-none tracking-[-0.02em] text-foreground">
             {formatPhpAmount(total)}
           </p>
           {sharePct > 0 ? (
             <div
-              className="h-1.5 w-full min-w-[8rem] max-w-[10rem] overflow-hidden rounded-full bg-muted/60"
+              className="h-1 w-full min-w-[8rem] max-w-[10rem] overflow-hidden rounded-full bg-border"
               role="presentation"
             >
               <div

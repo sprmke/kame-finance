@@ -59,7 +59,7 @@ export function EditSoaPeriodDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display">Edit SOA run</DialogTitle>
+          <DialogTitle>Edit SOA run</DialogTitle>
         </DialogHeader>
         {periodLoading && !period ? (
           <EditSoaPeriodFormSkeleton />
@@ -68,10 +68,10 @@ export function EditSoaPeriodDialog({
             {period && (
               <p className="text-sm text-muted-foreground">{period.label}</p>
             )}
-            <div className="space-y-4 py-2">
-              <div className="flex items-center justify-between gap-3">
-                <Label className="flex items-center gap-2 font-normal">
-                  <MessageCircle className="h-4 w-4" />
+            <div className="divide-y rounded-md border">
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <Label className="flex items-center gap-2.5 font-normal text-foreground">
+                  <MessageCircle className="size-4 text-quiet" />
                   Telegram on next run
                 </Label>
                 <Switch
@@ -79,9 +79,9 @@ export function EditSoaPeriodDialog({
                   onCheckedChange={setNotifyTelegram}
                 />
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <Label className="flex items-center gap-2 font-normal">
-                  <Slack className="h-4 w-4" />
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <Label className="flex items-center gap-2.5 font-normal text-foreground">
+                  <Slack className="size-4 text-quiet" />
                   Slack on next run
                 </Label>
                 <Switch
@@ -89,9 +89,9 @@ export function EditSoaPeriodDialog({
                   onCheckedChange={setNotifySlack}
                 />
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <Label className="flex items-center gap-2 font-normal">
-                  <Calendar className="h-4 w-4" />
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <Label className="flex items-center gap-2.5 font-normal text-foreground">
+                  <Calendar className="size-4 text-quiet" />
                   Google Calendar on next run
                 </Label>
                 <Switch

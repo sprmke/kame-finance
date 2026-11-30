@@ -113,8 +113,10 @@ export function SoaPeriodOverviewTab({
         <StatCard title="Cannot analyze" value={unanalyzed} />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <SoaPeriodSpendByCategoryCard
+          layout="wide"
+          className="lg:col-span-2"
           rows={analyzedRows}
           spendTotal={spendTotal}
           onSelectCategory={onSelectCategory}
@@ -235,8 +237,8 @@ export function SoaPeriodAnalyticsTab({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
-        <Card className="border-border/80 xl:col-span-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
+        <Card className="xl:col-span-3">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-4">
             <div className="flex min-w-0 items-center gap-1">
               {selectedRow ? (
@@ -253,12 +255,10 @@ export function SoaPeriodAnalyticsTab({
                   Back
                 </Button>
               ) : null}
-              <CardTitle className="font-display text-base">
-                Category breakdown
-              </CardTitle>
+              <CardTitle>Category breakdown</CardTitle>
             </div>
             {!selectedRow ? (
-              <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">
+              <span className="num shrink-0 text-sm text-muted-foreground">
                 {formatPhpAmount(spendTotal)}
               </span>
             ) : null}
@@ -278,7 +278,7 @@ export function SoaPeriodAnalyticsTab({
                   spendTotal={spendTotal}
                   accentColor={selectedColor}
                 />
-                <div className="max-h-[min(24rem,55vh)] overflow-auto rounded-lg border border-border/80 bg-card/40">
+                <div className="max-h-[min(24rem,55vh)] overflow-auto rounded-md border scrollbar-thin">
                   <CategorySpendTransactions
                     transactions={categoryTransactions}
                     className="px-3 py-1"
@@ -302,11 +302,9 @@ export function SoaPeriodAnalyticsTab({
           </CardContent>
         </Card>
 
-        <Card className="border-border/80 xl:col-span-2">
-          <CardHeader>
-            <CardTitle className="font-display text-base">
-              Distribution
-            </CardTitle>
+        <Card className="xl:col-span-2">
+          <CardHeader className="pb-2">
+            <CardTitle>Distribution</CardTitle>
           </CardHeader>
           <CardContent
             className={cn(
@@ -330,12 +328,12 @@ export function SoaPeriodAnalyticsTab({
       </div>
 
       {tips.length > 0 && (
-        <Card className="border-border/80">
+        <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="font-display text-base">Tips</CardTitle>
+            <CardTitle>Tips</CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <ul className="divide-y divide-border/60">
+            <ul className="divide-y">
               {tips.map((tip, index) => {
                 const isAction = index === 0 && unanalyzed > 0;
                 if (isAction) {
@@ -346,16 +344,15 @@ export function SoaPeriodAnalyticsTab({
                         disabled={categorize.isPending}
                         onClick={() => categorize.analyzeUnanalyzed()}
                         className={cn(
-                          "flex w-full gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                          "border-warning/25 bg-warning/5 hover:bg-warning/10",
+                          "flex w-full items-start gap-3 rounded-sm bg-tone-orange-bg/60 px-3 py-2.5 text-left transition-colors hover:bg-tone-orange-bg",
                           "disabled:pointer-events-none disabled:opacity-60",
                         )}
                       >
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                        <span className="flex-1 text-sm leading-relaxed text-muted-foreground">
+                        <AlertCircle className="mt-0.5 size-4 shrink-0 text-tone-orange-fg" />
+                        <span className="flex-1 text-sm leading-relaxed text-foreground">
                           {tip}
                         </span>
-                        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
                       </button>
                     </li>
                   );
@@ -365,7 +362,7 @@ export function SoaPeriodAnalyticsTab({
                     key={tip}
                     className="flex gap-3 py-3 first:pt-0 last:pb-0"
                   >
-                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-quiet" />
                     <p className="text-sm leading-relaxed text-muted-foreground">
                       {tip}
                     </p>

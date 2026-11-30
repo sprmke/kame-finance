@@ -254,7 +254,7 @@ export function ManualSoaEntryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[min(90vh,840px)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display">Add statement</DialogTitle>
+          <DialogTitle>Add statement</DialogTitle>
         </DialogHeader>
 
         {cardsLoading && cards.length === 0 ? (
@@ -263,10 +263,10 @@ export function ManualSoaEntryDialog({
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="space-y-2">
                 <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-9 w-full rounded-sm" />
               </div>
             ))}
-            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-9 w-full rounded-sm" />
           </div>
         ) : cards.length === 0 ? (
           <div className="space-y-3 py-2">
@@ -277,7 +277,7 @@ export function ManualSoaEntryDialog({
           </div>
         ) : (
           <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="manual-soa-card">Card</Label>
               <Select
                 value={creditCardId || undefined}
@@ -297,7 +297,7 @@ export function ManualSoaEntryDialog({
             </div>
 
             {months.length > 1 ? (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="manual-soa-month">Statement month</Label>
                 <Select value={monthKey} onValueChange={setMonthKey}>
                   <SelectTrigger id="manual-soa-month">
@@ -318,7 +318,7 @@ export function ManualSoaEntryDialog({
             ) : null}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="manual-soa-statement-date">Statement date</Label>
                 <Input
                   id="manual-soa-statement-date"
@@ -328,7 +328,7 @@ export function ManualSoaEntryDialog({
                   required
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="manual-soa-due-date">Due date</Label>
                 <Input
                   id="manual-soa-due-date"
@@ -338,7 +338,7 @@ export function ManualSoaEntryDialog({
                   required
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="manual-soa-min-due">Minimum due</Label>
                 <Input
                   id="manual-soa-min-due"
@@ -348,7 +348,7 @@ export function ManualSoaEntryDialog({
                   required
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="manual-soa-total-due">Total due</Label>
                 <Input
                   id="manual-soa-total-due"
@@ -363,14 +363,14 @@ export function ManualSoaEntryDialog({
 
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium">Transactions</p>
+                <p className="text-label text-foreground">Transactions</p>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setLines((current) => [...current, blankLine()])}
                 >
-                  <Plus className="mr-1.5 h-3.5 w-3.5" />
+                  <Plus className="size-3.5" />
                   Add transaction
                 </Button>
               </div>
@@ -378,10 +378,10 @@ export function ManualSoaEntryDialog({
               {lines.map((line, index) => (
                 <div
                   key={line.id}
-                  className="space-y-3 rounded-lg border border-border/80 bg-muted/30 p-3"
+                  className="space-y-3 rounded-md border bg-muted/50 p-3"
                 >
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label htmlFor={`manual-tx-date-${line.id}`}>Date</Label>
                       <Input
                         id={`manual-tx-date-${line.id}`}
@@ -393,7 +393,7 @@ export function ManualSoaEntryDialog({
                         required
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label htmlFor={`manual-tx-amount-${line.id}`}>Amount</Label>
                       <Input
                         id={`manual-tx-amount-${line.id}`}
@@ -406,7 +406,7 @@ export function ManualSoaEntryDialog({
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor={`manual-tx-description-${line.id}`}>
                       Description
                     </Label>
@@ -425,7 +425,7 @@ export function ManualSoaEntryDialog({
                         Category
                       </Label>
                       {categoriesLoading && !categories ? (
-                        <Skeleton className="h-10 w-full rounded-md" />
+                        <Skeleton className="h-9 w-full rounded-sm" />
                       ) : (
                         <Select
                           value={line.categorySlug}
@@ -478,7 +478,7 @@ export function ManualSoaEntryDialog({
                           });
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 />
                       </Button>
                     </div>
                   </div>

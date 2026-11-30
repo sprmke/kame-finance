@@ -16,10 +16,7 @@ import {
   type TransactionCategorySlug,
 } from "@/lib/transactions/categories";
 
-import {
-  TransactionCategorySelect,
-  TRANSACTION_CATEGORY_SELECT_WIDTH_CLASS,
-} from "./TransactionCategorySelect";
+import { TransactionCategorySelect } from "./TransactionCategorySelect";
 import {
   classifyTransaction,
   cleanTransactionDescription,
@@ -41,7 +38,7 @@ type SoaTransactionListProps = {
 
 function DateCell({ value }: { value: string | null }) {
   return (
-    <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
+    <span className="whitespace-nowrap text-sm num text-muted-foreground">
       {value ?? "—"}
     </span>
   );
@@ -85,7 +82,7 @@ function TransactionTypeBadge({ meta }: { meta: TransactionRowModel["meta"] }) {
   return (
     <span
       className={cn(
-        "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+        "inline-flex whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-medium",
         meta.badge,
       )}
     >
@@ -122,14 +119,14 @@ function SoaTransactionCards({
         <article
           key={tx.id}
           className={cn(
-            "rounded-lg border border-border/80 bg-card p-4 shadow-card",
+            "rounded-md border bg-card p-4",
             meta.row,
           )}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-1">
               <p className="text-sm font-medium leading-snug">{description}</p>
-              <p className="text-xs tabular-nums text-muted-foreground">
+              <p className="text-xs num text-muted-foreground">
                 {dualDates ? (
                   <>
                     Posted {dates.posted ?? "—"}
@@ -145,7 +142,7 @@ function SoaTransactionCards({
             </div>
             <p
               className={cn(
-                "shrink-0 text-sm font-semibold tabular-nums",
+                "shrink-0 text-sm font-medium num",
                 meta.amount,
               )}
             >
@@ -174,9 +171,9 @@ function SoaTransactionTable({
   resolveCardLabel?: (tx: SoaTransaction) => string;
 }) {
   return (
-    <div className="hidden max-h-[min(70vh,720px)] overflow-auto rounded-lg border border-border/80 md:block">
+    <div className="hidden max-h-[min(70vh,720px)] overflow-auto rounded-md border bg-card scrollbar-thin md:block">
       <Table>
-        <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_0_hsl(var(--border))]">
+        <TableHeader className="sticky top-0 z-10 bg-muted shadow-[0_1px_0_0_hsl(var(--border))]">
           <TableRow className="hover:bg-transparent">
             {dualDates ? (
               <>
@@ -196,10 +193,8 @@ function SoaTransactionTable({
               <TableHead className="w-[9.5rem] whitespace-nowrap">Card</TableHead>
             ) : null}
             <TableHead>Description</TableHead>
-            <TableHead className={TRANSACTION_CATEGORY_SELECT_WIDTH_CLASS}>
-              Category
-            </TableHead>
-            <TableHead className="w-[72px] text-center">Type</TableHead>
+            <TableHead className="w-[13rem]">Category</TableHead>
+            <TableHead className="w-[120px]">Type</TableHead>
             <TableHead className="w-[120px] text-right">Amount</TableHead>
           </TableRow>
         </TableHeader>
@@ -228,22 +223,19 @@ function SoaTransactionTable({
                 </TableCell>
               ) : null}
               <TableCell className="py-2.5 align-middle">
-                <p className="text-sm leading-snug">{description}</p>
+                <p className="text-sm leading-snug text-foreground">{description}</p>
               </TableCell>
               <TableCell
-                className={cn(
-                  "py-2.5 align-middle",
-                  TRANSACTION_CATEGORY_SELECT_WIDTH_CLASS,
-                )}
+                className="w-[13rem] py-2.5 align-middle"
               >
                 <TransactionCategoryField tx={tx} />
               </TableCell>
-              <TableCell className="py-2.5 align-middle text-center">
+              <TableCell className="py-2.5 align-middle">
                 <TransactionTypeBadge meta={meta} />
               </TableCell>
               <TableCell
                 className={cn(
-                  "py-2.5 align-middle text-right text-sm tabular-nums",
+                  "py-2.5 align-middle text-right text-sm num",
                   meta.amount,
                 )}
               >
@@ -272,7 +264,7 @@ export function SoaTransactionList({
 
   if (transactions.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
+      <p className="rounded-md border border-dashed border-border-strong bg-muted/50 py-12 text-center text-sm text-muted-foreground">
         No transactions parsed.
       </p>
     );

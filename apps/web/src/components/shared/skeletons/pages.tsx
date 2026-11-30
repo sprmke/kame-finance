@@ -86,7 +86,7 @@ export function OverviewContentSkeleton() {
         <OverviewPeriodMissionSkeleton />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <SpendByCategoryCardSkeleton />
-          <PeriodSummaryCardSkeleton className="hidden border-border/80 shadow-card lg:block" />
+          <PeriodSummaryCardSkeleton className="hidden border-border lg:block" />
         </div>
       </div>
     </SkeletonShell>
@@ -127,7 +127,7 @@ export function RemindersContentSkeleton() {
     <SkeletonShell label="Loading due dates">
       <div className="space-y-4">
         <DueDatesSummarySkeleton />
-        <Card className="border-border/80 shadow-card">
+        <Card className="border-border ">
           <CardContent className="p-3 sm:p-4">
             <ReminderGroupsSkeleton />
           </CardContent>
@@ -143,7 +143,7 @@ export function RemindersHubContentSkeleton() {
       <div className="space-y-4">
         <DashboardSection title="Due dates">
           <DueDatesSummarySkeleton />
-          <Card className="border-border/80 shadow-card">
+          <Card className="border-border ">
             <CardContent className="p-3 sm:p-4">
               <ReminderGroupsSkeleton />
             </CardContent>
@@ -378,14 +378,14 @@ function SoaAnalyticsTabSkeleton() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-5">
-        <Card className="border-border/80 xl:col-span-3">
+        <Card className="border-border xl:col-span-3">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-4">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-4 w-20" />
           </CardHeader>
           <CardContent className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="rounded-lg px-2 py-2">
+              <div key={i} className="rounded-md px-2 py-2">
                 <div className="mb-1.5 flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-1 items-center gap-1.5">
                     <Skeleton className="h-2.5 w-2.5 shrink-0 rounded-full" />
@@ -403,9 +403,9 @@ function SoaAnalyticsTabSkeleton() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/80 xl:col-span-2">
+        <Card className="border-border xl:col-span-2">
           <CardHeader>
-            <div className="font-display text-base font-semibold">
+            <div className="text-base font-medium">
               Distribution
             </div>
           </CardHeader>
@@ -423,9 +423,9 @@ function SoaAnalyticsTabSkeleton() {
         </Card>
       </div>
 
-      <Card className="border-border/80">
+      <Card className="border-border">
         <CardHeader className="pb-3">
-          <div className="font-display text-base font-semibold">Tips</div>
+          <div className="text-base font-medium">Tips</div>
         </CardHeader>
         <CardContent className="pt-0">
           <ul className="divide-y divide-border/60">
@@ -460,7 +460,7 @@ export function SoaPeriodDetailContentSkeleton({
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="sm" className="-ml-2">
             <Link href={ROUTES.dashboard.soa as Route}>
-              <ArrowLeft className="mr-1.5 h-4 w-4" />
+              <ArrowLeft className="size-4" />
               SOA
             </Link>
           </Button>
@@ -527,7 +527,7 @@ export function SoaStatementDetailContentSkeleton() {
 
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-base font-semibold">
+            <h2 className="text-base font-medium">
               Transactions
             </h2>
             <Skeleton className="h-4 w-16" />
@@ -612,7 +612,7 @@ export function IntegrationsSettingsSkeleton() {
             <FieldRowSkeleton labelWidth="w-16" />
             <FieldRowSkeleton labelWidth="w-14" />
             <FieldRowSkeleton labelWidth="w-28" />
-            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-md" />
           </CardContent>
         </Card>
 
@@ -628,7 +628,7 @@ export function IntegrationsSettingsSkeleton() {
           </CardHeader>
           <CardContent className="space-y-3">
             <FieldRowSkeleton labelWidth="w-24" />
-            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-md" />
           </CardContent>
         </Card>
 
@@ -649,7 +649,7 @@ export function SoaWorkflowSettingsSkeleton() {
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-10 w-full rounded-md" />
         </div>
-        <Skeleton className="h-10 w-16 rounded-lg" />
+        <Skeleton className="h-10 w-16 rounded-md" />
       </CardContent>
     </Card>
   );
@@ -664,7 +664,7 @@ export function CustomTransactionCategoriesSettingsSkeleton() {
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row">
           <Skeleton className="h-10 w-full rounded-md sm:flex-1" />
-          <Skeleton className="h-10 w-full rounded-lg sm:w-20" />
+          <Skeleton className="h-10 w-full rounded-md sm:w-20" />
         </div>
         <CategoryRulesSkeleton />
       </CardContent>
@@ -682,7 +682,7 @@ export function TransactionCategoryRulesSettingsSkeleton() {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Skeleton className="h-10 w-full rounded-md sm:flex-1" />
           <Skeleton className="h-10 w-full rounded-md sm:w-[200px]" />
-          <Skeleton className="h-10 w-full rounded-lg sm:w-20" />
+          <Skeleton className="h-10 w-full rounded-md sm:w-20" />
         </div>
         <CategoryRulesSkeleton />
       </CardContent>

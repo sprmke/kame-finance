@@ -21,17 +21,15 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-md border border-dashed border-border-strong bg-muted/50 px-6 py-14 text-center",
         className,
       )}
     >
-      <div className="mb-4 rounded-full bg-gradient-to-br from-primary/15 to-[hsl(var(--chart-2)/0.1)] p-4 ring-1 ring-primary/15">
-        {icon ?? <InboxIcon className="h-6 w-6 text-primary" aria-hidden />}
+      <div className="mb-4 flex size-10 items-center justify-center rounded-sm bg-accent text-accent-foreground [&_svg]:size-5">
+        {icon ?? <InboxIcon aria-hidden />}
       </div>
-      {title && (
-        <h3 className="font-display mb-2 text-lg font-semibold">{title}</h3>
-      )}
-      <p className="mb-4 max-w-sm text-sm text-muted-foreground">{message}</p>
+      {title && <h3 className="mb-1.5 text-title text-foreground">{title}</h3>}
+      <p className="mb-5 max-w-sm text-sm text-muted-foreground">{message}</p>
       {action}
     </div>
   );

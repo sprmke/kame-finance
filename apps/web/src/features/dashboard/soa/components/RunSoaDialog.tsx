@@ -206,7 +206,7 @@ export function RunSoaDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="max-h-[90vh] max-w-lg overflow-y-auto"
+        className="max-w-lg"
         onPointerDownOutside={(e) => {
           if (isPending || (runSucceeded && showProgress)) e.preventDefault();
         }}
@@ -215,7 +215,7 @@ export function RunSoaDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="font-display">
+          <DialogTitle>
             {showProgress
               ? "Running SOA"
               : showSkipExisting
@@ -250,7 +250,7 @@ export function RunSoaDialog({
             )}
           </>
         ) : (
-          <div className="space-y-6 py-2">
+          <div className="space-y-5">
             {soaGmailPlan.activeCardCount > 0 ? (
               <p className="text-sm text-muted-foreground">
                 {soaGmailPlan.activeCardCount} active card
@@ -262,7 +262,7 @@ export function RunSoaDialog({
             ) : null}
             {showSkipExisting ? null : (
               <>
-            <div className="space-y-3">
+            <div className="space-y-2">
               <Label>Period</Label>
               <RadioGroup
                 value={form.mode}
@@ -273,8 +273,8 @@ export function RunSoaDialog({
               >
                 <label
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm",
-                    form.mode === "single" && "border-primary bg-primary/5",
+                    "flex h-10 cursor-pointer items-center gap-2.5 rounded-sm border border-border-strong px-3 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-240 ease-stripe hover:border-brand-200",
+                    form.mode === "single" && "border-primary bg-accent shadow-[inset_0_0_0_1px_hsl(var(--primary))] dark:border-brand-300",
                   )}
                 >
                   <RadioGroupItem value="single" />
@@ -282,8 +282,8 @@ export function RunSoaDialog({
                 </label>
                 <label
                   className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2.5 text-sm",
-                    form.mode === "range" && "border-primary bg-primary/5",
+                    "flex h-10 cursor-pointer items-center gap-2.5 rounded-sm border border-border-strong px-3 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-240 ease-stripe hover:border-brand-200",
+                    form.mode === "range" && "border-primary bg-accent shadow-[inset_0_0_0_1px_hsl(var(--primary))] dark:border-brand-300",
                   )}
                 >
                   <RadioGroupItem value="range" />
@@ -299,7 +299,7 @@ export function RunSoaDialog({
                   value={form.fromMonth}
                   onChange={(m) => patch("fromMonth", m)}
                 />
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="single-year">Year</Label>
                   <Input
                     id="single-year"
@@ -335,7 +335,7 @@ export function RunSoaDialog({
                       value={form.fromMonth}
                       onChange={(m) => patch("fromMonth", m)}
                     />
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label>From year</Label>
                       <Input
                         type="number"
@@ -350,7 +350,7 @@ export function RunSoaDialog({
                       value={form.toMonth}
                       onChange={(m) => patch("toMonth", m)}
                     />
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label>To year</Label>
                       <Input
                         type="number"
@@ -363,7 +363,7 @@ export function RunSoaDialog({
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label>N Months</Label>
                       <Input
                         type="number"
@@ -380,7 +380,7 @@ export function RunSoaDialog({
                       value={form.toMonth}
                       onChange={(m) => patch("toMonth", m)}
                     />
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <Label>End year</Label>
                       <Input
                         type="number"
@@ -398,13 +398,13 @@ export function RunSoaDialog({
             )}
 
             {showSkipExisting ? (
-              <div className="rounded-lg border border-border/80 bg-muted/30 p-4">
+              <div className="rounded-md border px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <label
                     htmlFor="skip-existing-soa"
-                    className="flex items-center gap-2 text-sm"
+                    className="flex items-center gap-2.5 text-sm text-foreground"
                   >
-                    <SkipForward className="h-4 w-4 text-muted-foreground" />
+                    <SkipForward className="size-4 text-quiet" />
                     Skip cards with SOA
                   </label>
                   <Switch
@@ -416,13 +416,12 @@ export function RunSoaDialog({
               </div>
             ) : null}
 
-            <div className="space-y-3 rounded-lg border border-border/80 bg-muted/30 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                After run
-              </p>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <MessageCircle className="h-4 w-4 text-muted-foreground" />
+            <div className="space-y-1.5">
+              <p className="text-eyebrow text-muted-foreground">After run</p>
+              <div className="divide-y rounded-md border">
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="flex items-center gap-2.5 text-sm text-foreground">
+                  <MessageCircle className="size-4 text-quiet" />
                   Telegram
                 </div>
                 <Switch
@@ -431,9 +430,9 @@ export function RunSoaDialog({
                   disabled={!connected.has("telegram")}
                 />
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Slack className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="flex items-center gap-2.5 text-sm text-foreground">
+                  <Slack className="size-4 text-quiet" />
                   Slack
                 </div>
                 <Switch
@@ -442,9 +441,9 @@ export function RunSoaDialog({
                   disabled={!connected.has("slack")}
                 />
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="flex items-center gap-2.5 text-sm text-foreground">
+                  <Calendar className="size-4 text-quiet" />
                   <span className="flex items-center gap-1.5">
                     Google Calendar
                     <TooltipProvider delayDuration={200}>
@@ -455,7 +454,7 @@ export function RunSoaDialog({
                             className="inline-flex rounded-sm text-muted-foreground transition-colors hover:text-foreground"
                             aria-label="About Google Calendar"
                           >
-                            <HelpCircle className="h-3.5 w-3.5" />
+                            <HelpCircle className="size-3.5" />
                           </button>
                         </TooltipTrigger>
                         <TooltipContent
@@ -475,6 +474,7 @@ export function RunSoaDialog({
                     !connected.has("gmail") && !connected.has("google_calendar")
                   }
                 />
+              </div>
               </div>
             </div>
           </div>

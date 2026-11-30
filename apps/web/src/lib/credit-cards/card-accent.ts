@@ -23,14 +23,14 @@ export const ISSUER_ACCENTS: Partial<
   },
   bpi: {
     dot: "bg-primary",
-    badge: "bg-primary/10 text-primary border-primary/25",
+    badge: "bg-accent text-primary border-primary/25",
     border: "border-l-4 border-l-primary",
   },
   unionbank: {
-    dot: "bg-[hsl(var(--destructive))]",
+    dot: "bg-[hsl(var(--chart-2))]",
     badge:
-      "bg-[hsl(var(--destructive)/0.12)] text-[hsl(var(--destructive))] border-[hsl(var(--destructive)/0.25)]",
-    border: "border-l-4 border-l-[hsl(var(--destructive))]",
+      "bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))] border-[hsl(var(--chart-2)/0.25)]",
+    border: "border-l-4 border-l-[hsl(var(--chart-2))]",
   },
 };
 
@@ -53,7 +53,7 @@ export function issuerAccent(issuerId: string) {
   return (
     ISSUER_ACCENTS.bpi ?? {
       dot: "bg-primary",
-      badge: "bg-primary/10 text-primary border-primary/25",
+      badge: "bg-accent text-primary border-primary/25",
       border: "border-l-4 border-l-primary",
     }
   );

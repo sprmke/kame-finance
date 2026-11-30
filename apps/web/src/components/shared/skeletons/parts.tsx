@@ -61,7 +61,7 @@ export function SkeletonPageActions({ count = 1 }: { count?: number }) {
         <Skeleton
           key={i}
           className={cn(
-            "h-11 shrink-0 rounded-lg lg:h-9",
+            "h-11 shrink-0 rounded-md lg:h-9",
             i === 0 ? "w-28" : "w-24",
           )}
         />
@@ -90,15 +90,15 @@ export function PageActionBarSkeleton({
             {Array.from({ length: secondaryCount }).map((_, i) => (
               <Skeleton
                 key={i}
-                className={cn("h-9 rounded-lg", i % 2 === 0 ? "w-32" : "w-28")}
+                className={cn("h-9 rounded-md", i % 2 === 0 ? "w-32" : "w-28")}
               />
             ))}
           </div>
-          <Skeleton className="h-11 w-11 shrink-0 rounded-lg lg:hidden" />
+          <Skeleton className="h-11 w-11 shrink-0 rounded-md lg:hidden" />
         </>
       ) : null}
       <Skeleton
-        className={cn("h-11 shrink-0 rounded-lg lg:h-9", primaryWidth)}
+        className={cn("h-11 shrink-0 rounded-md lg:h-9", primaryWidth)}
       />
     </div>
   );
@@ -108,8 +108,8 @@ export function PageActionBarSkeleton({
 export function OverviewHeaderActionsSkeleton() {
   return (
     <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-      <Skeleton className="h-11 min-w-0 flex-1 rounded-lg sm:h-9 sm:w-[13.5rem] sm:flex-none" />
-      <Skeleton className="h-11 w-[5.75rem] shrink-0 rounded-lg sm:h-9" />
+      <Skeleton className="h-11 min-w-0 flex-1 rounded-md sm:h-9 sm:w-[13.5rem] sm:flex-none" />
+      <Skeleton className="h-11 w-[5.75rem] shrink-0 rounded-md sm:h-9" />
     </div>
   );
 }
@@ -120,7 +120,7 @@ export function OverviewHeaderActionsSkeleton() {
 
 export function StatCardSkeleton({ title }: { title?: string }) {
   return (
-    <Card className="relative overflow-hidden border-border/80 shadow-card">
+    <Card className="relative overflow-hidden border-border ">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-muted"
         aria-hidden
@@ -176,7 +176,7 @@ export function SegmentedToggleSkeleton({
   return (
     <div
       className={cn(
-        "inline-flex max-w-full items-center overflow-x-auto rounded-lg border bg-muted p-1",
+        "inline-flex max-w-full items-center overflow-x-auto rounded-md border bg-muted p-1",
         className,
       )}
     >
@@ -246,7 +246,7 @@ export function ListCountToolbarSkeleton() {
 /** Mirrors the reminders “Due dates” status summary card. */
 export function DueDatesSummarySkeleton() {
   return (
-    <Card className="border-border/80 shadow-card">
+    <Card className="border-border ">
       <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-2">
           <Skeleton className="h-5 w-40" />
@@ -294,7 +294,7 @@ function OverviewMetricSkeleton({
 
 export function OverviewPeriodMissionSkeleton() {
   return (
-    <Card className="overflow-hidden border-border/80 shadow-card">
+    <Card className="overflow-hidden border-border ">
       <div
         className="h-1 w-full bg-muted"
         aria-hidden
@@ -308,7 +308,7 @@ export function OverviewPeriodMissionSkeleton() {
             </div>
             <Skeleton className="h-4 w-28" />
           </div>
-          <Skeleton className="h-9 w-[5.75rem] shrink-0 rounded-lg" />
+          <Skeleton className="h-9 w-[5.75rem] shrink-0 rounded-md" />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -317,13 +317,13 @@ export function OverviewPeriodMissionSkeleton() {
           <OverviewMetricSkeleton label="Cards" valueWidth="w-8" />
         </div>
 
-        <div className="space-y-1.5 border-t border-border/60 pt-3">
+        <div className="space-y-1.5 border-t border-border pt-3">
           <Skeleton className="h-3 w-28" />
           <ul className="space-y-2">
             {Array.from({ length: 3 }).map((_, i) => (
               <li
                 key={i}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border/80 px-3 py-2"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
@@ -386,9 +386,9 @@ export function SpendByCategoryCardSkeleton({
   title?: string;
 }) {
   return (
-    <Card className={className ?? "border-border/80 shadow-card"}>
+    <Card className={className ?? "border-border "}>
       <CardHeader>
-        <div className="font-display text-base font-semibold">{title}</div>
+        <div className="text-base font-medium">{title}</div>
       </CardHeader>
       <CardContent>
         <CategoryDonutSkeleton />
@@ -416,9 +416,9 @@ export function PeriodSummaryCardSkeleton({
   title?: string;
 }) {
   return (
-    <Card className={className ?? "border-border/80 shadow-card"}>
+    <Card className={className ?? "border-border "}>
       <CardHeader>
-        <div className="font-display text-base font-semibold">{title}</div>
+        <div className="text-base font-medium">{title}</div>
       </CardHeader>
       <CardContent className="space-y-2 text-sm">
         <SummaryRowSkeleton />
@@ -426,7 +426,7 @@ export function PeriodSummaryCardSkeleton({
         <SummaryRowSkeleton />
         <SummaryRowSkeleton />
         <div className="hidden space-y-2 sm:block">
-          <div className="border-t border-border/60 pt-2" />
+          <div className="border-t border-border pt-2" />
           <SummaryRowSkeleton />
           <SummaryRowSkeleton />
           <SummaryRowSkeleton />
@@ -449,7 +449,7 @@ export function OverviewListCardSkeleton({ rows = 3 }: { rows?: number }) {
         {Array.from({ length: rows }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2"
+            className="flex items-center justify-between rounded-md border border-border bg-muted px-3 py-2"
           >
             <div className="space-y-1.5">
               <Skeleton className="h-4 w-32" />
@@ -466,7 +466,7 @@ export function OverviewListCardSkeleton({ rows = 3 }: { rows?: number }) {
 
 export function QuickActionCardSkeleton() {
   return (
-    <Card className="h-full border-border/80">
+    <Card className="h-full border-border">
       <CardHeader className="pb-2">
         <Skeleton className="h-4 w-20" />
         <Skeleton className="mt-2 h-3 w-32" />
@@ -481,7 +481,7 @@ export function QuickActionCardSkeleton() {
 
 export function DueEntryCardSkeleton() {
   return (
-    <Card className="flex h-full flex-col border-border/80 shadow-card">
+    <Card className="flex h-full flex-col border-border ">
       <CardHeader className="flex shrink-0 flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0 space-y-1">
           <Skeleton className="h-5 w-3/4" />
@@ -503,8 +503,8 @@ export function DueEntryCardSkeleton() {
           </div>
         </div>
         <div className="mt-auto flex flex-col gap-2">
-          <Skeleton className="h-11 w-full rounded-lg" />
-          <Skeleton className="h-11 w-full rounded-lg" />
+          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
         </div>
       </CardContent>
     </Card>
@@ -523,7 +523,7 @@ export function DueEntryGridSkeleton({ count = 6 }: { count?: number }) {
 
 export function ReminderGroupHeaderSkeleton() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border/60 pb-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border pb-2">
       <Skeleton className="h-5 w-28" />
       <Skeleton className="h-4 w-20" />
     </div>
@@ -536,7 +536,7 @@ export function ReminderGroupHeaderSkeleton() {
 
 export function AutomationCardSkeleton() {
   return (
-    <Card className="border-border/80 shadow-card">
+    <Card className="border-border ">
       <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -548,14 +548,14 @@ export function AutomationCardSkeleton() {
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Skeleton className="h-6 w-10 rounded-full" />
-          <Skeleton className="h-11 w-11 rounded-lg" />
-          <Skeleton className="h-9 w-20 rounded-lg" />
+          <Skeleton className="h-11 w-11 rounded-md" />
+          <Skeleton className="h-9 w-20 rounded-md" />
         </div>
       </CardHeader>
       <CardContent className="space-y-2">
         <Skeleton className="h-3 w-28" />
         <Skeleton className="h-3 w-36" />
-        <Skeleton className="h-12 w-full rounded-lg" />
+        <Skeleton className="h-12 w-full rounded-md" />
       </CardContent>
     </Card>
   );
@@ -567,10 +567,10 @@ export function AutomationCardSkeleton() {
 
 export function ReceiptCardSkeleton() {
   return (
-    <Card className="relative overflow-hidden border-border/80 shadow-sm">
-      <Skeleton className="absolute right-0.5 top-0.5 z-10 h-11 w-11 rounded-lg" />
+    <Card className="relative overflow-hidden border-border shadow-sm">
+      <Skeleton className="absolute right-0.5 top-0.5 z-10 h-11 w-11 rounded-md" />
       <div className="flex min-h-[7.5rem] items-stretch sm:min-h-[8rem]">
-        <Skeleton className="w-[5.25rem] shrink-0 rounded-none border-r border-border/80 sm:w-24" />
+        <Skeleton className="w-[5.25rem] shrink-0 rounded-none border-r border-border sm:w-24" />
         <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 pr-12">
           <div className="min-w-0 space-y-0.5">
             <Skeleton className="h-4 w-4/5" />
@@ -595,9 +595,9 @@ export function ReceiptCardSkeleton() {
 export function ReceiptSlotSkeleton() {
   return (
     <Card className="relative overflow-hidden border-dashed border-warning/50 shadow-sm">
-      <Skeleton className="absolute right-0.5 top-0.5 z-10 h-11 w-11 rounded-lg" />
+      <Skeleton className="absolute right-0.5 top-0.5 z-10 h-11 w-11 rounded-md" />
       <div className="flex min-h-[7.5rem] items-stretch sm:min-h-[8rem]">
-        <div className="flex w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1.5 self-stretch border-r border-border/80 bg-muted/40 px-1 sm:w-24">
+        <div className="flex w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1.5 self-stretch border-r border-border bg-muted px-1 sm:w-24">
           <Skeleton className="h-5 w-5 rounded" />
           <Skeleton className="h-2.5 w-12" />
           <Skeleton className="h-2.5 w-10" />
@@ -615,9 +615,9 @@ export function ReceiptSlotSkeleton() {
           </div>
         </div>
       </div>
-      <div className="flex gap-2 border-t border-border/80 p-2">
-        <Skeleton className="h-11 flex-1 rounded-lg" />
-        <Skeleton className="h-11 flex-1 rounded-lg" />
+      <div className="flex gap-2 border-t border-border p-2">
+        <Skeleton className="h-11 flex-1 rounded-md" />
+        <Skeleton className="h-11 flex-1 rounded-md" />
       </div>
     </Card>
   );
@@ -658,7 +658,7 @@ export function ReceiptGroupHeaderSkeleton() {
 
 export function CreditCardCardSkeleton() {
   return (
-    <Card className="overflow-hidden border-border/80 shadow-card">
+    <Card className="overflow-hidden border-border ">
       <Skeleton className="h-1 w-full rounded-none" />
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
@@ -670,7 +670,7 @@ export function CreditCardCardSkeleton() {
               <Skeleton className="h-5 w-14 rounded-full" />
             </div>
           </div>
-          <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+          <Skeleton className="h-10 w-10 shrink-0 rounded-md" />
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -688,7 +688,7 @@ export function CreditCardCardSkeleton() {
             <Skeleton className="h-4 w-40" />
           </div>
         </div>
-        <Skeleton className="hidden h-10 w-full rounded-lg sm:block" />
+        <Skeleton className="hidden h-10 w-full rounded-md sm:block" />
       </CardContent>
     </Card>
   );
@@ -763,9 +763,9 @@ export function CreditCardsTableSkeleton({ rows = 6 }: { rows?: number }) {
 
 export function SoaPeriodCardSkeleton() {
   return (
-    <Card className="relative flex h-full flex-col overflow-hidden border-border/80 shadow-card">
+    <Card className="relative flex h-full flex-col overflow-hidden border-border ">
       <Skeleton className="h-1 w-full shrink-0 rounded-none" />
-      <Skeleton className="absolute right-2 top-3 z-10 h-8 w-8 rounded-lg" />
+      <Skeleton className="absolute right-2 top-3 z-10 h-8 w-8 rounded-md" />
       <CardHeader className="space-y-0 pb-3 pr-12 pt-4">
         <div className="flex min-h-10 flex-col gap-1">
           <Skeleton className="h-4 w-full" />
@@ -778,7 +778,7 @@ export function SoaPeriodCardSkeleton() {
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3 pt-0">
-        <div className="grid grid-cols-2 gap-x-4 border-b border-border/60 pb-3">
+        <div className="grid grid-cols-2 gap-x-4 border-b border-border pb-3">
           <div className="min-w-0 space-y-1">
             <Skeleton className="h-2.5 w-14" />
             <Skeleton className="h-4 w-20" />
@@ -793,7 +793,7 @@ export function SoaPeriodCardSkeleton() {
           <Skeleton className="h-5 w-12 rounded-full" />
         </div>
         <Skeleton className="h-4 w-28" />
-        <Skeleton className="mt-auto h-10 w-full rounded-lg" />
+        <Skeleton className="mt-auto h-10 w-full rounded-md" />
       </CardContent>
     </Card>
   );
@@ -872,7 +872,7 @@ export function SoaPeriodTableSkeleton({ rows = 7 }: { rows?: number }) {
 
 export function SoaStatementCardSkeleton() {
   return (
-    <Card className="overflow-hidden border-border/80 shadow-card">
+    <Card className="overflow-hidden border-border ">
       <CardHeader className="space-y-4 pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
@@ -891,7 +891,7 @@ export function SoaStatementCardSkeleton() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3 text-sm">
+        <div className="grid grid-cols-2 gap-3 rounded-md bg-muted p-3 text-sm">
           <div className="space-y-1">
             <Skeleton className="h-2.5 w-12" />
             <Skeleton className="h-4 w-16" />
@@ -902,17 +902,17 @@ export function SoaStatementCardSkeleton() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/80 bg-muted/30 p-3">
+        <div className="grid grid-cols-3 gap-2 rounded-md border border-border bg-muted p-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="min-w-0 space-y-1.5">
               <Skeleton className="h-2.5 w-10" />
-              <Skeleton className="h-11 w-full rounded-lg" />
+              <Skeleton className="h-11 w-full rounded-md" />
             </div>
           ))}
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Skeleton className="h-11 w-28 rounded-lg" />
+          <Skeleton className="h-11 w-28 rounded-md" />
         </div>
       </CardHeader>
     </Card>
@@ -987,7 +987,7 @@ export function SoaStatementsTableSkeleton({ rows = 6 }: { rows?: number }) {
 /** Mirrors the statement detail hero card. */
 export function StatementHeroSkeleton() {
   return (
-    <Card className="overflow-hidden border-border/80 shadow-card">
+    <Card className="overflow-hidden border-border ">
       <CardHeader className="space-y-3 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Skeleton className="h-5 w-24" />
@@ -1024,7 +1024,7 @@ export function StatementHeroSkeleton() {
 
 export function TransactionRowSkeleton() {
   return (
-    <div className="hidden max-h-[min(70vh,720px)] overflow-auto rounded-lg border border-border/80 md:block">
+    <div className="hidden max-h-[min(70vh,720px)] overflow-auto rounded-md border border-border md:block">
       <Table>
         <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_0_hsl(var(--border))]">
           <TableRow className="hover:bg-transparent">
@@ -1068,7 +1068,7 @@ export function TransactionCardListSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <article
           key={i}
-          className="rounded-lg border border-border/80 bg-card p-4 shadow-card"
+          className="rounded-md border border-border bg-card p-4 "
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-1">
@@ -1128,7 +1128,7 @@ export function CardFormSkeleton() {
       <FieldSkeleton labelWidth="w-20" />
       <FieldSkeleton labelWidth="w-20" />
       <Skeleton className="h-4 w-40" />
-      <Skeleton className="h-10 w-full rounded-lg" />
+      <Skeleton className="h-10 w-full rounded-md" />
     </div>
   );
 }
@@ -1156,8 +1156,8 @@ export function EditSoaPeriodFormSkeleton() {
         <SwitchRowSkeleton />
       </div>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Skeleton className="h-10 w-full rounded-lg sm:w-20" />
-        <Skeleton className="h-10 w-full rounded-lg sm:w-16" />
+        <Skeleton className="h-10 w-full rounded-md sm:w-20" />
+        <Skeleton className="h-10 w-full rounded-md sm:w-16" />
       </div>
     </div>
   );
@@ -1171,7 +1171,7 @@ export function GoogleAccountsListSkeleton({ rows = 2 }: { rows?: number }) {
         {Array.from({ length: rows }).map((_, i) => (
           <li
             key={i}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3"
           >
             <div className="min-w-0 space-y-1">
               <Skeleton className="h-4 w-44" />
@@ -1180,14 +1180,14 @@ export function GoogleAccountsListSkeleton({ rows = 2 }: { rows?: number }) {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Skeleton className="h-5 w-20 rounded-full" />
-              <Skeleton className="h-9 w-16 rounded-lg" />
-              <Skeleton className="h-9 w-20 rounded-lg" />
-              <Skeleton className="h-9 w-20 rounded-lg" />
+              <Skeleton className="h-9 w-16 rounded-md" />
+              <Skeleton className="h-9 w-20 rounded-md" />
+              <Skeleton className="h-9 w-20 rounded-md" />
             </div>
           </li>
         ))}
       </ul>
-      <Skeleton className="h-10 w-44 rounded-lg" />
+      <Skeleton className="h-10 w-44 rounded-md" />
     </div>
   );
 }
@@ -1195,7 +1195,7 @@ export function GoogleAccountsListSkeleton({ rows = 2 }: { rows?: number }) {
 /** Mirrors a group of pickable credit cards inside the Google dialogs. */
 export function CreditCardChecklistSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <ul className="max-h-56 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
+    <ul className="max-h-56 space-y-2 overflow-y-auto rounded-md border border-border p-3">
       {Array.from({ length: rows }).map((_, i) => (
         <li key={i} className="flex min-h-[44px] items-start gap-3 px-1 py-1">
           <Skeleton className="mt-1 h-4 w-4 shrink-0 rounded-sm" />
@@ -1211,14 +1211,14 @@ export function CreditCardChecklistSkeleton({ rows = 4 }: { rows?: number }) {
 
 export function CategoryRulesSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="max-h-80 divide-y divide-border/60 overflow-y-auto rounded-lg border border-border/80">
+    <div className="max-h-80 divide-y divide-border/60 overflow-y-auto rounded-md border border-border">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
           className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
         >
           <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
+          <Skeleton className="h-10 w-10 shrink-0 rounded-md" />
         </div>
       ))}
     </div>
@@ -1244,8 +1244,8 @@ export function AiKeysCardSkeleton() {
             </div>
             <Skeleton className="h-10 w-full rounded-md" />
             <div className="flex flex-wrap gap-2">
-              <Skeleton className="h-10 flex-1 rounded-lg sm:w-28 sm:flex-none" />
-              <Skeleton className="h-10 flex-1 rounded-lg sm:w-20 sm:flex-none" />
+              <Skeleton className="h-10 flex-1 rounded-md sm:w-28 sm:flex-none" />
+              <Skeleton className="h-10 flex-1 rounded-md sm:w-20 sm:flex-none" />
             </div>
           </div>
         ))}
@@ -1279,7 +1279,7 @@ export function TabsSkeleton({
   active?: string;
 }) {
   return (
-    <div className="inline-flex h-11 w-full items-center justify-start overflow-x-auto rounded-lg bg-muted p-1 sm:h-9">
+    <div className="inline-flex h-11 w-full items-center justify-start overflow-x-auto rounded-md bg-muted p-1 sm:h-9">
       {tabs.map((tab) => (
         <span
           key={tab}
@@ -1322,7 +1322,7 @@ export function ReceiptPreviewDetailsSkeleton() {
       <Skeleton className="h-3 w-32" />
       <div className="space-y-2">
         <Skeleton className="h-4 w-12" />
-        <div className="space-y-2 rounded-lg border border-border/80 bg-muted/10 p-3">
+        <div className="space-y-2 rounded-md border border-border bg-muted p-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex justify-between gap-3">
               <Skeleton className="h-4 w-20" />
@@ -1333,7 +1333,7 @@ export function ReceiptPreviewDetailsSkeleton() {
       </div>
       <div className="space-y-2">
         <Skeleton className="h-4 w-16" />
-        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-md" />
       </div>
     </div>
   );
@@ -1369,7 +1369,7 @@ export function DataTableSkeleton({
 }) {
   return (
     <div className={tableCardClassName}>
-      <div className="border-b border-border/80 bg-muted/20 px-4 py-3">
+      <div className="border-b border-border bg-muted px-4 py-3">
         <div className="flex gap-4">
           {Array.from({ length: columns }).map((_, i) => (
             <Skeleton

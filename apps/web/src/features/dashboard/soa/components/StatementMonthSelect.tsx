@@ -25,7 +25,7 @@ export function StatementMonthSelect({
   onChange,
 }: StatementMonthSelectProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Select value={String(value)} onValueChange={(v) => onChange(Number(v))}>
         <SelectTrigger id={id}>

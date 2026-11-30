@@ -6,12 +6,12 @@ import { Calendar, Receipt } from "lucide-react";
 import { MissingSoaNotice } from "@/components/shared/MissingSoaBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ROUTES } from "@/config/routes";
 import { cn } from "@/lib/utils/cn";
 
 import { CardBankLabel } from "@/lib/credit-cards/CardBankLabel";
-import { resolveCardAccent } from "@/lib/credit-cards/card-accent";
+import { CardChip } from "@/lib/credit-cards/CardVisual";
 
 import {
   daysUntilDue,
@@ -55,7 +55,6 @@ export function SoaStatementCard({
   paidReady = true,
   paymentsReady = true,
 }: SoaStatementCardProps) {
-  const accent = resolveCardAccent(statement.issuerId, statement.cardColor);
   const days = daysUntilDue(statement.dueDateYmd);
   const countdown = dueCountdownLabel(days);
   const hasPdf =
@@ -80,65 +79,58 @@ export function SoaStatementCard({
           ? ("warning" as const)
           : ("default" as const);
 
+  const hasActions = (payNow.show && payNow.dueEntryId && onPayNow) || txCount > 0;
+
   return (
-    <Card
-      className="group overflow-hidden border-border/80 shadow-card transition-all hover:shadow-card-hover"
-      style={accent.stripeStyle}
-    >
-      <CardHeader className="space-y-4 pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <CardBankLabel
-                issuerId={statement.issuerId}
-                color={statement.cardColor}
-                label={statement.cardDisplayLabel}
-              />
-              {countdown && paidReady && !isPaid && (
-                <StatusBadge label={countdown} variant={urgencyVariant} />
-              )}
-            </div>
-            <div>
-              <Link
-                href={detailHref}
-                className="font-display text-xl font-bold tracking-tight transition-colors hover:text-primary"
-              >
-                ···· {statement.cardLast4}
-              </Link>
-              {statement.statementDate && statement.statementDate !== "—" && (
-                <p className="text-xs text-muted-foreground">
-                  Stmt {statement.statementDate}
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              Total due
-            </p>
-            <p className="font-display text-lg font-bold tabular-nums text-foreground">
-              {formatDisplayAmount(statement.totalDue)}
-            </p>
-          </div>
+    <Card className="group flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-sm">
+      <div className="flex items-center gap-3 border-b px-4 py-3">
+        <CardChip issuerId={statement.issuerId} color={statement.cardColor} />
+        <div className="min-w-0 flex-1">
+          <CardBankLabel
+            issuerId={statement.issuerId}
+            color={statement.cardColor}
+            label={statement.cardDisplayLabel}
+            showSwatch={false}
+            className="max-w-full font-medium [&>span]:truncate"
+          />
+          <Link
+            href={detailHref}
+            className="num block text-xs text-muted-foreground transition-colors hover:text-primary"
+          >
+            •••• {statement.cardLast4}
+            {statement.statementDate && statement.statementDate !== "—"
+              ? ` · Stmt ${statement.statementDate}`
+              : null}
+          </Link>
+        </div>
+        {countdown && paidReady && !isPaid && (
+          <StatusBadge label={countdown} variant={urgencyVariant} />
+        )}
+      </div>
+
+      <div className="flex-1 space-y-4 p-4">
+        <div>
+          <p className="text-sm text-muted-foreground">Total due</p>
+          <p className="num mt-1 text-[28px] font-light leading-none tracking-[-0.02em] text-foreground">
+            {formatDisplayAmount(statement.totalDue)}
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3 text-sm">
-          <div>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              Minimum
-            </p>
-            <p className="font-medium tabular-nums">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border bg-border text-sm">
+          <div className="bg-card px-3 py-2">
+            <dt className="text-xs text-muted-foreground">Minimum</dt>
+            <dd className="num mt-0.5 text-foreground">
               {formatDisplayAmount(statement.minimumDue)}
-            </p>
+            </dd>
           </div>
-          <div>
-            <p className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              <Calendar className="h-3 w-3" />
+          <div className="bg-card px-3 py-2">
+            <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Calendar className="size-3" />
               Due
-            </p>
-            <p className="font-medium">{statement.dueDate ?? "—"}</p>
+            </dt>
+            <dd className="mt-0.5 text-foreground">{statement.dueDate ?? "—"}</dd>
           </div>
-        </div>
+        </dl>
 
         {showMissingSoaNudge ? <MissingSoaNotice /> : null}
 
@@ -152,26 +144,28 @@ export function SoaStatementCard({
           }
           paymentCount={paymentCount}
         />
+      </div>
 
-        <div className="flex flex-wrap gap-2">
+      {hasActions ? (
+        <div className="flex flex-wrap gap-2 border-t bg-muted/50 px-4 py-3">
           {payNow.show && payNow.dueEntryId && onPayNow ? (
             <StatementPayNowButton
               fullWidth={txCount === 0}
-              className={cn(txCount === 0 && "min-h-11")}
+              className={cn(txCount === 0 && "min-h-11 sm:min-h-9")}
               onClick={() => onPayNow(payNow.dueEntryId!)}
               disabled={payNowDisabled}
             />
           ) : null}
           {txCount > 0 && (
-            <Button variant="default" size="sm" className="h-11" asChild>
+            <Button variant="outline" size="sm" className="h-11 sm:h-8" asChild>
               <Link href={detailHref}>
-                <Receipt className="mr-1.5 h-3.5 w-3.5" />
+                <Receipt />
                 Transactions
               </Link>
             </Button>
           )}
         </div>
-      </CardHeader>
+      ) : null}
     </Card>
   );
 }

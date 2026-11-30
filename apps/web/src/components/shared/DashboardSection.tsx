@@ -17,10 +17,8 @@ export function DashboardSection({
 }: DashboardSectionProps) {
   return (
     <section className={cn("space-y-4", className)}>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="border-l border-primary pl-2.5 font-display text-sm font-semibold tracking-tight text-foreground sm:text-base">
-          {title}
-        </h2>
+      <div className="flex min-h-9 items-center justify-between gap-4 border-b pb-3">
+        <h2 className="text-title text-foreground">{title}</h2>
         {action}
       </div>
       {children}

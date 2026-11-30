@@ -37,7 +37,7 @@ export function ViewPaymentReceiptButton({
         type="button"
         variant="ghost"
         size="icon"
-        className={cn("h-11 w-11 shrink-0", className)}
+        className={cn("size-9 shrink-0", className)}
         aria-label={accessible}
         disabled={disabled}
         onClick={onClick}
@@ -52,12 +52,12 @@ export function ViewPaymentReceiptButton({
       type="button"
       variant="outline"
       size="sm"
-      className={cn("h-11 w-full", className)}
+      className={cn("h-9 w-full", className)}
       aria-label={accessible}
       disabled={disabled}
       onClick={onClick}
     >
-      <Receipt className="mr-1.5 size-3.5" />
+      <Receipt />
       {label ?? (count > 1 ? `View ${count} payments` : "View payment")}
     </Button>
   );
