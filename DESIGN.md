@@ -25,10 +25,10 @@ colors:
   canvas-subdued: "#f8fafd"
   hairline: "#e5edf5"
   hairline-strong: "#d4dee9"
-  navy-canvas: "#0d1738"
-  navy-surface: "#101d4e"
-  navy-raised: "#122054"
-  navy-hairline: "#23356e"
+  navy-canvas: "#101013"
+  navy-surface: "#151519"
+  navy-raised: "#1a1a1e"
+  navy-hairline: "#2c2c30"
   brand-dark: "#1c1e54"
   orange: "#ff6118"
   ruby: "#ea2261"
@@ -203,7 +203,7 @@ Söhne (Stripe's typeface) is licensed, so we use **Inter** at the same weights 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | brand | `#f5f5ff` | `#e8e9ff` | `#d6d9fc` | `#b9b9f9` | `#9a9afe` | `#7f7dfc` | `#665efd` | `#533afd` | `#4032c8` | `#2e2b8c` | `#1c1e54` | — |
 | neutral | `#f8fafd` | `#e5edf5` | `#d4dee9` | `#bac8da` | `#95a4ba` | `#7d8ba4` | `#64748d` | `#50617a` | `#3c4f69` | `#273951` | `#1a2c44` | `#061b31` |
-| navy (dark UI) | `#f2f7fe` | `#e3ecf7` | `#d4deef` | `#c0cee6` | `#a3b5d6` | `#839bc8` | `#6480b2` | `#45639d` | `#273f73` | `#23356e` | `#182659` | `#0d1738` |
+| navy → charcoal (dark UI) | `#f4f4f5` | `#eaeaec` | `#dadadd` | `#c5c5c9` | `#aaaab1` | `#888891` | `#67676f` | `#4e4e56` | `#3a3a40` | `#2c2c30` | `#222226` | `#101013` |
 
 Accents: orange `#ff6118` / `#d04900`, ruby `#ea2261` / `#b51145`, magenta `#f44bcc` / `#cf2cab`,
 lemon `#f9b900` / `#9b6829`, success `#00b261` / `#006f3a`, error `#f3432a` / `#d8351e`.
@@ -215,20 +215,20 @@ Tailwind exposes every scale: `bg-brand-600`, `text-neutral-500`, `border-navy-8
 
 ### Semantic roles (shadcn variables)
 
-| Role | Light | Dark (Stripe `neutralDark`) |
+| Role | Light | Dark (charcoal, not Stripe navy) |
 | --- | --- | --- |
-| `background` | `#ffffff` | `#0d1738` navy-990 |
-| `foreground` | `#061b31` neutral-990 | `#ffffff` |
-| `card` / `popover` | `#ffffff` | `#101d4e` navy-975 |
-| `muted` (subdued surface) | `#f8fafd` neutral-25 | `#122054` navy-950 |
-| `muted-foreground` | `#64748d` neutral-500 | `#a3b5d6` navy-300 |
-| `soft` text | `#50617a` neutral-600 | `#c0cee6` navy-200 |
-| `border` | `#e5edf5` neutral-50 | `#23356e` navy-800 |
-| `input` | `#d4dee9` neutral-100 | `#273f73` navy-700 |
-| `primary` | `#533afd` | `#533afd` (hover `#5d64fe`) |
-| `accent` (hover/selected wash) | `#f5f5ff` brand-25 | `#222069` brandDark-900 |
-| `accent-foreground` | `#533afd` | `#92adff` brandDark-300 |
-| `ring` | `#533afd` | `#92adff` |
+| `background` | `#ffffff` | `#101013` navy-990 |
+| `foreground` | `#061b31` neutral-990 | `#fafafa` |
+| `card` / `popover` | `#ffffff` | `#151519` navy-975 |
+| `muted` (subdued surface) | `#f8fafd` neutral-25 | `#1a1a1e` navy-950 |
+| `muted-foreground` | `#64748d` neutral-500 | `#aaaab1` navy-300 |
+| `soft` text | `#50617a` neutral-600 | `#c5c5c9` navy-200 |
+| `border` | `#e5edf5` neutral-50 | `#2c2c30` navy-800 |
+| `input` | `#d4dee9` neutral-100 | `#3a3a40` navy-700 |
+| `primary` | `#533afd` | `#665efd` brand-500 (hover `#7f7dfc`) |
+| `accent` (hover/selected wash) | `#f5f5ff` brand-25 | `#2c2c30` navy-800 |
+| `accent-foreground` | `#533afd` | `#9a9afe` brand-300 |
+| `ring` | `#533afd` | `#7f7dfc` brand-400 |
 | `success` | `#006f3a` | `#00b261` |
 | `warning` | `#9b6829` | `#f9b900` |
 | `destructive` | `#d8351e` | `#f4745c` |
@@ -298,8 +298,8 @@ Stripe's shadows are navy-tinted and layered. Use the smallest that works.
 | `shadow-float` | `0 30px 45px -30px rgba(50,50,93,.25), 0 18px 36px -18px rgba(0,0,0,.10)` |
 
 Cards at rest: hairline border, no shadow (or `shadow-xs`). Popovers and menus: `shadow-lg`.
-Dialogs: `shadow-xl`. Marketing mockups: `shadow-float`. Dark mode swaps the tint to navy
-(`rgba(13,23,56,…)`).
+Dialogs: `shadow-xl`. Marketing mockups: `shadow-float`. Dark mode drops the blue tint
+(neutral charcoal shadows).
 
 ## 6. Motion
 

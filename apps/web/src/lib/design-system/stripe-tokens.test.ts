@@ -50,6 +50,93 @@ describe("Stripe design tokens", () => {
     expect(cssVarNames(darkBlock).length).toBeGreaterThan(20);
   });
 
+  test("dark surfaces use charcoal navy scale (not Stripe blue navy)", () => {
+    expect(GLOBALS).toContain("charcoal (dark UI");
+    expect(GLOBALS).toMatch(/--navy-990:\s*240\s+8%\s+7%/);
+    expect(GLOBALS).toMatch(/--navy-975:\s*240\s+7%\s+9%/);
+    expect(GLOBALS).not.toMatch(/--navy-990:\s*226\s+62%\s+14%/);
+  });
+
+  test("overlays and theme-color avoid Stripe navy blue", () => {
+    const dialog = readFileSync(
+      join(ROOT, "src/components/ui/dialog.tsx"),
+      "utf8",
+    );
+    const alertDialog = readFileSync(
+      join(ROOT, "src/components/ui/alert-dialog.tsx"),
+      "utf8",
+    );
+    const sheet = readFileSync(
+      join(ROOT, "src/components/ui/sheet.tsx"),
+      "utf8",
+    );
+    const layout = readFileSync(join(ROOT, "src/app/layout.tsx"), "utf8");
+    for (const source of [dialog, alertDialog, sheet]) {
+      expect(source).toContain("dark:bg-black/70");
+      expect(source).not.toContain("226_70%");
+      expect(source).not.toContain("0d1738");
+    }
+    expect(layout).toContain("BRAND.dark");
+    expect(layout).not.toContain("#0d1738");
+    const brandAssets = readFileSync(
+      join(ROOT, "src/lib/brand/brandAssets.ts"),
+      "utf8",
+    );
+    expect(brandAssets).toContain('#101013');
+    expect(brandAssets).not.toContain("#0d1738");
+  });
+
+  test("dashboard chrome avoids duplicate page titles and sidebar account", () => {
+    const topBar = readFileSync(
+      join(ROOT, "src/features/dashboard/components/DashboardTopBar.tsx"),
+      "utf8",
+    );
+    const sidebar = readFileSync(
+      join(ROOT, "src/features/dashboard/components/DashboardSidebar.tsx"),
+      "utf8",
+    );
+    expect(topBar).toContain("only keep nested trails");
+    expect(topBar).toContain("if (crumbs.length < 2) return []");
+    expect(sidebar).not.toContain("AccountMenu");
+    expect(sidebar).not.toContain("user:");
+  });
+
+  test("auth and marketing chrome stay themeable without fixed navy panels", () => {
+    const auth = readFileSync(
+      join(ROOT, "src/components/layout/AuthPageShell.tsx"),
+      "utf8",
+    );
+    const header = readFileSync(
+      join(ROOT, "src/features/marketing/components/MarketingHeader.tsx"),
+      "utf8",
+    );
+    const landing = readFileSync(join(ROOT, "src/app/page.tsx"), "utf8");
+    const dialog = readFileSync(
+      join(ROOT, "src/components/ui/dialog.tsx"),
+      "utf8",
+    );
+
+    expect(auth).toContain("ThemeToggle");
+    expect(auth).toContain("bg-muted");
+    expect(auth).not.toContain("bg-navy-990");
+    expect(auth).not.toContain("Back to home");
+    expect(auth).not.toContain("Kame Finance</p>");
+
+    expect(header).toContain("ThemeToggle");
+    expect(header).toContain('variant="outline"');
+    expect(header).not.toContain("rounded-full");
+
+    expect(landing).toContain('id="security"');
+    expect(landing).toContain("bg-muted");
+    expect(landing).not.toContain("bg-navy-990");
+    expect(landing).not.toContain("Built on Supabase");
+    expect(landing).not.toContain("Google OAuth");
+    expect(landing).toContain("Never miss a due date.");
+
+    expect(dialog).toContain("bg-card");
+    expect(dialog).not.toContain("bg-muted/70");
+  });
+
   test("exposes Stripe radius, tone colors, and easing in Tailwind", () => {
     expect(TAILWIND).toContain('xs: "2px"');
     expect(TAILWIND).toContain('sm: "4px"');

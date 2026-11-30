@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 
@@ -28,14 +29,15 @@ export function MarketingHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle className="text-foreground" />
           <Button
-            variant="ghost"
+            variant="outline"
             asChild
-            className="hidden text-[15px] text-foreground sm:inline-flex"
+            className="hidden border-border bg-background text-[15px] text-foreground hover:bg-muted hover:text-foreground sm:inline-flex"
           >
             <Link href={ROUTES.login}>Sign in</Link>
           </Button>
-          <Button asChild className="group rounded-full pr-3.5 text-[15px]">
+          <Button asChild className="group text-[15px]">
             <Link href={ROUTES.login}>
               Get started
               <ArrowRight className="transition-transform duration-240 ease-stripe group-hover:translate-x-0.5" />

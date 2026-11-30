@@ -31,9 +31,10 @@ describe("Stripe UI primitives", () => {
 
   });
 
-  test("dialog footer uses the muted band that reaches the card edge", () => {
+  test("dialog footer uses an opaque band that reaches the card edge", () => {
     const dialog = read("dialog.tsx");
-    expect(dialog).toContain("bg-muted/70");
+    expect(dialog).toContain("bg-card");
+    expect(dialog).not.toContain("bg-muted/70");
     expect(dialog).toContain("!-mb-6");
     expect(dialog).toContain("border-t");
   });

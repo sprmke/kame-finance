@@ -1,11 +1,27 @@
 import { cn } from "@/lib/utils/cn";
 
+type BrandRibbonFade = "edge" | "bloom" | "none";
+
+const FADE_CLASS: Record<BrandRibbonFade, string> = {
+  edge: "[mask-image:linear-gradient(to_right,transparent_0%,black_28%,black_100%)]",
+  bloom:
+    "[mask-image:radial-gradient(ellipse_85%_75%_at_35%_25%,black_15%,transparent_72%)]",
+  none: "",
+};
+
 /** Stripe-style gradient ribbon: crisp diagonal bands over a soft colour wash. */
-export function BrandRibbon({ className }: { className?: string }) {
+export function BrandRibbon({
+  className,
+  fade = "edge",
+}: {
+  className?: string;
+  fade?: BrandRibbonFade;
+}) {
   return (
     <div
       className={cn(
-        "pointer-events-none absolute overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_28%,black_100%)]",
+        "pointer-events-none absolute overflow-hidden",
+        FADE_CLASS[fade],
         className,
       )}
       aria-hidden
@@ -70,7 +86,14 @@ export function BrandRibbon({ className }: { className?: string }) {
           <rect x="-100" y="230" width="1500" height="110" fill="url(#ribbon-a)" />
           <rect x="0" y="350" width="1500" height="110" fill="url(#ribbon-b)" />
           <rect x="100" y="470" width="1500" height="110" fill="url(#ribbon-c)" />
-          <rect x="-100" y="230" width="1700" height="350" fill="url(#ribbon-lines)" mask="url(#ribbon-mask)" />
+          <rect
+            x="-100"
+            y="230"
+            width="1700"
+            height="350"
+            fill="url(#ribbon-lines)"
+            mask="url(#ribbon-mask)"
+          />
         </g>
       </svg>
     </div>

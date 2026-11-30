@@ -1077,7 +1077,7 @@ function CardForm({
         ) : null}
       </div>
 
-      <DialogFooter className="sticky bottom-[-1.5rem] z-10 mt-0">
+      <DialogFooter className="sticky bottom-[-1.5rem] z-10 mt-0 bg-card">
         <Button type="submit" loading={pending} className="w-full sm:w-auto">
           {submitLabel}
         </Button>

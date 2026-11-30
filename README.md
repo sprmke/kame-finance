@@ -1,3 +1,5 @@
+<img src="./docs/screenshots/logo.png" alt="Kame Finance logo" width="88" />
+
 # Kame Finance
 
 **A business automation platform for reminders, scheduled jobs, notifications, and integrations — with Philippine credit card SOA workflows as the first module.**
@@ -5,10 +7,13 @@
 Track statement-of-account PDFs from Gmail, parse dues across multiple PH banks, send Telegram/Slack reminders, validate payment receipts with AI, and mark cards paid from the dashboard or bot. Built with **Next.js 15**, **tRPC**, **Drizzle**, **Supabase**, and **Bun**.
 
 <p align="center">
+  <img src="./docs/screenshots/landing-hero.png" alt="Kame Finance marketing landing page" width="900" />
+</p>
+
+<p align="center">
   <a href="#features">Features</a> ·
-  <a href="#tech-stack">Tech Stack</a> ·
-  <a href="#project-structure">Project Structure</a> ·
-  <a href="#routes">Routes</a>
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#tech-stack">Tech Stack</a>
 </p>
 
 <p align="center">
@@ -68,6 +73,34 @@ Track statement-of-account PDFs from Gmail, parse dues across multiple PH banks,
 
 ---
 
+## Screenshots
+
+|                       Landing                        |                  Sign in                   |
+| :--------------------------------------------------: | :----------------------------------------: |
+| ![Landing page](./docs/screenshots/landing-hero.png) | ![Sign in](./docs/screenshots/sign-in.png) |
+
+### App previews
+
+|                   Overview                    |                     Credit cards                     |
+| :-------------------------------------------: | :--------------------------------------------------: |
+| ![Overview](./docs/screenshots/overview.png) | ![Credit cards](./docs/screenshots/credit-cards.png) |
+
+|                SOA                 |                    Reminders                     |
+| :--------------------------------: | :----------------------------------------------: |
+| ![SOA](./docs/screenshots/soa.png) | ![Reminders](./docs/screenshots/reminders.png) |
+
+|                   Receipts                    |                   Settings                    |
+| :-------------------------------------------: | :-------------------------------------------: |
+| ![Receipts](./docs/screenshots/receipts.png) | ![Settings](./docs/screenshots/settings.png) |
+
+|                        Overview (dark)                         |
+| :------------------------------------------------------------: |
+| ![Overview dark](./docs/screenshots/overview-dark.png) |
+
+More captures and regenerate notes: [`docs/screenshots/README.md`](./docs/screenshots/README.md).
+
+---
+
 ## Tech Stack
 
 | Layer     | Technology                                                                                                      |
@@ -81,60 +114,11 @@ Track statement-of-account PDFs from Gmail, parse dues across multiple PH banks,
 | PDF / OCR | pdfjs-dist, qpdf-wasm, Tesseract.js, pdfkit                                                                     |
 | AI        | Gemini / Groq (receipt validation, SOA extraction, transaction categorization)                                  |
 | Monorepo  | [Turborepo](https://turbo.build/) + [Bun](https://bun.sh/)                                                      |
-| Hosting   | [Vercel](https://vercel.com/) — [kame-finance-web.vercel.app](https://kame-finance-web.vercel.app)                      |
+| Hosting   | [Vercel](https://vercel.com/) — [kame-finance-web.vercel.app](https://kame-finance-web.vercel.app)              |
 | Toasts    | [Sonner](https://sonner.emilkowal.ski/)                                                                         |
 | Forms     | React Hook Form + Zod                                                                                           |
 
----
-
-## Project structure
-
-```text
-apps/web/
-  src/app/                    # Routes only (pages, layouts, API handlers)
-  src/features/dashboard/     # Feature modules
-    credit-cards/             # Card CRUD
-    soa/                      # SOA periods, statements, analytics
-    reminders/                # Due entries, mark paid, automations
-    receipts/                 # Upload + AI validation
-    integrations/             # Gmail, Telegram, Slack settings
-    settings/                 # Profile, AI keys, category rules
-    overview/                 # Dashboard home
-  src/server/
-    routers/                  # tRPC routers
-    services/                 # Business logic (SOA, reminders, receipts, …)
-  src/lib/soa/                # Gmail fetch, bank parsers, summary PDF
-docs/                         # Product and technical documentation
-scripts/                      # Local setup, Supabase bootstrap, CLI migration
-.cursor/                      # Cursor rules, skills, hooks, agents
-```
-
----
-
-## Routes
-
-| Route                       | Access | Description                                         |
-| --------------------------- | ------ | --------------------------------------------------- |
-| `/`                         | Public | Marketing landing                                   |
-| `/login`                    | Public | Google OAuth sign-in                                |
-| `/dashboard`                | Auth   | Overview and mission panel                          |
-| `/dashboard/credit-cards`   | Auth   | Manage cards                                        |
-| `/dashboard/soa`            | Auth   | SOA period list                                     |
-| `/dashboard/soa/[periodId]` | Auth   | Period detail (Overview / Cards / Transactions / Analytics) |
-| `/dashboard/reminders`      | Auth   | Due entries, mark paid, scheduled jobs              |
-| `/dashboard/receipts`       | Auth   | Receipt upload and validation                       |
-| `/dashboard/settings`       | Auth   | Integrations, AI keys, category rules               |
-
----
-
-## AI development
-
-| Path                                   | Purpose                                            |
-| -------------------------------------- | -------------------------------------------------- |
-| [`.cursorrules`](./.cursorrules)       | Main Cursor rules                                  |
-| [`.cursor/rules/`](./.cursor/rules/)   | Modular rules                                      |
-| [`.cursor/skills/`](./.cursor/skills/) | Agent skills (`/credit-cards`, `/integrations`, …) |
-| [`docs/`](./docs/)                     | Product and technical docs                         |
+Product and technical documentation live in [`docs/`](./docs/). Brand assets: [`docs/architecture/brand-assets.md`](./docs/architecture/brand-assets.md).
 
 ---
 

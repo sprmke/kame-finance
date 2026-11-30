@@ -45,7 +45,7 @@ const STEPS = [
 const SECURITY = [
   { icon: Lock, title: "Encrypted at rest", body: "PDF passwords and integration tokens." },
   { icon: UserRound, title: "Scoped per user", body: "Every query is filtered to your account." },
-  { icon: KeyRound, title: "Google OAuth", body: "No passwords stored for sign-in." },
+  { icon: KeyRound, title: "Sign-in without passwords", body: "You authenticate with Google — we never store a password." },
 ] as const;
 
 function SectionHeading({
@@ -82,16 +82,13 @@ export default async function HomePage() {
         <div className="container relative grid gap-16 pb-28 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10 lg:pb-36 lg:pt-24">
           <div className="max-w-xl">
             <h1 className="text-[44px] font-light leading-[1.03] tracking-[-0.025em] sm:text-display-xl lg:text-display-xxl">
-              <span className="text-foreground">
-                Every billing cycle, on autopilot.
-              </span>{" "}
+              <span className="text-foreground">Never miss a due date.</span>{" "}
               <span className="text-muted-foreground">
-                Statements, dues and reminders for your Philippine credit
-                cards.
+                Credit cards on autopilot.
               </span>
             </h1>
             <div className="mt-10 flex flex-wrap items-center gap-3">
-              <Button size="xl" asChild className="group rounded-full pr-5">
+              <Button size="xl" asChild className="group">
                 <Link href={ROUTES.login}>
                   Start with Google
                   <ArrowRight className="transition-transform duration-240 ease-stripe group-hover:translate-x-0.5" />
@@ -99,9 +96,9 @@ export default async function HomePage() {
               </Button>
               <Button
                 size="xl"
-                variant="secondary"
+                variant="outline"
                 asChild
-                className="rounded-full bg-white/70 backdrop-blur dark:bg-transparent"
+                className="border-border bg-background text-foreground hover:bg-muted hover:text-foreground"
               >
                 <Link href={ROUTES.login}>Sign in</Link>
               </Button>
@@ -203,36 +200,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section
-        id="security"
-        className="relative isolate scroll-mt-8 overflow-hidden bg-navy-990 text-white"
-      >
+      <section id="security" className="relative isolate scroll-mt-8 bg-muted">
         <div
-          className="absolute -right-40 top-0 -z-10 h-[420px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(83,58,253,0.55),transparent)] blur-2xl"
+          className="pointer-events-none absolute -right-40 top-0 -z-10 h-[420px] w-[720px] rounded-full bg-[radial-gradient(closest-side,hsl(var(--brand-600)/0.18),transparent)] blur-2xl dark:bg-[radial-gradient(closest-side,hsl(var(--brand-500)/0.22),transparent)]"
           aria-hidden
         />
         <div
-          className="absolute -left-20 bottom-0 -z-10 h-[300px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(244,75,204,0.28),transparent)] blur-2xl"
+          className="pointer-events-none absolute -left-20 bottom-0 -z-10 h-[300px] w-[520px] rounded-full bg-[radial-gradient(closest-side,hsl(var(--magenta-500)/0.14),transparent)] blur-2xl"
           aria-hidden
         />
         <div className="container">
-          <div className="border-x border-white/10 px-4 py-20 sm:px-6 lg:py-28">
-            <p className="text-sm text-[#92adff]">Security</p>
-            <h2 className="mt-3 max-w-3xl text-[32px] font-light leading-[1.1] tracking-[-0.02em] md:text-[40px]">
-              <span className="text-white">Your secrets stay yours.</span>{" "}
-              <span className="text-navy-300">
-                Built on Supabase with encrypted credentials and user-scoped
-                data.
-              </span>
-            </h2>
-            <div className="mt-14 grid gap-px overflow-hidden rounded-md border border-white/10 bg-white/10 md:grid-cols-3">
+          <div className="frame-x px-4 py-20 sm:px-6 lg:py-28">
+            <SectionHeading
+              eyebrow="Security"
+              lead="Your secrets stay yours."
+              rest="Encrypted credentials and data scoped to your account."
+            />
+            <div className="mt-14 grid gap-px overflow-hidden rounded-md border bg-border md:grid-cols-3">
               {SECURITY.map((item) => (
-                <div key={item.title} className="bg-navy-975/90 p-6 sm:p-8">
-                  <item.icon className="size-5 text-[#92adff]" />
-                  <h3 className="mt-5 text-title text-white">{item.title}</h3>
-                  <p className="mt-1.5 text-sm font-light text-navy-300">
-                    {item.body}
-                  </p>
+                <div key={item.title} className="bg-card p-6 sm:p-8">
+                  <item.icon className="size-5 text-primary" />
+                  <h3 className="mt-5 text-title text-foreground">{item.title}</h3>
+                  <p className="mt-1.5 text-sm font-light text-soft">{item.body}</p>
                 </div>
               ))}
             </div>
@@ -252,7 +241,7 @@ export default async function HomePage() {
               </span>
             </h2>
             <div className="flex flex-wrap gap-3">
-              <Button size="xl" asChild className="group rounded-full pr-5">
+              <Button size="xl" asChild className="group">
                 <Link href={ROUTES.login}>
                   <Mail />
                   Continue with Google
