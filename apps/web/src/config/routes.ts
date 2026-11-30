@@ -18,19 +18,34 @@ export const ROUTES = {
   },
 } as const;
 
+export const DASHBOARD_NAV_GROUPS = {
+  home: null,
+  billing: 'Billing',
+  account: null,
+} as const;
+
+export type DashboardNavGroup = keyof typeof DASHBOARD_NAV_GROUPS;
+
 export const DASHBOARD_NAV = [
   {
     title: 'Overview',
     href: ROUTES.dashboard.overview,
     icon: 'LayoutDashboard',
+    group: 'home',
   },
   {
     title: 'Credit Cards',
     href: ROUTES.dashboard.creditCards,
     icon: 'CreditCard',
+    group: 'billing',
   },
-  { title: 'SOA', href: ROUTES.dashboard.soa, icon: 'FileText' },
-  { title: 'Reminders', href: ROUTES.dashboard.reminders, icon: 'Bell' },
-  { title: 'Receipts', href: ROUTES.dashboard.receipts, icon: 'Receipt' },
-  { title: 'Settings', href: ROUTES.dashboard.settings, icon: 'Settings' },
-] as const;
+  { title: 'SOA', href: ROUTES.dashboard.soa, icon: 'FileText', group: 'billing' },
+  { title: 'Reminders', href: ROUTES.dashboard.reminders, icon: 'Bell', group: 'billing' },
+  { title: 'Receipts', href: ROUTES.dashboard.receipts, icon: 'Receipt', group: 'billing' },
+  { title: 'Settings', href: ROUTES.dashboard.settings, icon: 'Settings', group: 'account' },
+] as const satisfies readonly {
+  title: string;
+  href: string;
+  icon: string;
+  group: DashboardNavGroup;
+}[];

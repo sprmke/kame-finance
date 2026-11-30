@@ -55,7 +55,7 @@ export function AddTransactionCategoryField({
           setAdding(true);
         }}
       >
-        <Plus className="mr-2 h-3.5 w-3.5" />
+        <Plus className="size-3.5" />
         Add category
       </Button>
     );

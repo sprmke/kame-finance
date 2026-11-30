@@ -12,14 +12,11 @@ interface BrandLogoProps {
 }
 
 const TITLE_SIZE = {
-  sm: "text-base",
-  md: "text-lg",
+  sm: "text-[15px]",
+  md: "text-[17px]",
   lg: "text-xl",
 } as const;
 
-/**
- * Full Kame Finance wordmark with optional tagline.
- */
 export function BrandLogo({
   href,
   className,
@@ -27,21 +24,19 @@ export function BrandLogo({
   size = "md",
 }: BrandLogoProps) {
   const content = (
-    <div className={cn("flex items-center gap-2.5", className)}>
+    <div className={cn("flex items-center gap-2", className)}>
       <BrandMark size={size} />
-      <div className="min-w-0 leading-tight">
+      <div className="min-w-0 leading-none">
         <span
           className={cn(
-            "font-display font-semibold tracking-tight text-foreground",
+            "font-medium tracking-[-0.03em] text-foreground",
             TITLE_SIZE[size],
           )}
         >
-          Kame <span className="text-primary">Finance</span>
+          kame<span className="font-normal text-muted-foreground">finance</span>
         </span>
         {showTagline && (
-          <p className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">
-            Finance automation
-          </p>
+          <p className="mt-1 text-2xs text-muted-foreground">Automation</p>
         )}
       </div>
     </div>
@@ -51,7 +46,7 @@ export function BrandLogo({
     return (
       <Link
         href={href}
-        className="inline-flex rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="inline-flex rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]"
       >
         {content}
       </Link>

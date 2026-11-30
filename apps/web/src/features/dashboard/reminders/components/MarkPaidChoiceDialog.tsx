@@ -2,11 +2,10 @@
 
 import { CheckCircle2, Upload } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ChoiceButton } from "@/components/shared/ChoiceButton";
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -43,27 +42,21 @@ export function MarkPaidChoiceDialog({
             {entry ? `Mark ${title} as paid?` : "Mark as paid?"}
           </DialogTitle>
         </DialogHeader>
-        <DialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-          <Button
-            type="button"
-            className="w-full"
+        <div className="grid gap-2">
+          <ChoiceButton
+            icon={Upload}
+            emphasis
+            label="Upload receipt"
             onClick={onUploadReceipt}
             disabled={disabled}
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            Upload receipt
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
+          />
+          <ChoiceButton
+            icon={CheckCircle2}
+            label="Mark as done"
             onClick={onMarkWithoutReceipt}
             disabled={disabled}
-          >
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            Mark as done
-          </Button>
-        </DialogFooter>
+          />
+        </div>
       </DialogContent>
     </Dialog>
   );

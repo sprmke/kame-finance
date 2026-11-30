@@ -32,7 +32,7 @@ export function StatementPayNowButton({
         onClick();
       }}
     >
-      <Upload className="mr-1.5 h-3.5 w-3.5" />
+      <Upload />
       Pay now
     </Button>
   );

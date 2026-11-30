@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -113,7 +114,7 @@ export function AutomationFormDialog({
           </DialogTitle>
         </DialogHeader>
         <form
-          className="space-y-4"
+          className="space-y-5"
           onSubmit={(event) => {
             event.preventDefault();
             const schedulePayload = isRemindersJob
@@ -135,7 +136,7 @@ export function AutomationFormDialog({
           }}
         >
           {!isEdit && (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>What should run?</Label>
               <Select
                 value={jobType}
@@ -162,7 +163,7 @@ export function AutomationFormDialog({
           )}
 
           {!isEdit && (
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Name</Label>
               <Input
                 value={name}
@@ -179,9 +180,18 @@ export function AutomationFormDialog({
             dailyOnlyNote={PAYMENT_REMINDERS_SCHEDULE_NOTE}
           />
 
-          <Button type="submit" disabled={isPending} className="w-full">
-            {isEdit ? "Save changes" : "Create"}
-          </Button>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" loading={isPending}>
+              {isEdit ? "Save changes" : "Create"}
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

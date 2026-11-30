@@ -128,14 +128,14 @@ export function SoaPeriodTransactionsTab({
 
   if (!allTransactions.length) {
     return (
-      <p className="py-12 text-sm text-center text-muted-foreground">
+      <p className="rounded-md border border-dashed border-border-strong bg-muted/50 py-12 text-center text-sm text-muted-foreground">
         No transactions in this period.
       </p>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
         <div className="relative min-w-[12rem] flex-1">
           <Search
@@ -223,7 +223,7 @@ export function SoaPeriodTransactionsTab({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        <span className="font-medium tabular-nums text-foreground">
+        <span className="num font-medium text-foreground">
           {filtered.length}
         </span>
         {filtered.length === 1 ? " transaction" : " transactions"}
@@ -233,19 +233,19 @@ export function SoaPeriodTransactionsTab({
       </p>
 
       {filtered.length === 0 ? (
-        <p className="py-12 text-sm text-center text-muted-foreground">
+        <p className="rounded-md border border-dashed border-border-strong bg-muted/50 py-12 text-center text-sm text-muted-foreground">
           No transactions match your filters.
         </p>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-8">
           {groups.map((section) => (
             <section key={section.key} className="space-y-4">
               {group !== "flat" && (
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/60 pb-3">
-                  <h2 className="text-lg font-semibold font-display">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-3">
+                  <h2 className="text-title text-foreground">
                     {section.label}
                   </h2>
-                  <p className="text-sm tabular-nums text-muted-foreground">
+                  <p className="text-sm num text-muted-foreground">
                     {formatPhpAmount(section.spendTotal)} spend
                   </p>
                 </div>

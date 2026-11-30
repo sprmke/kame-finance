@@ -19,7 +19,7 @@ import { ROUTES } from "@/config/routes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { CardBankLabel } from "@/lib/credit-cards/CardBankLabel";
-import { resolveCardAccent } from "@/lib/credit-cards/card-accent";
+import { CardChip } from "@/lib/credit-cards/CardVisual";
 
 import {
   daysUntilDue,
@@ -74,12 +74,11 @@ export function SoaStatementTable({
 }: SoaStatementTableProps) {
   return (
     <TableCard>
-      <Table className="min-w-[980px]">
+      <Table className="min-w-[900px]">
         <TableHeader>
           <TableRow>
             {showPeriodColumn && <TableHead>Period</TableHead>}
             <TableHead>Card</TableHead>
-            <TableHead>Last 4</TableHead>
             <TableHead>Statement</TableHead>
             <TableHead className="text-right">Total due</TableHead>
             <TableHead className="text-right">Minimum</TableHead>
@@ -95,10 +94,6 @@ export function SoaStatementTable({
               paidReady && isStatementMarkedPaid(statement, paidDues);
             const days = daysUntilDue(statement.dueDateYmd);
             const countdown = dueCountdownLabel(days);
-            const accent = resolveCardAccent(
-              statement.issuerId,
-              statement.cardColor,
-            );
             const hasPdf =
               !!statement.pdfFileName &&
               statement.pdfFileName !== "—" &&
@@ -128,7 +123,6 @@ export function SoaStatementTable({
               <ClickableTableRow
                 key={statement.id}
                 href={detailHref}
-                style={accent.stripeStyle}
               >
                 {showPeriodColumn && (
                   <TableCell className="text-muted-foreground">
@@ -139,15 +133,24 @@ export function SoaStatementTable({
                   </TableCell>
                 )}
                 <TableCell>
-                  <CardBankLabel
-                    issuerId={statement.issuerId}
-                    color={statement.cardColor}
-                    label={statement.cardDisplayLabel}
-                    showSwatch={false}
-                  />
-                </TableCell>
-                <TableCell className="font-medium tabular-nums">
-                  ···· {statement.cardLast4}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CardChip
+                      issuerId={statement.issuerId}
+                      color={statement.cardColor}
+                    />
+                    <div className="min-w-0">
+                      <CardBankLabel
+                        issuerId={statement.issuerId}
+                        color={statement.cardColor}
+                        label={statement.cardDisplayLabel}
+                        showSwatch={false}
+                        className="font-medium"
+                      />
+                      <p className="num text-xs text-muted-foreground">
+                        •••• {statement.cardLast4}
+                      </p>
+                    </div>
+                  </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   <div className="flex flex-col items-start gap-1.5">
@@ -160,10 +163,10 @@ export function SoaStatementTable({
                     {missingSoa ? <MissingSoaBadge /> : null}
                   </div>
                 </TableCell>
-                <TableCell className="text-right font-medium tabular-nums">
+                <TableCell className="num text-right text-foreground">
                   {formatDisplayAmount(statement.totalDue)}
                 </TableCell>
-                <TableCell className="text-right tabular-nums text-muted-foreground">
+                <TableCell className="text-right num text-muted-foreground">
                   {formatDisplayAmount(statement.minimumDue)}
                 </TableCell>
                 <TableCell>
@@ -174,7 +177,7 @@ export function SoaStatementTable({
                   >
                     <span>{statement.dueDate ?? "—"}</span>
                     {!paidReady ? (
-                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <Skeleton className="h-5 w-20 rounded-sm" />
                     ) : countdown && !paid ? (
                       <StatusBadge label={countdown} variant={urgencyVariant} />
                     ) : null}
@@ -190,7 +193,7 @@ export function SoaStatementTable({
                   {paidReady ? (
                     <StatementPaidBadge paid={paid} />
                   ) : (
-                    <Skeleton className="h-5 w-14 rounded-full" />
+                    <Skeleton className="h-5 w-14 rounded-sm" />
                   )}
                 </TableCell>
                 {hasPdf ? (
@@ -206,7 +209,7 @@ export function SoaStatementTable({
                 )}
                 {!paymentsReady ? (
                   <TableCell className="text-center">
-                    <Skeleton className="mx-auto h-11 w-11 rounded-lg" />
+                    <Skeleton className="mx-auto size-9 rounded-sm" />
                   </TableCell>
                 ) : paymentCount > 0 && onPreviewPayment ? (
                   <TableRowActions className="text-center">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   CalendarDays,
   Eye,
+  FileText,
   MoreHorizontal,
   Pencil,
   Play,
@@ -67,15 +68,14 @@ export function SoaPeriodCard({
   ].filter((label): label is string => label != null);
 
   return (
-    <Card className="group relative flex h-full flex-col overflow-hidden border-border/80 shadow-card transition-all hover:shadow-card-hover">
-      <div className="h-1 shrink-0 bg-gradient-to-r from-primary via-[hsl(var(--chart-2))] to-primary/40" />
+    <Card className="group relative flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-sm">
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-2 top-3 z-10 h-8 w-8 shrink-0"
+            className="absolute right-3 top-3 z-10 size-8 shrink-0 text-muted-foreground"
             aria-label="Period actions"
           >
             <MoreHorizontal className="h-4 w-4" />
@@ -84,16 +84,16 @@ export function SoaPeriodCard({
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
             <Link href={ROUTES.dashboard.soaPeriod(period.id)}>
-              <Eye className="mr-2 h-4 w-4" />
+              <Eye className="size-4" />
               View
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => onRerun(period)}>
-            <Play className="mr-2 h-4 w-4" />
+            <Play className="size-4" />
             Re-run
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => onEdit(period.id)}>
-            <Pencil className="mr-2 h-4 w-4" />
+            <Pencil className="size-4" />
             Edit settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -101,17 +101,17 @@ export function SoaPeriodCard({
             className="text-destructive focus:text-destructive"
             onClick={() => onDelete(period.id)}
           >
-            <Trash2 className="mr-2 h-4 w-4" />
+            <Trash2 className="size-4" />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <CardHeader className="space-y-0 pb-3 pr-12 pt-4">
-        <CardTitle
-          className="line-clamp-2 min-h-10 font-display text-sm font-semibold leading-snug"
-          title={title}
-        >
+        <div className="mb-3 flex size-8 items-center justify-center rounded-sm bg-accent text-accent-foreground">
+          <FileText className="size-4" />
+        </div>
+        <CardTitle className="line-clamp-2 min-h-10 leading-snug" title={title}>
           {title}
         </CardTitle>
         <p
@@ -131,20 +131,16 @@ export function SoaPeriodCard({
       </CardHeader>
 
       <CardContent className="flex flex-1 flex-col gap-3 pt-0">
-        <div className="grid grid-cols-2 gap-x-4 border-b border-border/60 pb-3">
-          <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              Total due
-            </p>
-            <p className="mt-1 font-display text-base font-bold tabular-nums leading-none">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border bg-border">
+          <div className="min-w-0 bg-card px-3 py-2">
+            <p className="text-xs text-muted-foreground">Total due</p>
+            <p className="num mt-1 text-lg font-light leading-none tracking-[-0.01em] text-foreground">
               {formatPhpAmount(period.totalDue)}
             </p>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              Next due
-            </p>
-            <p className="mt-1 text-sm font-medium tabular-nums leading-none">
+          <div className="min-w-0 bg-card px-3 py-2">
+            <p className="text-xs text-muted-foreground">Next due</p>
+            <p className="num mt-1 text-lg font-light leading-none text-foreground">
               {formatNextDue(period.nextDueYmd)}
             </p>
           </div>
@@ -159,7 +155,7 @@ export function SoaPeriodCard({
         <p className="flex min-h-4 items-center gap-1.5 text-xs text-muted-foreground">
           {lastRun ? (
             <>
-              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+              <CalendarDays className="size-3.5 shrink-0" />
               <span>Last run {lastRun}</span>
             </>
           ) : (
@@ -169,9 +165,9 @@ export function SoaPeriodCard({
           )}
         </p>
 
-        <Button asChild className="mt-auto w-full" variant="outline">
+        <Button asChild className="mt-auto w-full" variant="secondary">
           <Link href={ROUTES.dashboard.soaPeriod(period.id)}>
-            <Eye className="mr-2 h-4 w-4" />
+            <Eye className="size-4" />
             View statements
           </Link>
         </Button>

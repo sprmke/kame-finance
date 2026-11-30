@@ -112,13 +112,13 @@ export function SoaListPage() {
                 disabled={dedupe.isPending}
                 onClick={() => dedupe.mutate()}
               >
-                <Sparkles className="mr-2 h-4 w-4" />
+                <Sparkles className="size-4" />
                 Clean up duplicates
               </Button>
             }
             primary={
-              <Button className="shadow-glow" onClick={() => openRun()}>
-                <Play className="mr-2 h-4 w-4" />
+              <Button onClick={() => openRun()}>
+                <Play className="size-4" />
                 Run SOA
               </Button>
             }
@@ -150,7 +150,7 @@ export function SoaListPage() {
         <SoaListContentSkeleton viewMode={viewMode} />
       ) : !periods?.length ? (
         <EmptyState
-          icon={<FileText className="h-6 w-6 text-muted-foreground" />}
+          icon={<FileText />}
           title="No SOA runs yet"
           message="Run SOA to fetch and parse credit card statements."
         />
@@ -211,7 +211,7 @@ export function SoaListPage() {
               />
             }
             grid={
-              <div className="grid grid-cols-1 auto-rows-fr gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {pagination.items.map((period) => (
                   <SoaPeriodCard
                     key={period.id}

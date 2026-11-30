@@ -60,7 +60,7 @@ export function ClickableTableRow({
     <TableRow
       className={cn(
         interactive &&
-          "cursor-pointer hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "cursor-pointer hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[hsl(var(--focus-ring))]",
         isNavigating && "opacity-60",
         className,
       )}

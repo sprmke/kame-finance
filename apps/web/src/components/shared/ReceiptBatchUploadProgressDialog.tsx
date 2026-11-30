@@ -103,12 +103,12 @@ function CardUploadProgressSection({
   const progressFinishedState = !isPending && !runFailed;
 
   return (
-    <div className="space-y-3 rounded-lg border border-border/80 bg-card/40 p-4">
+    <div className="space-y-3 rounded-md border p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-sm font-semibold text-foreground">
+        <p className="text-sm font-medium text-foreground">
           {job.cardLabel}
         </p>
-        <p className="text-xs text-muted-foreground tabular-nums">
+        <p className="num text-xs text-muted-foreground">
           {job.receiptCount} {job.receiptCount === 1 ? "receipt" : "receipts"}
         </p>
       </div>
@@ -190,7 +190,7 @@ export function ReceiptBatchUploadProgressDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="font-display">
+          <DialogTitle>
             {dialogTitle(batchProgress, jobs.length)}
           </DialogTitle>
         </DialogHeader>

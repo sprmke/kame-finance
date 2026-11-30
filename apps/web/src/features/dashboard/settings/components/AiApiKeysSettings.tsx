@@ -5,9 +5,9 @@ import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { AiKeysCardSkeleton } from "@/components/shared/skeletons";
+import { SettingsCard } from "@/components/shared/SettingsCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import type { AiKeyProvider } from "@/lib/ai/types";
@@ -46,17 +46,17 @@ function ProviderKeysField({
       : "key1, key2, …";
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <Label htmlFor={`${provider}-keys`}>
+    <div className="flex flex-col gap-3 rounded-md border p-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <Label htmlFor={`${provider}-keys`} className="text-foreground">
           {label}
-          <span className="ml-2 font-normal font-mono text-xs text-muted-foreground">
-            {model}
-          </span>
         </Label>
         {savedKeyCount > 0 && !hasDraft ? (
           <StatusBadge label={`${savedKeyCount} saved`} variant="success" />
         ) : null}
+        <span className="ml-auto min-w-0 truncate font-mono text-xs text-quiet">
+          {model}
+        </span>
       </div>
       <PasswordInput
         id={`${provider}-keys`}
@@ -65,9 +65,10 @@ function ProviderKeysField({
         placeholder={placeholder}
         autoComplete="off"
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2">
         <Button
           type="button"
+          size="sm"
           className="flex-1 sm:flex-none"
           disabled={saving || !hasDraft}
           onClick={onSave}
@@ -77,6 +78,7 @@ function ProviderKeysField({
         <Button
           type="button"
           variant="outline"
+          size="sm"
           className="flex-1 sm:flex-none"
           disabled={testing || !testEnabled}
           onClick={onTest}
@@ -172,14 +174,11 @@ export function AiApiKeysSettings() {
   const groqSavedCount = formConfig?.groq.keyCount ?? 0;
 
   return (
-    <Card className="lg:col-span-2">
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" />
-          <CardTitle className="text-base">Receipt AI</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <SettingsCard
+      icon={Sparkles}
+      title="Receipt AI"
+      bodyClassName="grid grid-cols-1 gap-4 xl:grid-cols-2"
+    >
         <ProviderKeysField
           provider="gemini"
           label="Gemini"
@@ -212,7 +211,6 @@ export function AiApiKeysSettings() {
             verifyGroq.mutate({ provider: "groq", keys: undefined })
           }
         />
-      </CardContent>
-    </Card>
+    </SettingsCard>
   );
 }

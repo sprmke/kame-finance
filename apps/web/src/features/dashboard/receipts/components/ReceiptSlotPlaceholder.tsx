@@ -1,14 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CheckCircle2, CreditCard, FileText, MoreVertical, Upload } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CreditCard,
+  FileText,
+  MoreVertical,
+  Upload,
+} from "lucide-react";
 
 import {
+  MISSING_SOA_DETAIL,
   MISSING_SOA_LABEL,
-  MissingSoaBadge,
-  MissingSoaNotice,
 } from "@/components/shared/MissingSoaBadge";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -17,7 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { resolveCardAccent } from "@/lib/credit-cards/card-accent";
+import { CardChip } from "@/lib/credit-cards/CardVisual";
 import { cn } from "@/lib/utils/cn";
 
 import { formatReceiptDueDate } from "../lib/receipt-utils";
@@ -40,7 +45,6 @@ export function ReceiptSlotPlaceholder({
   onCardInfo,
   uploadDisabled,
 }: ReceiptSlotPlaceholderProps) {
-  const accent = resolveCardAccent(slot.issuerId, slot.color);
   const dueDate = formatReceiptDueDate(slot.dueDateYmd);
   const heading = emphasizePeriod ? slot.periodLabel : slot.label;
   const hasSoa = Boolean(slot.statementId);
@@ -51,42 +55,31 @@ export function ReceiptSlotPlaceholder({
       : hasSoa
         ? "Pending"
         : "SOA not yet available";
-  const compactRail = statusLabel.length < 16;
   const amount =
     slot.totalDue && slot.totalDue !== "—" ? slot.totalDue : null;
   const minimum =
     slot.minimumDue && slot.minimumDue !== "—" ? slot.minimumDue : null;
 
   return (
-    <Card
-      className={cn(
-        "relative overflow-hidden border-border/80 shadow-sm",
-        slot.paid
-          ? "border-success/35"
-          : slot.soaMissing
-            ? "border-warning/50"
-            : "border-dashed border-warning/50",
-      )}
-      style={accent.stripeStyle}
-    >
+    <Card className="group relative flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-sm">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute right-0.5 top-0.5 z-10 h-11 w-11"
+            className="absolute right-2 top-2 z-10 size-11 text-muted-foreground sm:size-8"
             aria-label="Card actions"
           >
-            <MoreVertical className="h-4 w-4" />
+            <MoreVertical />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            className="min-h-11"
+            className="min-h-11 sm:min-h-0"
             onSelect={() => onCardInfo(slot)}
           >
-            <CreditCard className="mr-2 h-4 w-4" />
+            <CreditCard className="size-4" />
             Card info
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -96,84 +89,76 @@ export function ReceiptSlotPlaceholder({
         onOpen={() => onViewSoa(slot)}
         ariaLabel={`View SOA for ${slot.label}, ${slot.periodLabel}. ${statusLabel}.`}
       >
-        <div
-          className={cn(
-            "flex w-[5.25rem] shrink-0 flex-col items-center justify-center gap-1.5 self-stretch border-r px-1 sm:w-24",
-            slot.paid
-              ? "border-success/25 bg-success/10 text-[hsl(var(--success))]"
-              : slot.soaMissing
-                ? "border-warning/30 bg-warning/10 text-warning"
-                : "border-border/80 bg-muted/40 text-muted-foreground",
-          )}
-        >
-          {slot.paid ? (
-            <CheckCircle2 className="h-5 w-5" aria-hidden />
-          ) : (
-            <FileText className="h-5 w-5" aria-hidden />
-          )}
-          <span
+        <div className="flex w-[5.5rem] shrink-0 p-3 pr-0 sm:w-24">
+          <div
             className={cn(
-              "text-center text-[10px] font-medium leading-tight",
-              compactRail && "uppercase tracking-wide",
+              "flex w-full flex-col items-center justify-center gap-1.5 rounded-sm border px-1 text-center",
+              slot.paid
+                ? "border-transparent bg-tone-success-bg/70 text-tone-success-fg"
+                : slot.soaMissing
+                  ? "border-transparent bg-tone-orange-bg text-tone-orange-fg"
+                  : "border-dashed border-border-strong bg-muted/50 text-quiet",
             )}
           >
-            {statusLabel}
-          </span>
+            {slot.paid ? (
+              <CheckCircle2 className="size-5" aria-hidden />
+            ) : (
+              <FileText className="size-5" aria-hidden />
+            )}
+            <span className="text-[11px] font-medium leading-tight">
+              {statusLabel}
+            </span>
+          </div>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 pr-12">
-          <div className="min-w-0 space-y-0.5">
-            <h3 className="truncate font-display text-sm font-semibold leading-snug">
-              {heading}
-            </h3>
-            <p className="truncate text-xs text-muted-foreground">
-              {emphasizePeriod
-                ? `${slot.label} ···· ${slot.cardLast4}`
-                : `···· ${slot.cardLast4}`}
-            </p>
-            {dueDate ? (
-              <p className="text-[11px] text-muted-foreground">Due {dueDate}</p>
-            ) : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-3 pr-12">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <CardChip
+              issuerId={slot.issuerId}
+              color={slot.color}
+              className="h-5 w-7"
+            />
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-medium leading-snug text-foreground">
+                {heading}
+              </h3>
+              <p className="num truncate text-xs text-muted-foreground">
+                {emphasizePeriod
+                  ? `${slot.label} •••• ${slot.cardLast4}`
+                  : `•••• ${slot.cardLast4}`}
+              </p>
+            </div>
           </div>
 
-          {slot.soaMissing ? (
-            <MissingSoaBadge />
-          ) : (
-            <StatusBadge
-              label={statusLabel}
-              variant={slot.paid ? "success" : "warning"}
-            />
-          )}
-
-          {amount || minimum ? (
-            <div className="mt-auto space-y-1">
-              {amount ? (
-                <p className="font-display text-base font-semibold tabular-nums leading-none">
-                  {amount}
-                </p>
-              ) : null}
-              {minimum ? (
-                <p className="text-[11px] text-muted-foreground">
-                  Min {minimum}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="mt-auto space-y-1">
+            {amount ? (
+              <p className="num text-xl font-light leading-none tracking-[-0.01em] text-foreground">
+                {amount}
+              </p>
+            ) : null}
+            {dueDate || minimum ? (
+              <p className="num flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                {dueDate ? <span>Due {dueDate}</span> : null}
+                {minimum ? <span>Min {minimum}</span> : null}
+              </p>
+            ) : null}
+          </div>
         </div>
       </SlotFace>
 
       {slot.soaMissing ? (
-        <div className="border-t border-warning/30 px-3 py-2">
-          <MissingSoaNotice className="border-0 bg-transparent p-0" />
-        </div>
+        <p className="flex items-start gap-1.5 px-3 pb-3 text-xs text-tone-orange-fg">
+          <AlertTriangle className="mt-px size-3 shrink-0" />
+          {MISSING_SOA_DETAIL}
+        </p>
       ) : null}
 
-      <div className="flex gap-2 border-t border-border/80 p-2">
+      <div className="mt-auto flex gap-2 border-t bg-muted/50 p-2.5">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
-          className="min-h-11 flex-1"
+          className="min-h-11 flex-1 sm:min-h-8"
           disabled={!hasSoa}
           aria-label={
             hasSoa
@@ -182,18 +167,18 @@ export function ReceiptSlotPlaceholder({
           }
           onClick={() => onViewSoa(slot)}
         >
-          <FileText className="mr-1.5 h-3.5 w-3.5" />
+          <FileText />
           SOA
         </Button>
         <Button
           type="button"
           variant={slot.paid ? "outline" : "default"}
           size="sm"
-          className="min-h-11 flex-1"
+          className="min-h-11 flex-1 sm:min-h-8"
           disabled={uploadDisabled}
           onClick={() => onUpload(slot)}
         >
-          <Upload className="mr-1.5 h-3.5 w-3.5" />
+          <Upload />
           Upload
         </Button>
       </div>
@@ -213,7 +198,7 @@ function SlotFace({
   children: ReactNode;
 }) {
   const className =
-    "flex min-h-[7.5rem] w-full items-stretch text-left sm:min-h-[8rem]";
+    "flex min-h-[8rem] w-full items-stretch text-left";
 
   if (!interactive) {
     return <div className={className}>{children}</div>;
@@ -225,7 +210,7 @@ function SlotFace({
       onClick={onOpen}
       className={cn(
         className,
-        "transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-[hsl(var(--focus-ring))]",
       )}
       aria-label={ariaLabel}
     >

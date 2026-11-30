@@ -1,15 +1,15 @@
 "use client";
 
-import { CheckCircle2, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
 
 import {
+  MISSING_SOA_DETAIL,
   MISSING_SOA_LABEL,
-  MissingSoaNotice,
 } from "@/components/shared/MissingSoaBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ViewPaymentReceiptButton } from "@/components/shared/ViewPaymentReceiptButton";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardChip } from "@/lib/credit-cards/CardVisual";
 import { cn } from "@/lib/utils/cn";
 
 import {
@@ -18,14 +18,15 @@ import {
   type DueEntryListItem,
 } from "../lib/reminder-utils";
 
-function statusVariant(
-  status: string,
-): "success" | "warning" | "muted" | "default" {
-  if (status === "in_window_ready") return "warning";
-  if (status === "paid") return "success";
-  if (status === "in_window_already_sent") return "default";
-  return "muted";
-}
+const SCHEDULE_DOT: Record<string, string> = {
+  in_window_ready: "bg-lemon-300",
+  in_window_already_sent: "bg-primary",
+  paid: "bg-success",
+};
+
+/** Desktop column template shared by the row and its group header. */
+export const DUE_ROW_GRID =
+  "md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_7.5rem_7.5rem_auto] md:items-center md:gap-4";
 
 type DueEntryCardProps = {
   entry: DueEntryListItem;
@@ -37,8 +38,6 @@ type DueEntryCardProps = {
   onMarkUnpaid?: () => void;
   onViewPayment?: () => void;
   paymentCount?: number;
-  /** Keep the schedule row’s height when a sibling card in the group has one. */
-  reserveScheduleRow?: boolean;
   disabled?: boolean;
 };
 
@@ -57,7 +56,6 @@ export function DueEntryCard({
   onMarkUnpaid,
   onViewPayment,
   paymentCount = 0,
-  reserveScheduleRow = false,
   disabled,
 }: DueEntryCardProps) {
   const paid = Boolean(entry.paidAt);
@@ -70,31 +68,34 @@ export function DueEntryCard({
   const scheduleLabel = !paid ? reminderStatus?.statusLabel : null;
 
   return (
-    <Card
+    <li
       className={cn(
-        "flex h-full flex-col border-border/80 shadow-card",
-        paid && "opacity-90",
+        "flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40",
+        DUE_ROW_GRID,
       )}
     >
-      <CardHeader className="flex shrink-0 flex-row items-start justify-between gap-2 pb-2">
-        <div className="min-w-0 space-y-0.5">
-          <CardTitle
-            className="truncate font-display text-sm font-semibold leading-snug"
+      <div className="flex min-w-0 items-center gap-3">
+        <CardChip issuerId={entry.issuerId} className={cn(paid && "opacity-60")} />
+        <div className="min-w-0">
+          <p
+            className={cn(
+              "truncate text-sm font-medium",
+              paid ? "text-muted-foreground" : "text-foreground",
+            )}
             title={title}
           >
             {title}
-          </CardTitle>
-          {showCardLabel ? (
-            <p className="truncate text-xs text-muted-foreground">
-              {cardLabel}
-            </p>
-          ) : null}
-          <p className="text-[11px] text-muted-foreground">
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
             Due {entry.dueDate}
+            {showCardLabel ? ` · ${cardLabel}` : null}
           </p>
         </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col items-start gap-1.5">
         <StatusBadge
-          className="shrink-0 whitespace-nowrap"
+          className="shrink-0"
           label={
             soaMissing
               ? MISSING_SOA_LABEL
@@ -112,60 +113,72 @@ export function DueEntryCard({
                 : "warning"
           }
         />
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-3">
-        {soaMissing ? <MissingSoaNotice /> : null}
-        {scheduleLabel ? (
-          <StatusBadge
-            label={scheduleLabel}
-            variant={statusVariant(reminderStatus?.status ?? "muted")}
-            className="h-11 w-full justify-center truncate px-3 text-center text-sm font-medium"
-          />
-        ) : reserveScheduleRow ? (
-          <div className="h-11" aria-hidden />
+        {soaMissing ? (
+          <p className="flex items-start gap-1.5 text-xs text-tone-orange-fg">
+            <AlertTriangle className="mt-px size-3 shrink-0" />
+            {MISSING_SOA_DETAIL}
+          </p>
         ) : null}
-        <div className="space-y-2">
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">Minimum</span>
-            <span className="font-medium tabular-nums">
-              {displayDueAmount(entry.minimumDue)}
-            </span>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">Total due</span>
-            <span className="font-semibold tabular-nums">
-              {displayDueAmount(entry.totalDue)}
-            </span>
-          </div>
+        {scheduleLabel ? (
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                SCHEDULE_DOT[reminderStatus?.status ?? ""] ?? "bg-quiet",
+              )}
+              aria-hidden
+            />
+            <span className="truncate">{scheduleLabel}</span>
+          </p>
+        ) : null}
+      </div>
+
+      <dl className="grid grid-cols-2 gap-3 text-sm md:contents">
+        <div className="md:text-right">
+          <dt className="text-xs text-muted-foreground md:sr-only">Minimum</dt>
+          <dd className="num text-muted-foreground">
+            {displayDueAmount(entry.minimumDue)}
+          </dd>
         </div>
-        <div className="mt-auto flex flex-col gap-2">
-          <ViewPaymentReceiptButton
-            count={paymentCount}
-            disabled={!canViewPayment}
-            onClick={canViewPayment ? onViewPayment : undefined}
-          />
-          {paid ? (
-            <Button
-              variant="outline"
-              className="h-11 w-full"
-              onClick={onMarkUnpaid}
-              disabled={disabled}
-            >
-              <RotateCcw />
-              Mark unpaid
-            </Button>
-          ) : (
-            <Button
-              className="h-11 w-full"
-              onClick={onMarkPaid}
-              disabled={disabled || awaitingStatement}
-            >
-              <CheckCircle2 />
-              Mark paid
-            </Button>
-          )}
+        <div className="md:text-right">
+          <dt className="text-xs text-muted-foreground md:sr-only">Total due</dt>
+          <dd className="num text-foreground">
+            {displayDueAmount(entry.totalDue)}
+          </dd>
         </div>
-      </CardContent>
-    </Card>
+      </dl>
+
+      <div className="flex items-center gap-2 md:justify-end">
+        <ViewPaymentReceiptButton
+          layout="icon"
+          count={paymentCount}
+          disabled={!canViewPayment}
+          onClick={canViewPayment ? onViewPayment : undefined}
+          className="size-11 text-muted-foreground md:size-8"
+        />
+        {paid ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none"
+            onClick={onMarkUnpaid}
+            disabled={disabled}
+          >
+            <RotateCcw />
+            Mark unpaid
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none"
+            onClick={onMarkPaid}
+            disabled={disabled || awaitingStatement}
+          >
+            <CheckCircle2 />
+            Mark paid
+          </Button>
+        )}
+      </div>
+    </li>
   );
 }

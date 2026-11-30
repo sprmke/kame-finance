@@ -103,7 +103,7 @@ export function SoaPeriodDetailPage({ periodId }: { periodId: string }) {
         <p className="text-muted-foreground">SOA period not found.</p>
         <Button asChild variant="outline">
           <Link href={ROUTES.dashboard.soa}>
-            <ArrowLeft className="mr-2 w-4 h-4" />
+            <ArrowLeft className="size-4" />
             Back
           </Link>
         </Button>
@@ -304,14 +304,13 @@ function SoaPeriodDetailBody({
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 items-center">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link href={ROUTES.dashboard.soa}>
-            <ArrowLeft className="mr-1.5 h-4 w-4" />
-            SOA
-          </Link>
-        </Button>
-      </div>
+      <Link
+        href={ROUTES.dashboard.soa}
+        className="inline-flex items-center gap-1.5 rounded-xs text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]"
+      >
+        <ArrowLeft className="size-3.5" />
+        SOA
+      </Link>
 
       <DashboardPageHeader
         title={period.label}
@@ -324,7 +323,7 @@ function SoaPeriodDetailBody({
                   onClick={() => setManualEntryOpen(true)}
                   disabled={manualUpload.isPending || runPipeline.isPending}
                 >
-                  <Plus className="mr-2 h-4 w-4" />
+                  <Plus />
                   Add
                 </Button>
                 <Button
@@ -333,9 +332,9 @@ function SoaPeriodDetailBody({
                   onClick={() => manualUpload.fileRef.current?.click()}
                 >
                   {manualUpload.isPending ? (
-                    <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                    <Loader2 className="animate-spin" />
                   ) : (
-                    <Upload className="mr-2 w-4 h-4" />
+                    <Upload />
                   )}
                   {manualUpload.progressLabel
                     ? `Uploading ${manualUpload.progressLabel}`
@@ -347,7 +346,7 @@ function SoaPeriodDetailBody({
                     onClick={() => categorize.openChoiceDialog()}
                     disabled={categorize.isPending}
                   >
-                    <Sparkles className="mr-2 w-4 h-4" />
+                    <Sparkles />
                     Categorize with AI
                   </Button>
                 ) : null}
@@ -361,7 +360,7 @@ function SoaPeriodDetailBody({
                     })
                   }
                 >
-                  <FileText className="mr-2 w-4 h-4" />
+                  <FileText />
                   Summary PDF
                 </Button>
               </>
@@ -371,7 +370,7 @@ function SoaPeriodDetailBody({
                 onClick={() => openRun(undefined, { rerun: true })}
                 disabled={runPipeline.isPending}
               >
-                <Play className="mr-2 w-4 h-4" />
+                <Play />
                 Re-run
               </Button>
             }
@@ -487,9 +486,9 @@ function SoaPeriodDetailBody({
             writePeriodQuery({ tab: value, category: null });
           }
         }}
-        className="space-y-3"
+        className="space-y-5"
       >
-        <TabsList className="h-11 w-full justify-start overflow-x-auto sm:h-9">
+        <TabsList className="w-full justify-start overflow-x-auto scrollbar-hide">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="cards">Cards</TabsTrigger>
           <TabsTrigger value="transactions">Transactions</TabsTrigger>
@@ -516,7 +515,7 @@ function SoaPeriodDetailBody({
           {!!period.statements.length && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted-foreground">
-                <span className="font-medium tabular-nums text-foreground">
+                <span className="num font-medium text-foreground">
                   {flatStatements.length}
                 </span>{" "}
                 {flatStatements.length === 1 ? "statement" : "statements"}
@@ -562,7 +561,7 @@ function SoaPeriodDetailBody({
                     isMissingSoa={showMissingSoaNudge}
                   />
                 ) : (
-                  <p className="py-12 text-sm text-center text-muted-foreground">
+                  <p className="rounded-md border border-dashed border-border-strong bg-muted/50 py-12 text-center text-sm text-muted-foreground">
                     No statements in this period.
                   </p>
                 )
@@ -572,8 +571,8 @@ function SoaPeriodDetailBody({
                   {statementGroups.map((group) => (
                     <section key={group.key} className="space-y-4">
                       {statementGroups.length > 1 && (
-                        <div className="pb-3 border-b border-border/60">
-                          <h2 className="text-lg font-semibold font-display">
+                        <div className="border-b pb-3">
+                          <h2 className="text-title text-foreground">
                             {periodLabel(group.month, group.year)}
                           </h2>
                           <p className="text-sm text-muted-foreground">
@@ -622,7 +621,7 @@ function SoaPeriodDetailBody({
                   ))}
 
                   {!period.statements.length && (
-                    <p className="py-12 text-sm text-center text-muted-foreground">
+                    <p className="rounded-md border border-dashed border-border-strong bg-muted/50 py-12 text-center text-sm text-muted-foreground">
                       No statements in this period.
                     </p>
                   )}

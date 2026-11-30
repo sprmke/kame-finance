@@ -1,10 +1,10 @@
 import { type LucideIcon } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils/cn";
 
+/** Joined stat strip: cells share hairline dividers inside one bordered frame. */
 export const statGridClassName =
-  "grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4";
+  "grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border xl:grid-cols-4";
 
 interface StatCardProps {
   title: string;
@@ -23,36 +23,24 @@ export function StatCard({
   className,
 }: StatCardProps) {
   return (
-    <Card
+    <div
       className={cn(
-        "relative overflow-hidden border-border/80 shadow-card transition-shadow hover:shadow-card-hover",
+        "flex min-w-0 flex-col gap-2 bg-card px-4 py-4 sm:px-5",
         className,
       )}
     >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-[hsl(var(--chart-2))] to-primary/50"
-        aria-hidden
-      />
-      <CardHeader className="flex flex-row items-start justify-between space-y-0 px-3 pb-1 pt-3">
-        <CardTitle className="text-xs font-medium leading-snug text-muted-foreground sm:text-sm">
-          {title}
-        </CardTitle>
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[13px] text-muted-foreground">{title}</p>
         {Icon ? (
-          <div className="rounded-md bg-primary/10 p-1.5 text-primary">
-            <Icon className="h-3.5 w-3.5" aria-hidden />
-          </div>
+          <Icon className="size-3.5 shrink-0 text-quiet" aria-hidden />
         ) : null}
-      </CardHeader>
-      <CardContent className="px-3 pb-3 pt-0">
-        <div className="break-words font-display text-lg font-semibold tabular-nums leading-none text-foreground sm:text-xl">
-          {value}
-        </div>
-        {subtitle ? (
-          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-            {subtitle}
-          </p>
-        ) : null}
-      </CardContent>
-    </Card>
+      </div>
+      <div className="num break-words text-heading-sm text-foreground">
+        {value}
+      </div>
+      {subtitle ? (
+        <p className="line-clamp-2 text-xs text-muted-foreground">{subtitle}</p>
+      ) : null}
+    </div>
   );
 }

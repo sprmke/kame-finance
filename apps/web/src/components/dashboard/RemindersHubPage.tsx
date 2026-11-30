@@ -6,7 +6,7 @@ import { ReminderDueEntriesPanel } from "@/features/dashboard/reminders/componen
 
 export function RemindersHubPage() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <DashboardPageHeader title="Reminders" />
       <ReminderDueEntriesPanel />
       <AutomationsPanel />

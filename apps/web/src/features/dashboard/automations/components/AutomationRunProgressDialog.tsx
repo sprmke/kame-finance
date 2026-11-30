@@ -103,7 +103,7 @@ export function AutomationRunProgressDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="max-h-[90vh] max-w-lg overflow-x-hidden overflow-y-auto"
+        className="max-w-lg overflow-x-hidden"
         onPointerDownOutside={(e) => {
           if (isPending || (runSucceeded && open)) e.preventDefault();
         }}
@@ -112,7 +112,7 @@ export function AutomationRunProgressDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="font-display">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
         <WorkflowProgressPanel

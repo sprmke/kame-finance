@@ -10,7 +10,9 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { ReceiptUploadDialogs } from "@/components/shared/ReceiptUploadDialogs";
 import { RemindersContentSkeleton } from "@/components/shared/skeletons";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Card, CardContent } from "@/components/ui/card";
+import { StatCard, statGridClassName } from "@/components/shared/StatCard";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils/cn";
 import { PaymentReceiptPreview } from "@/features/dashboard/receipts/components/PaymentReceiptPreview";
 import type { ReceiptListItem } from "@/features/dashboard/receipts/lib/receipt-utils";
 import { api } from "@/lib/api/client";
@@ -27,7 +29,7 @@ import {
   DueActionProgressDialog,
   type DueActionSettled,
 } from "./DueActionProgressDialog";
-import { DueEntryCard } from "./DueEntryCard";
+import { DUE_ROW_GRID, DueEntryCard } from "./DueEntryCard";
 import { MarkPaidChoiceDialog } from "./MarkPaidChoiceDialog";
 import { ReminderGroupHeader } from "./ReminderGroupHeader";
 import { ReminderGroupToggle } from "./ReminderGroupToggle";
@@ -301,109 +303,103 @@ export function ReminderDueEntriesPanel() {
       <ReceiptUploadDialogs flow={receiptUpload} />
 
       {status && !isLoading && dueItems.length > 0 && (
-        <Card className="border-border/80 shadow-card">
-          <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0 space-y-2">
-              <p className="font-display text-lg font-semibold leading-none">
-                <span className="tabular-nums">{dueItems.length}</span>{" "}
-                {dueItems.length === 1 ? "entry" : "entries"}
-                {unpaidCount > 0 && (
-                  <span className="text-base font-medium text-muted-foreground">
-                    {" "}
-                    ·{" "}
-                    <span className="tabular-nums text-foreground">
-                      {unpaidCount}
-                    </span>{" "}
-                    unpaid
-                  </span>
-                )}
-                {missingSoaCount > 0 && (
-                  <span className="text-base font-medium text-warning">
-                    {" "}
-                    · {missingSoaCount} SOA missing
-                  </span>
-                )}
-              </p>
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="hidden text-muted-foreground sm:inline">
-                  Today {status.asOf}
-                </span>
-                <StatusBadge
-                  label={`${status.readyCount} ready`}
-                  variant={status.readyCount > 0 ? "warning" : "muted"}
-                />
-                <StatusBadge
-                  label={inWindowCountLabel(status.inWindowCount)}
-                  variant="muted"
-                />
-                <StatusBadge
-                  className="hidden sm:inline-flex"
-                  label={formatDaysBeforeDue(status.defaultWindowDays)}
-                  variant="muted"
-                />
-              </div>
+        <div className="space-y-3">
+          <div className={statGridClassName}>
+            <StatCard title="Entries" value={dueItems.length} />
+            <StatCard title="Unpaid" value={unpaidCount} />
+            <StatCard
+              title="SOA missing"
+              value={missingSoaCount}
+              className={cn(missingSoaCount > 0 && "[&_.num]:text-tone-orange-fg")}
+            />
+            <StatCard title="Ready to send" value={status.readyCount} />
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="hidden text-muted-foreground sm:inline">
+                Today <span className="num">{status.asOf}</span>
+              </span>
+              <StatusBadge
+                label={`${status.readyCount} ready`}
+                variant={status.readyCount > 0 ? "warning" : "muted"}
+              />
+              <StatusBadge
+                label={inWindowCountLabel(status.inWindowCount)}
+                variant="muted"
+              />
+              <StatusBadge
+                className="hidden sm:inline-flex"
+                label={formatDaysBeforeDue(status.defaultWindowDays)}
+                variant="muted"
+              />
             </div>
             <ReminderGroupToggle
               value={groupMode}
               onChange={handleGroupModeChange}
-              className="w-full shrink-0 sm:w-auto"
+              className="w-full shrink-0 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none"
             />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {isLoading ? (
         <RemindersContentSkeleton />
       ) : !dueItems.length ? (
         <EmptyState
-          icon={<Bell className="h-6 w-6 text-muted-foreground" />}
+          icon={<Bell />}
           title="No due entries"
           message="Upcoming card due dates will appear here."
         />
       ) : (
-        <Card className="border-border/80 shadow-card">
-          <CardContent className="space-y-5 p-3 sm:p-4">
-            {groups.map((group) => (
-              <div key={group.key} className="space-y-4">
-                <ReminderGroupHeader
-                  label={group.label}
-                  showPaidSummary={groupMode === "month"}
-                  paidSummary={
-                    groupMode === "month"
-                      ? dueMonthPaidSummary(dueForPaidSummary, group.key)
-                      : undefined
-                  }
-                />
-                <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {group.items.map((entry) => (
-                    <DueEntryCard
-                      key={entry.id}
-                      entry={entry}
-                      reminderStatus={statusByDueId.get(entry.id)}
-                      reserveScheduleRow={group.items.some(
-                        (item) =>
-                          !item.paidAt &&
-                          Boolean(statusByDueId.get(item.id)?.statusLabel),
-                      )}
-                      disabled={actionPending}
-                      onMarkPaid={() => setMarkPaidChoiceEntry(entry)}
-                      onMarkUnpaid={() => setConfirmUnpaidEntry(entry)}
-                      paymentCount={receiptsByDueId.get(entry.id)?.length ?? 0}
-                      onViewPayment={
-                        receiptsByDueId.has(entry.id)
-                          ? () =>
-                              setPaymentReceipts(
-                                receiptsByDueId.get(entry.id) ?? null,
-                              )
-                          : undefined
-                      }
-                    />
-                  ))}
-                </div>
+        <div className="space-y-4">
+          {groups.map((group) => (
+            <Card key={group.key} className="overflow-hidden">
+              <ReminderGroupHeader
+                label={group.label}
+                showPaidSummary={groupMode === "month"}
+                paidSummary={
+                  groupMode === "month"
+                    ? dueMonthPaidSummary(dueForPaidSummary, group.key)
+                    : undefined
+                }
+              />
+              <div
+                className={cn(
+                  "hidden border-b bg-muted/70 px-4 py-2 text-xs font-medium text-muted-foreground",
+                  DUE_ROW_GRID,
+                )}
+                aria-hidden
+              >
+                <span>Card</span>
+                <span>Status</span>
+                <span className="text-right">Minimum</span>
+                <span className="text-right">Total due</span>
+                <span className="w-[calc(7.5rem+2.5rem)]" />
               </div>
-            ))}
-          </CardContent>
-        </Card>
+              <ul className="divide-y">
+                {group.items.map((entry) => (
+                  <DueEntryCard
+                    key={entry.id}
+                    entry={entry}
+                    reminderStatus={statusByDueId.get(entry.id)}
+                    disabled={actionPending}
+                    onMarkPaid={() => setMarkPaidChoiceEntry(entry)}
+                    onMarkUnpaid={() => setConfirmUnpaidEntry(entry)}
+                    paymentCount={receiptsByDueId.get(entry.id)?.length ?? 0}
+                    onViewPayment={
+                      receiptsByDueId.has(entry.id)
+                        ? () =>
+                            setPaymentReceipts(
+                              receiptsByDueId.get(entry.id) ?? null,
+                            )
+                        : undefined
+                    }
+                  />
+                ))}
+              </ul>
+            </Card>
+          ))}
+        </div>
       )}
     </DashboardSection>
   );

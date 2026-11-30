@@ -2,152 +2,269 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
-  Bell,
-  CreditCard,
-  FileText,
-  Shield,
-  Sparkles,
-  Zap,
+  KeyRound,
+  Lock,
+  Mail,
+  UserRound,
 } from "lucide-react";
 
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { BrandRibbon } from "@/components/brand/BrandRibbon";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
+import { FeatureBento } from "@/features/marketing/components/FeatureBento";
+import { HeroProductMock } from "@/features/marketing/components/HeroProductMock";
+import { MarketingFooter } from "@/features/marketing/components/MarketingFooter";
+import { MarketingHeader } from "@/features/marketing/components/MarketingHeader";
 import { auth } from "@/lib/auth/auth-config";
 
-const FEATURES = [
-  {
-    icon: CreditCard,
-    title: "Credit card SOA",
-    description:
-      "Fetch statement PDFs from Gmail, unlock, parse dues, and generate summary reports for Metrobank, BPI, RCBC, and Unionbank.",
-  },
-  {
-    icon: Bell,
-    title: "Smart reminders",
-    description:
-      "Daily due-date reminders via Telegram and Slack — starting days before your due date through payment day.",
-  },
-  {
-    icon: Zap,
-    title: "Automations",
-    description:
-      "Schedule SOA checks and payment reminders from the dashboard — runs automatically in the background.",
-  },
-  {
-    icon: Shield,
-    title: "Encrypted secrets",
-    description:
-      "Card PDF passwords and integration tokens encrypted at rest. Multi-user ready when you need it.",
-  },
+const BANKS = [
+  "Metrobank",
+  "BPI",
+  "RCBC",
+  "Unionbank",
+  "BDO",
+  "Security Bank",
+  "EastWest",
+  "Maya",
 ] as const;
 
 const STATS = [
-  { label: "PH banks supported", value: "4" },
-  { label: "Reminder window", value: "4 days before due" },
-  { label: "Channels", value: "Telegram · Slack" },
+  { value: "4", label: "Dedicated bank parsers" },
+  { value: "20+", label: "Philippine issuers" },
+  { value: "4 days", label: "Reminder window before due" },
+  { value: "2", label: "Channels · Telegram and Slack" },
 ] as const;
+
+const STEPS = [
+  { title: "Connect Gmail", body: "Sign in with Google to read statement emails." },
+  { title: "Add your cards", body: "Bank, last four digits and PDF password." },
+  { title: "Run SOA", body: "Dues are parsed and a summary PDF is generated." },
+  { title: "Pay and verify", body: "Get reminders, upload receipts, mark paid." },
+] as const;
+
+const SECURITY = [
+  { icon: Lock, title: "Encrypted at rest", body: "PDF passwords and integration tokens." },
+  { icon: UserRound, title: "Scoped per user", body: "Every query is filtered to your account." },
+  { icon: KeyRound, title: "Google OAuth", body: "No passwords stored for sign-in." },
+] as const;
+
+function SectionHeading({
+  eyebrow,
+  lead,
+  rest,
+  className,
+}: {
+  eyebrow: string;
+  lead: string;
+  rest: string;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <p className="text-sm font-normal text-primary">{eyebrow}</p>
+      <h2 className="mt-3 max-w-3xl text-[32px] font-light leading-[1.1] tracking-[-0.02em] sm:text-heading-lg md:text-[40px]">
+        <span className="text-foreground">{lead}</span>{" "}
+        <span className="text-muted-foreground">{rest}</span>
+      </h2>
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const session = await auth();
   if (session?.user) redirect(ROUTES.dashboard.root);
 
   return (
-    <div className="brand-page-bg relative min-h-screen overflow-hidden">
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <BrandLogo size="md" showTagline />
-        <div className="flex gap-2">
-          <Button variant="ghost" asChild>
-            <Link href={ROUTES.login}>Sign in</Link>
-          </Button>
-          <Button asChild className="shadow-glow">
-            <Link href={ROUTES.login}>Get started with Google</Link>
-          </Button>
-        </div>
-      </header>
-
-      <main className="relative z-10 mx-auto max-w-6xl px-6 pb-24 pt-4">
-        <section className="mx-auto max-w-3xl text-center">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            Finance automation for operators
-          </p>
-          <h1 className="text-balance font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Run your finances on autopilot —{" "}
-            <span className="text-gradient">not another spreadsheet</span>
-          </h1>
-          <p className="text-pretty mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            Kame Finance is your command center for credit card SOA processing,
-            due-date notifications, receipt AI validation, and workflow
-            automations. Built for reliability when bills and deadlines cannot
-            slip.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" asChild className="shadow-glow">
-              <Link href={ROUTES.login}>
-                Start with Google
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href={ROUTES.login}>Sign in to dashboard</Link>
-            </Button>
+    <div className="relative min-h-screen overflow-x-hidden bg-background">
+      <section className="relative isolate overflow-hidden">
+        <BrandRibbon className="-right-[40%] -top-[150px] -z-10 h-[380px] w-[150%] opacity-60 sm:-top-[18%] sm:opacity-90 sm:-right-[12%] sm:h-[760px] sm:w-[110%] lg:-right-[8%] lg:-top-[30%] lg:h-[880px] lg:w-[78%]" />
+        <MarketingHeader />
+        <div className="container relative grid gap-16 pb-28 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-10 lg:pb-36 lg:pt-24">
+          <div className="max-w-xl">
+            <h1 className="text-[44px] font-light leading-[1.03] tracking-[-0.025em] sm:text-display-xl lg:text-display-xxl">
+              <span className="text-foreground">
+                Every billing cycle, on autopilot.
+              </span>{" "}
+              <span className="text-muted-foreground">
+                Statements, dues and reminders for your Philippine credit
+                cards.
+              </span>
+            </h1>
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <Button size="xl" asChild className="group rounded-full pr-5">
+                <Link href={ROUTES.login}>
+                  Start with Google
+                  <ArrowRight className="transition-transform duration-240 ease-stripe group-hover:translate-x-0.5" />
+                </Link>
+              </Button>
+              <Button
+                size="xl"
+                variant="secondary"
+                asChild
+                className="rounded-full bg-white/70 backdrop-blur dark:bg-transparent"
+              >
+                <Link href={ROUTES.login}>Sign in</Link>
+              </Button>
+            </div>
           </div>
-        </section>
+          <HeroProductMock className="mx-auto w-full max-w-[560px] lg:mr-0" />
+        </div>
+      </section>
 
-        <section className="mx-auto mt-16 grid max-w-2xl grid-cols-3 gap-4 rounded-2xl border border-border/80 bg-card/60 p-6 shadow-card backdrop-blur-sm sm:max-w-none">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <p className="font-display text-2xl font-bold tabular-nums text-primary">
-                {stat.value}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
+      <section className="border-y bg-background">
+        <div className="container">
+          <div className="frame-x flex flex-col items-center gap-6 px-6 py-10 md:flex-row md:justify-between">
+            <p className="shrink-0 text-sm text-muted-foreground">
+              Built for Philippine banks
+            </p>
+            <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 md:justify-end">
+              {BANKS.map((bank) => (
+                <li
+                  key={bank}
+                  className="text-lg font-medium tracking-[-0.02em] text-quiet"
+                >
+                  {bank}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="product" className="scroll-mt-8 bg-muted">
+        <div className="container">
+          <div className="frame-x px-0 py-20 sm:px-6 lg:py-28">
+            <SectionHeading
+              eyebrow="Product"
+              lead="One place for every card."
+              rest="From the statement email to the payment receipt, each step is tracked and automated."
+              className="px-4 sm:px-0"
+            />
+            <div className="mt-12">
+              <FeatureBento />
             </div>
-          ))}
-        </section>
+          </div>
+        </div>
+      </section>
 
-        <section className="mt-20 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {FEATURES.map((f, index) => (
-            <div
-              key={f.title}
-              className="interactive-glow group rounded-2xl border border-border bg-card/80 p-6 shadow-card backdrop-blur-sm"
-              style={{ animationDelay: `${index * 75}ms` }}
-            >
-              <div className="mb-4 inline-flex rounded-xl bg-gradient-to-br from-primary/15 to-[hsl(var(--chart-2)/0.12)] p-3 ring-1 ring-primary/20">
-                <f.icon className="h-5 w-5 text-primary" aria-hidden />
+      <section className="border-y bg-background">
+        <div className="container">
+          <dl className="frame-x grid grid-cols-2 lg:grid-cols-4">
+            {STATS.map((stat, index) => (
+              <div
+                key={stat.label}
+                className={
+                  "border-b px-6 py-10 lg:border-b-0 " +
+                  (index % 2 === 0 ? "border-r " : "") +
+                  (index === 1 ? "lg:border-r" : "")
+                }
+              >
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="num text-[40px] font-light leading-none tracking-[-0.03em] text-foreground lg:text-[48px]">
+                  {stat.value}
+                </dd>
+                <dd className="mt-3 text-sm text-muted-foreground">
+                  {stat.label}
+                </dd>
               </div>
-              <h2 className="font-display text-lg font-semibold text-foreground">
-                {f.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {f.description}
-              </p>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="scroll-mt-8 bg-background">
+        <div className="container">
+          <div className="frame-x px-4 py-20 sm:px-6 lg:py-28">
+            <SectionHeading
+              eyebrow="How it works"
+              lead="Set up once."
+              rest="Every month after that runs by itself."
+            />
+            <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              <span
+                className="hairline-dashed absolute left-0 right-0 top-4 hidden h-px lg:block"
+                aria-hidden
+              />
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="relative">
+                  <span className="relative flex size-8 items-center justify-center rounded-full border bg-card text-sm text-primary shadow-xs">
+                    {index + 1}
+                  </span>
+                  <h3 className="mt-5 text-title text-foreground">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm font-light text-soft">
+                    {step.body}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="security"
+        className="relative isolate scroll-mt-8 overflow-hidden bg-navy-990 text-white"
+      >
+        <div
+          className="absolute -right-40 top-0 -z-10 h-[420px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(83,58,253,0.55),transparent)] blur-2xl"
+          aria-hidden
+        />
+        <div
+          className="absolute -left-20 bottom-0 -z-10 h-[300px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(244,75,204,0.28),transparent)] blur-2xl"
+          aria-hidden
+        />
+        <div className="container">
+          <div className="border-x border-white/10 px-4 py-20 sm:px-6 lg:py-28">
+            <p className="text-sm text-[#92adff]">Security</p>
+            <h2 className="mt-3 max-w-3xl text-[32px] font-light leading-[1.1] tracking-[-0.02em] md:text-[40px]">
+              <span className="text-white">Your secrets stay yours.</span>{" "}
+              <span className="text-navy-300">
+                Built on Supabase with encrypted credentials and user-scoped
+                data.
+              </span>
+            </h2>
+            <div className="mt-14 grid gap-px overflow-hidden rounded-md border border-white/10 bg-white/10 md:grid-cols-3">
+              {SECURITY.map((item) => (
+                <div key={item.title} className="bg-navy-975/90 p-6 sm:p-8">
+                  <item.icon className="size-5 text-[#92adff]" />
+                  <h3 className="mt-5 text-title text-white">{item.title}</h3>
+                  <p className="mt-1.5 text-sm font-light text-navy-300">
+                    {item.body}
+                  </p>
+                </div>
+              ))}
             </div>
-          ))}
-        </section>
+          </div>
+        </div>
+      </section>
 
-        <section className="mt-24 rounded-2xl border border-primary/20 bg-gradient-primary-subtle p-8 text-center shadow-soft-md sm:p-12">
-          <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-            Ready to automate your next billing cycle?
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-            Connect Gmail, add your cards, and run your first SOA in minutes.
-          </p>
-          <Button size="lg" className="mt-8 shadow-glow" asChild>
-            <Link href={ROUTES.login}>
-              Create free account
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </section>
-      </main>
+      <section className="relative isolate overflow-hidden bg-background">
+        <BrandRibbon className="-bottom-[40%] -right-[30%] -z-10 h-[520px] w-[90%] opacity-60" />
+        <div className="container">
+          <div className="frame-x flex flex-col items-start gap-8 px-4 py-20 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:py-28">
+            <h2 className="max-w-2xl text-[32px] font-light leading-[1.1] tracking-[-0.02em] md:text-[40px]">
+              <span className="text-foreground">Ready for your next cycle?</span>{" "}
+              <span className="text-muted-foreground">
+                Connect Gmail, add your cards and run your first SOA in
+                minutes.
+              </span>
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              <Button size="xl" asChild className="group rounded-full pr-5">
+                <Link href={ROUTES.login}>
+                  <Mail />
+                  Continue with Google
+                  <ArrowRight className="transition-transform duration-240 ease-stripe group-hover:translate-x-0.5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <footer className="relative z-10 border-t border-border py-10 text-center">
-        <BrandLogo className="mx-auto justify-center" size="sm" />
-        <p className="mt-3 text-sm text-muted-foreground">
-          Credit cards · Reminders · Automations · More modules coming
-        </p>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

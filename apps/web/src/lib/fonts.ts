@@ -1,13 +1,14 @@
-import { DM_Sans, Sora } from "next/font/google";
+import { Inter, Source_Code_Pro } from "next/font/google";
 
-export const fontSans = DM_Sans({
+export const fontSans = Inter({
   subsets: ["latin"],
+  axes: ["opsz"],
   variable: "--font-sans",
   display: "swap",
 });
 
-export const fontDisplay = Sora({
+export const fontMono = Source_Code_Pro({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-mono",
   display: "swap",
 });

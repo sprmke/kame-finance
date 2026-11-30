@@ -71,7 +71,7 @@ export function ReceiptBatchTransactionChoice({
     >
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display tabular-nums">
+          <DialogTitle className="num">
             {countLabel}
           </DialogTitle>
           <DialogDescription className="sr-only">
@@ -94,11 +94,11 @@ export function ReceiptBatchTransactionChoice({
               <label
                 key={option.value}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-3 transition-colors duration-200 motion-reduce:transition-none touch-manipulation",
-                  "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+                  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3.5 py-3 transition-[border-color,background-color,box-shadow] duration-240 ease-stripe motion-reduce:transition-none touch-manipulation",
+                  "focus-within:ring-[3px] focus-within:ring-[hsl(var(--focus-ring))]",
                   selected
-                    ? "border-primary bg-primary/10"
-                    : "border-border bg-card hover:bg-accent/70",
+                    ? "border-primary bg-accent shadow-[inset_0_0_0_1px_hsl(var(--primary))] dark:border-brand-300 dark:shadow-[inset_0_0_0_1px_hsl(var(--brand-300))]"
+                    : "border-border-strong bg-card hover:border-brand-200",
                 )}
               >
                 <RadioGroupItem
@@ -108,9 +108,9 @@ export function ReceiptBatchTransactionChoice({
                 />
                 <span
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                    "flex size-8 shrink-0 items-center justify-center rounded-sm",
                     selected
-                      ? "bg-primary/15 text-primary"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground",
                   )}
                   aria-hidden
@@ -118,7 +118,7 @@ export function ReceiptBatchTransactionChoice({
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-foreground">
+                  <span className="block text-sm font-medium text-foreground">
                     {option.title}
                   </span>
                   <span className="block text-sm text-muted-foreground">
@@ -134,15 +134,13 @@ export function ReceiptBatchTransactionChoice({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
-            onClick={onCancel}
+                        onClick={onCancel}
           >
             Cancel
           </Button>
           <Button
             type="button"
-            className="min-h-11"
-            onClick={() => onConfirm(mode)}
+                        onClick={() => onConfirm(mode)}
           >
             Continue
           </Button>

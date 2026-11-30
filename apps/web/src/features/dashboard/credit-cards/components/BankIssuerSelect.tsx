@@ -31,7 +31,7 @@ type BankIssuerSelectProps = {
 };
 
 const GROUP_HEADER_CLASS =
-  "sticky top-0 z-10 border-b border-border/50 bg-popover/95 px-3 py-2 pl-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground backdrop-blur-sm";
+  "sticky top-0 z-10 border-b bg-popover/95 px-3 py-2 text-eyebrow text-muted-foreground backdrop-blur-sm";
 
 export function BankIssuerSelect({
   id,
@@ -46,7 +46,7 @@ export function BankIssuerSelect({
       disabled={disabled}
       onValueChange={(next) => onValueChange(normalizeBankIssuer(next))}
     >
-      <SelectTrigger id={id} className="min-h-[44px] w-full">
+      <SelectTrigger id={id} className="w-full">
         <SelectValue placeholder="Select bank">
           {formatBankIssuer(value)}
         </SelectValue>
@@ -74,7 +74,7 @@ export function BankIssuerSelect({
                   <SelectItem
                     key={option.id}
                     value={option.id}
-                    className="min-h-[44px] rounded-md pl-9 pr-3"
+                    className="min-h-10 rounded-xs pl-3 sm:min-h-9"
                   >
                     {option.label}
                   </SelectItem>

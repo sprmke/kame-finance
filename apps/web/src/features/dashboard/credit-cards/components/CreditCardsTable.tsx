@@ -26,8 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatBankIssuer } from "@/lib/db/schema/credit-cards";
-import { CardBankLabel } from "@/lib/credit-cards/CardBankLabel";
-import { resolveCardAccent } from "@/lib/credit-cards/card-accent";
+import { CardChip } from "@/lib/credit-cards/CardVisual";
 import { formatReminderSummary } from "@/lib/reminders/reminder-labels";
 
 export type CreditCardRow = {
@@ -63,42 +62,36 @@ export function CreditCardsTable({
         <TableHeader>
           <TableRow>
             <TableHead>Card</TableHead>
-            <TableHead>Bank</TableHead>
-            <TableHead>Last 4</TableHead>
-            <TableHead className="hidden lg:table-cell">Gmail</TableHead>
+            <TableHead className="hidden md:table-cell">Bank</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Billing</TableHead>
-            <TableHead>Reminders</TableHead>
+            <TableHead className="hidden xl:table-cell">Reminders</TableHead>
+            <TableHead className="hidden lg:table-cell">Gmail</TableHead>
             <TableHead className="w-[52px]" />
           </TableRow>
         </TableHeader>
         <TableBody>
           {cards.map((card) => {
-            const accent = resolveCardAccent(card.issuer, card.color);
             return (
               <ClickableTableRow
                 key={card.id}
                 onRowClick={() => onEdit(card)}
-                style={accent.stripeStyle}
               >
-                <TableCell className="font-medium">
-                  <span className="font-display">
-                    {card.label ?? formatBankIssuer(card.issuer)}
-                  </span>
-                </TableCell>
                 <TableCell>
-                  <CardBankLabel
-                    issuerId={card.issuer}
-                    color={card.color}
-                    label={card.label}
-                    showSwatch={false}
-                  />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CardChip issuerId={card.issuer} color={card.color} />
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">
+                        {card.label ?? formatBankIssuer(card.issuer)}
+                      </p>
+                      <p className="num text-xs text-muted-foreground">
+                        •••• {card.last4}
+                      </p>
+                    </div>
+                  </div>
                 </TableCell>
-                <TableCell className="tabular-nums">
-                  •••• {card.last4}
-                </TableCell>
-                <TableCell className="hidden max-w-[200px] truncate text-muted-foreground lg:table-cell">
-                  {card.googleAccountLabel ?? "—"}
+                <TableCell className="hidden text-muted-foreground md:table-cell">
+                  {formatBankIssuer(card.issuer)}
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -109,15 +102,22 @@ export function CreditCardsTable({
                     {card.soaMissing ? <MissingSoaBadge /> : null}
                   </div>
                 </TableCell>
-                <TableCell className="tabular-nums text-sm">
+                <TableCell className="num whitespace-nowrap text-sm">
                   {card.statementDay ? `Stmt ${card.statementDay}` : "—"}
-                  {card.dueDay ? ` · Due ${card.dueDay}` : ""}
+                  {card.dueDay ? (
+                    <span className="text-muted-foreground">
+                      {` · Due ${card.dueDay}`}
+                    </span>
+                  ) : null}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="hidden whitespace-nowrap text-muted-foreground xl:table-cell">
                   {formatReminderSummary(
                     card.reminderWindowDays,
                     card.reminderIntervalMinutes,
                   )}
+                </TableCell>
+                <TableCell className="hidden max-w-[200px] truncate text-muted-foreground lg:table-cell">
+                  {card.googleAccountLabel ?? "—"}
                 </TableCell>
                 <TableRowActions>
                   <DropdownMenu>
@@ -125,7 +125,7 @@ export function CreditCardsTable({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="shrink-0"
+                        className="size-8 shrink-0 text-muted-foreground"
                         aria-label="Card actions"
                       >
                         <MoreHorizontal className="h-4 w-4" />
@@ -133,7 +133,7 @@ export function CreditCardsTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onEdit(card)}>
-                        <Pencil className="mr-2 h-4 w-4" />
+                        <Pencil className="size-4" />
                         Edit
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
@@ -141,7 +141,7 @@ export function CreditCardsTable({
                         className="text-destructive focus:text-destructive"
                         onClick={() => onDelete(card.id)}
                       >
-                        <Trash2 className="mr-2 h-4 w-4" />
+                        <Trash2 className="size-4" />
                         Remove
                       </DropdownMenuItem>
                     </DropdownMenuContent>

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CreditCard, Mail, Plus, RefreshCw, Unlink } from "lucide-react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { SettingsCard } from "@/components/shared/SettingsCard";
 import {
   CreditCardChecklistSkeleton,
   GoogleAccountsListSkeleton,
@@ -13,12 +15,14 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { ROUTES } from "@/config/routes";
 import { api } from "@/lib/api/client";
+import { CardChip } from "@/lib/credit-cards/CardVisual";
 import { formatBankIssuer } from "@/lib/db/schema/credit-cards";
 import {
   formatGoogleAccountLabel,
@@ -103,14 +107,14 @@ function CreditCardLinkChecklist({
 
   if (activeCards.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="rounded-md border border-dashed border-border-strong bg-muted/50 px-3 py-6 text-center text-sm text-muted-foreground">
         No credit cards configured.
       </p>
     );
   }
 
   return (
-    <ul className="overflow-y-auto p-3 space-y-2 max-h-56 rounded-lg border border-border">
+    <ul className="max-h-64 divide-y overflow-y-auto rounded-md border">
       {activeCards.map((card) => {
         const checked = selectedIds.includes(card.id);
         const inputId = `${idPrefix}-${card.id}`;
@@ -128,8 +132,11 @@ function CreditCardLinkChecklist({
             <label
               htmlFor={inputId}
               className={cn(
-                "flex min-h-[44px] items-start gap-3 rounded-md px-1 py-1",
-                locked ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                "flex min-h-11 items-center gap-3 px-3 py-2 transition-colors",
+                locked
+                  ? "cursor-not-allowed opacity-50"
+                  : "cursor-pointer hover:bg-muted/60",
+                checked && !locked && "bg-accent/50",
               )}
             >
               <input
@@ -140,12 +147,19 @@ function CreditCardLinkChecklist({
                 onChange={() => {
                   if (!locked) onToggle(card.id);
                 }}
-                className="mt-1 w-4 h-4 shrink-0 accent-primary disabled:cursor-not-allowed"
+                className="size-4 shrink-0 accent-primary disabled:cursor-not-allowed"
+              />
+              <CardChip
+                issuerId={card.issuer}
+                color={card.color}
+                className="h-5 w-7"
               />
               <span className="min-w-0 text-sm">
-                <span className="block">
-                  {card.label ?? formatBankIssuer(card.issuer)} ••••{" "}
-                  {card.last4}
+                <span className="block truncate text-foreground">
+                  {card.label ?? formatBankIssuer(card.issuer)}{" "}
+                  <span className="num text-muted-foreground">
+                    •••• {card.last4}
+                  </span>
                 </span>
                 {linkedLabel ? (
                   <span className="block text-xs text-muted-foreground">
@@ -250,7 +264,7 @@ export function ConnectGoogleAccountDialog({
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label>Credit cards</Label>
             <CreditCardLinkChecklist
               selectedIds={selectedIds}
@@ -261,14 +275,22 @@ export function ConnectGoogleAccountDialog({
               lockLinkedToOtherAccounts
             />
           </div>
+        </div>
+        <DialogFooter>
           <Button
-            className="w-full"
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button
             onClick={() => void handleConnect()}
-            disabled={getLinkUrl.isPending}
+            loading={getLinkUrl.isPending}
           >
             {getLinkUrl.isPending ? "Redirecting…" : "Continue with Google"}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -355,14 +377,23 @@ function ManageGoogleAccountCardsDialog({
             idPrefix="google-manage-card"
             lockLinkedToOtherAccounts
           />
-          <Button
-            className="w-full"
-            onClick={handleSave}
-            disabled={updateCards.isPending || !account}
-          >
-            {updateCards.isPending ? "Saving…" : "Save"}
-          </Button>
         </div>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleSave}
+            disabled={!account}
+            loading={updateCards.isPending}
+          >
+            Save
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -423,91 +454,125 @@ export function GoogleAccountsSettings() {
 
   return (
     <>
-      <div className="space-y-3">
+      <SettingsCard
+        icon={Mail}
+        title="Gmail & Google Calendar"
+        bodyClassName={hasAccounts && !isLoading ? "p-0" : undefined}
+        footer={
+          hasAccounts ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => openConnect()}
+            >
+              <Plus />
+              Add Google account
+            </Button>
+          ) : null
+        }
+      >
         {isLoading ? (
           <GoogleAccountsListSkeleton />
         ) : hasAccounts ? (
-          <ul className="space-y-2">
-            {googleAccounts!.map((account) => (
-              <li
-                key={account.id}
-                className="flex flex-wrap gap-3 justify-between items-center p-3 rounded-lg border border-border"
-              >
-                <div className="space-y-1 min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {formatGoogleAccountTitle(account)}
-                  </p>
-                  {formatGoogleAccountSubtitle(account) ? (
-                    <p className="text-xs truncate text-muted-foreground">
-                      {formatGoogleAccountSubtitle(account)}
+          <ul className="divide-y">
+            {googleAccounts!.map((account) => {
+              const title = formatGoogleAccountTitle(account);
+              const subtitle = formatGoogleAccountSubtitle(account);
+              return (
+                <li
+                  key={account.id}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3.5 sm:px-5"
+                >
+                  <span
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium uppercase text-accent-foreground"
+                    aria-hidden
+                  >
+                    {title.charAt(0)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {title}
+                      </span>
+                      {account.isDefault ? (
+                        <StatusBadge label="Default" variant="muted" />
+                      ) : null}
                     </p>
-                  ) : null}
-                  <p className="text-xs text-muted-foreground">
-                    {account.linkedCardCount} card
-                    {account.linkedCardCount === 1 ? "" : "s"}
-                    {account.isDefault ? " · default" : ""}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 items-center">
-                  {account.hasRefreshToken ? (
-                    <StatusBadge label="Connected" variant="success" />
-                  ) : (
-                    <StatusBadge label="Reconnect" variant="warning" />
-                  )}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setManageAccount({
-                        id: account.id,
-                        name: account.name,
-                        email: account.email,
-                        isDefault: account.isDefault,
-                      })
-                    }
-                  >
-                    Cards
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      openConnect({
-                        accountId: account.id,
-                        creditCardIds: linkedCardIdsForAccount(
-                          account.id,
-                          account.isDefault,
-                        ),
-                      })
-                    }
-                  >
-                    Reconnect
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setDisconnectId(account.id)}
-                  >
-                    Disconnect
-                  </Button>
-                </div>
-              </li>
-            ))}
+                    <p className="truncate text-xs text-muted-foreground">
+                      {subtitle ? `${subtitle} · ` : ""}
+                      <span className="num">{account.linkedCardCount}</span>{" "}
+                      card{account.linkedCardCount === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
+                    {account.hasRefreshToken ? (
+                      <StatusBadge label="Connected" variant="success" />
+                    ) : (
+                      <StatusBadge label="Reconnect" variant="warning" />
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="ml-auto sm:ml-2"
+                      onClick={() =>
+                        setManageAccount({
+                          id: account.id,
+                          name: account.name,
+                          email: account.email,
+                          isDefault: account.isDefault,
+                        })
+                      }
+                    >
+                      <CreditCard />
+                      Cards
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={account.hasRefreshToken ? "ghost" : "default"}
+                      size="sm"
+                      onClick={() =>
+                        openConnect({
+                          accountId: account.id,
+                          creditCardIds: linkedCardIdsForAccount(
+                            account.id,
+                            account.isDefault,
+                          ),
+                        })
+                      }
+                    >
+                      <RefreshCw />
+                      Reconnect
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      aria-label={`Disconnect ${title}`}
+                      onClick={() => setDisconnectId(account.id)}
+                    >
+                      <Unlink />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">No Google accounts</p>
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">No Google accounts</p>
+            <Button
+              type="button"
+              className="w-full sm:w-auto"
+              onClick={() => openConnect()}
+            >
+              Connect Google
+            </Button>
+          </div>
         )}
-        <Button
-          type="button"
-          variant={hasAccounts ? "outline" : "default"}
-          onClick={() => openConnect()}
-        >
-          {hasAccounts ? "Add Google account" : "Connect Google"}
-        </Button>
-      </div>
+      </SettingsCard>
 
       <ConnectGoogleAccountDialog
         open={connectOpen}

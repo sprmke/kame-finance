@@ -19,10 +19,14 @@ kame-finance/
 | Path                  | Purpose                                      |
 | --------------------- | -------------------------------------------- |
 | `app/`                | Routes only                                  |
+| `features/marketing/` | Landing page sections (header, hero mock, bento, footer) |
 | `features/dashboard/` | Feature modules (credit-cards, reminders, …) |
 | `features/shared/`    | Shared auth forms/hooks                      |
-| `components/`         | Shared UI (shadcn)                           |
-| `lib/`                | db, api client, auth, env                    |
+| `components/ui/`      | shadcn/Radix primitives                      |
+| `components/brand/`   | BrandMark, BrandLogo, BrandRibbon            |
+| `components/shared/`  | Page chrome, settings cards, skeletons, dialogs |
+| `components/layout/`  | AuthPageShell and related layout shells      |
+| `lib/`                | db, api client, auth, env, CardVisual, charts |
 | `server/`             | tRPC, services, jobs                         |
 
 ## Credit cards module

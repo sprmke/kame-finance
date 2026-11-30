@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Tags, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { SettingsCard } from "@/components/shared/SettingsCard";
 import { TransactionCategoryRulesContentSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api/client";
 
@@ -41,11 +41,7 @@ export function CustomTransactionCategoriesSettings() {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Custom categories</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <SettingsCard icon={Tags} title="Custom categories" bodyClassName="space-y-4">
           <form
             className="flex flex-col gap-2 sm:flex-row"
             onSubmit={(e) => {
@@ -64,9 +60,11 @@ export function CustomTransactionCategoriesSettings() {
             />
             <Button
               type="submit"
-              disabled={createCategory.isPending || label.trim().length < 2}
+              variant="outline"
+              disabled={label.trim().length < 2}
+              loading={createCategory.isPending}
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus />
               Add
             </Button>
           </form>
@@ -74,32 +72,33 @@ export function CustomTransactionCategoriesSettings() {
           {isLoading ? (
             <TransactionCategoryRulesContentSkeleton />
           ) : !customCategories?.length ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="rounded-md border border-dashed border-border-strong bg-muted/50 px-3 py-6 text-center text-sm text-muted-foreground">
               No custom categories.
             </p>
           ) : (
-            <ul className="divide-y divide-border/60 rounded-lg border border-border/80">
+            <ul className="divide-y rounded-md border">
               {customCategories.map((category) => (
                 <li
                   key={category.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
+                  className="flex items-center justify-between gap-3 py-1.5 pl-3 pr-1.5 text-sm"
                 >
-                  <span className="font-medium">{category.label}</span>
+                  <span className="font-medium text-foreground">
+                    {category.label}
+                  </span>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="shrink-0"
+                    className="size-11 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
                     aria-label={`Delete ${category.label}`}
                     onClick={() => setDeleteSlug(category.slug)}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 />
                   </Button>
                 </li>
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+      </SettingsCard>
 
       <ConfirmDialog
         open={deleteSlug !== null}

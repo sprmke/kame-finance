@@ -45,7 +45,7 @@ export function AutomationScheduleFields({
   return (
     <div className="space-y-4">
       {!dailyOnly && (
-        <div className="inline-flex flex-col space-y-2">
+        <div className="inline-flex flex-col space-y-1.5">
           <Label>How often</Label>
           <div className={segmentedToggleRootClass}>
             {AUTOMATION_FREQUENCIES.map((frequency) => (
@@ -65,7 +65,7 @@ export function AutomationScheduleFields({
       )}
 
       {!dailyOnly && value.frequency === 'weekly' && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Day</Label>
           <Select
             value={String(value.dayOfWeek ?? 1)}
@@ -88,7 +88,7 @@ export function AutomationScheduleFields({
       )}
 
       {!dailyOnly && value.frequency === 'monthly' && (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label>Day of month</Label>
           <Select
             value={String(value.dayOfMonth ?? 1)}
@@ -112,7 +112,7 @@ export function AutomationScheduleFields({
         </div>
       )}
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label>Time</Label>
         <Input
           type="time"

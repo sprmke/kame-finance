@@ -129,7 +129,7 @@ export function SoaAdvanceRunPrompt() {
             Banks that bill late in the month often have payments due early next
             month. Fetch {targetLabel} now so due dates and reminders are ready.
           </p>
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button type="button" variant="outline" onClick={handleNotNow}>
               Not now
             </Button>

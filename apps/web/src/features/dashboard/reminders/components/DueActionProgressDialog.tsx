@@ -92,7 +92,7 @@ export function DueActionProgressDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="font-display">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
         <WorkflowProgressPanel

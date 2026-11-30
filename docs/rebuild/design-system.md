@@ -1,10 +1,15 @@
-# Design system — greenfield rebuild
+# Design system — greenfield rebuild (superseded)
 
-Status: **canonical for the new application** (see [rebuild README](./README.md))  
-Source: <https://atomiq-pi.vercel.app/> plus three app screenshots supplied by the product owner  
-Target: **new Kame Finance app** — implement tokens and components from day one (not a incremental patch on legacy amber SaaS)
+Status: **superseded**. The live UI follows Stripe-derived tokens in [`DESIGN.md`](../../DESIGN.md) and the product summary in [product/design-system.md](../product/design-system.md).
 
-**Current production UI** still follows [product/design-system.md](../product/design-system.md) (DM Sans / Sora, soft shadows). Use **this** document when building the replacement.
+This AtomIQ draft is kept only as historical research. Do not implement from it.
+
+---
+
+<details>
+<summary>Archived AtomIQ draft (do not use)</summary>
+
+Source (historical): <https://atomiq-pi.vercel.app/> plus three app screenshots supplied by the product owner.
 
 Implementation phases in §5 originally described migrating `apps/web`; for a greenfield build, treat Phases 1–3 as foundation, Phase 4 as screen build order, and skip “dual token coexistence” unless you temporarily share components with the old app.
 
@@ -589,3 +594,5 @@ Per `.cursor/rules/16-docs-sync.mdc`:
 | Density | AtomIQ is a marketing site with generous spacing; dashboard tables need a tighter variant of the same system |
 | Mascot | Open — do we want a Kame character, and if so who makes it? |
 | Dual token sets | Old and new utilities coexist during migration; Phase 5 must actually delete the deprecated ones |
+
+</details>

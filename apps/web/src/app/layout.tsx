@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import { Providers } from "@/components/providers";
 import { LOCAL_DEV_APP_URL } from "@/lib/constants/dev-url";
-import { fontDisplay, fontSans } from "@/lib/fonts";
+import { fontMono, fontSans } from "@/lib/fonts";
 
 import "@/env";
 import "./globals.css";
@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf6f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#141210" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1738" },
   ],
 };
 
@@ -32,7 +32,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${fontSans.variable} ${fontDisplay.variable}`}
+      className={`${fontSans.variable} ${fontMono.variable}`}
     >
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>

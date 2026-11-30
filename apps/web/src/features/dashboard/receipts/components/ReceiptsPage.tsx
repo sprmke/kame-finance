@@ -332,7 +332,7 @@ export function ReceiptsPage() {
                   onClick={() => receiptUpload.triggerFilePicker()}
                   disabled={receiptUpload.isPending}
                 >
-                  <Upload className="mr-2 h-4 w-4" />
+                  <Upload className="size-4" />
                   Upload receipt
                 </Button>
               </>
@@ -363,7 +363,7 @@ export function ReceiptsPage() {
               }
               disabled={receiptUpload.isPending}
             >
-              <Upload className="mr-1.5 h-3.5 w-3.5" />
+              <Upload className="size-3.5" />
               Upload receipt
             </Button>
           ) : null
@@ -440,15 +440,15 @@ export function ReceiptsPage() {
         <ReceiptsContentSkeleton />
       ) : !hasBoard ? (
         <EmptyState
-          icon={<Receipt className="h-6 w-6 text-muted-foreground" />}
+          icon={<Receipt />}
           title="No receipts"
           message="Upload a payment screenshot to validate and mark SOA paid."
         />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground tabular-nums">
+              <span className="num font-medium text-foreground">
                 {receiptCardCount}
               </span>{" "}
               {receiptCardCount === 1 ? "receipt" : "receipts"}
@@ -456,7 +456,7 @@ export function ReceiptsPage() {
             <ReceiptGroupToggle
               value={groupMode}
               onChange={handleGroupModeChange}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none"
             />
           </div>
 
@@ -474,7 +474,7 @@ export function ReceiptsPage() {
                     : undefined
                 }
               />
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                 {group.slots.map((slot) =>
                   slot.receipts.length > 0 ? (
                     renderReceiptStack(

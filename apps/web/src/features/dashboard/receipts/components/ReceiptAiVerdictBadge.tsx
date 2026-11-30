@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, HelpCircle, XCircle } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils/cn";
 import type { ReceiptAiVerdict } from "@/lib/receipts/types";
 
@@ -22,35 +23,34 @@ export function formatReceiptAiVerdictLabel(
   }
 }
 
-function compactBadgeClass(verdict: ReceiptAiVerdict | string): string {
+function verdictTone(
+  verdict: ReceiptAiVerdict | string,
+): "success" | "danger" | "warning" {
   const v = String(verdict).toLowerCase();
-  if (v === "valid" || v === "likely_valid") {
-    return "bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30";
-  }
-  if (v === "invalid") {
-    return "bg-red-50 text-red-800 ring-red-200 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30";
-  }
-  return "bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-500/30";
+  if (v === "valid" || v === "likely_valid") return "success";
+  if (v === "invalid") return "danger";
+  return "warning";
 }
 
-function cardClass(verdict: ReceiptAiVerdict | string): string {
-  const v = String(verdict).toLowerCase();
-  if (v === "valid" || v === "likely_valid") {
-    return "border-emerald-200/80 bg-emerald-50/80 dark:border-emerald-500/25 dark:bg-emerald-500/10";
-  }
-  if (v === "invalid") {
-    return "border-red-200/80 bg-red-50/60 dark:border-red-500/25 dark:bg-red-500/10";
-  }
-  return "border-amber-200/80 bg-amber-50/60 dark:border-amber-500/25 dark:bg-amber-500/10";
-}
+const CARD_CLASS = {
+  success: "bg-tone-success-bg/60",
+  danger: "bg-tone-danger-bg/60",
+  warning: "bg-tone-warning-bg/60",
+} as const;
+
+const ICON_CLASS = {
+  success: "text-tone-success-fg",
+  danger: "text-tone-danger-fg",
+  warning: "text-tone-warning-fg",
+} as const;
 
 function NoticeIcon({ verdict }: { verdict: ReceiptAiVerdict | string }) {
   const v = String(verdict).toLowerCase();
-  const className = "size-4 shrink-0 mt-0.5";
+  const className = cn("mt-0.5 size-4 shrink-0", ICON_CLASS[verdictTone(v)]);
   if (v === "valid" || v === "likely_valid") {
     return (
       <CheckCircle2
-        className={cn(className, "text-emerald-600 dark:text-emerald-400")}
+        className={className}
         aria-hidden
       />
     );
@@ -58,7 +58,7 @@ function NoticeIcon({ verdict }: { verdict: ReceiptAiVerdict | string }) {
   if (v === "invalid") {
     return (
       <XCircle
-        className={cn(className, "text-red-600 dark:text-red-400")}
+        className={className}
         aria-hidden
       />
     );
@@ -66,14 +66,14 @@ function NoticeIcon({ verdict }: { verdict: ReceiptAiVerdict | string }) {
   if (v === "unclear") {
     return (
       <HelpCircle
-        className={cn(className, "text-amber-600 dark:text-amber-400")}
+        className={className}
         aria-hidden
       />
     );
   }
   return (
     <AlertTriangle
-      className={cn(className, "text-amber-600 dark:text-amber-400")}
+      className={className}
       aria-hidden
     />
   );
@@ -96,23 +96,17 @@ export function ReceiptAiVerdictBadge({
 
   if (compact) {
     return (
-      <span
-        className={cn(
-          "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1",
-          compactBadgeClass(verdict),
-          className,
-        )}
-      >
+      <Badge variant={verdictTone(verdict)} className={className}>
         {formatReceiptAiVerdictLabel(verdict)}
-      </span>
+      </Badge>
     );
   }
 
   return (
     <div
       className={cn(
-        "flex gap-2 rounded-lg border px-3 py-2.5",
-        cardClass(verdict),
+        "flex gap-2 rounded-sm px-3 py-2.5",
+        CARD_CLASS[verdictTone(verdict)],
         className,
       )}
       role="status"
@@ -123,7 +117,7 @@ export function ReceiptAiVerdictBadge({
           {formatReceiptAiVerdictLabel(verdict)}
         </p>
         {summary ? (
-          <p className="text-[11px] leading-snug text-muted-foreground">
+          <p className="text-xs leading-snug text-muted-foreground">
             {summary}
           </p>
         ) : null}
