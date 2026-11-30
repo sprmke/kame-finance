@@ -52,10 +52,10 @@ export function resolveDueEntryForStatement(
   );
   const prefix = cardPrefix(statement.issuerId, statement.cardLast4);
 
+  // Match billing month only — never due-date month (due is usually next month).
   return dues.find((due) => {
     if (cardPrefix(due.issuerId, due.cardLast4) !== prefix) return false;
-    if (due.statementPeriodKey === statementPeriodKey) return true;
-    return due.dueDateYmd.slice(0, 7) === statementPeriodKey;
+    return due.statementPeriodKey === statementPeriodKey;
   });
 }
 
