@@ -1,9 +1,21 @@
 import Link from "next/link";
 import type { Route } from "next";
-import { ArrowLeft, Mail, MessageCircle, Slack } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarClock,
+  Mail,
+  MessageCircle,
+  Slack,
+  Tags,
+  Wand,
+} from "lucide-react";
 
 import { DashboardPageHeader } from "@/components/shared/DashboardPageHeader";
 import { DashboardSection } from "@/components/shared/DashboardSection";
+import {
+  SettingsCard,
+  SettingsSection,
+} from "@/components/shared/SettingsCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -568,125 +580,78 @@ export function AutomationsContentSkeleton() {
 
 function FieldRowSkeleton({ labelWidth = "w-20" }: { labelWidth?: string }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <Skeleton className={`h-4 ${labelWidth}`} />
-      <Skeleton className="h-10 w-full rounded-md" />
+      <Skeleton className="h-9 w-full rounded-sm" />
     </div>
   );
 }
 
 export function IntegrationsSettingsSkeleton() {
   return (
-    <SkeletonShell label="Loading integrations">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Mail className="h-5 w-5 text-primary" aria-hidden />
-                <CardTitle className="text-base">
-                  Gmail &amp; Google Calendar
-                </CardTitle>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <GoogleAccountsListSkeleton />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageCircle
-                  className="h-5 w-5 text-primary"
-                  aria-hidden
-                />
-                <CardTitle className="text-base">Telegram</CardTitle>
-              </div>
-              <Skeleton className="h-5 w-20 rounded-full" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <FieldRowSkeleton labelWidth="w-16" />
-            <FieldRowSkeleton labelWidth="w-14" />
-            <FieldRowSkeleton labelWidth="w-28" />
-            <Skeleton className="h-10 w-full rounded-md" />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Slack className="h-5 w-5 text-primary" aria-hidden />
-                <CardTitle className="text-base">Slack</CardTitle>
-              </div>
-              <Skeleton className="h-5 w-20 rounded-full" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <FieldRowSkeleton labelWidth="w-24" />
-            <Skeleton className="h-10 w-full rounded-md" />
-          </CardContent>
-        </Card>
-
-        <AiKeysCardSkeleton />
-      </div>
+    <SkeletonShell label="Loading integrations" className="flex flex-col gap-4">
+      <SettingsCard icon={Mail} title="Gmail & Google Calendar">
+        <GoogleAccountsListSkeleton rows={1} />
+      </SettingsCard>
+      <SettingsCard
+        icon={MessageCircle}
+        title="Telegram"
+        bodyClassName="grid gap-4 sm:grid-cols-2"
+        footer={<Skeleton className="h-9 w-full rounded-sm sm:w-32" />}
+      >
+        <FieldRowSkeleton labelWidth="w-16" />
+        <FieldRowSkeleton labelWidth="w-14" />
+        <div className="sm:col-span-2">
+          <FieldRowSkeleton labelWidth="w-28" />
+        </div>
+      </SettingsCard>
+      <SettingsCard
+        icon={Slack}
+        title="Slack"
+        footer={<Skeleton className="h-9 w-full rounded-sm sm:w-24" />}
+      >
+        <FieldRowSkeleton labelWidth="w-24" />
+      </SettingsCard>
     </SkeletonShell>
   );
 }
 
 export function SoaWorkflowSettingsSkeleton() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">SOA</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="max-w-xs space-y-2">
-          <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-        <Skeleton className="h-10 w-16 rounded-md" />
-      </CardContent>
-    </Card>
+    <SettingsCard
+      icon={CalendarClock}
+      title="Early run reminder"
+      footer={<Skeleton className="h-9 w-full rounded-sm sm:w-16" />}
+    >
+      <div className="max-w-[12rem]">
+        <FieldRowSkeleton labelWidth="w-24" />
+      </div>
+    </SettingsCard>
   );
 }
 
 export function CustomTransactionCategoriesSettingsSkeleton() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Custom categories</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Skeleton className="h-10 w-full rounded-md sm:flex-1" />
-          <Skeleton className="h-10 w-full rounded-md sm:w-20" />
-        </div>
-        <CategoryRulesSkeleton />
-      </CardContent>
-    </Card>
+    <SettingsCard icon={Tags} title="Custom categories" bodyClassName="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Skeleton className="h-9 w-full rounded-sm sm:flex-1" />
+        <Skeleton className="h-9 w-full rounded-sm sm:w-20" />
+      </div>
+      <CategoryRulesSkeleton />
+    </SettingsCard>
   );
 }
 
 export function TransactionCategoryRulesSettingsSkeleton() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Category rules</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Skeleton className="h-10 w-full rounded-md sm:flex-1" />
-          <Skeleton className="h-10 w-full rounded-md sm:w-[200px]" />
-          <Skeleton className="h-10 w-full rounded-md sm:w-20" />
-        </div>
-        <CategoryRulesSkeleton />
-      </CardContent>
-    </Card>
+    <SettingsCard icon={Wand} title="Category rules" bodyClassName="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Skeleton className="h-9 w-full rounded-sm sm:flex-1" />
+        <Skeleton className="h-9 w-full rounded-sm sm:w-[200px]" />
+        <Skeleton className="h-9 w-full rounded-sm sm:w-20" />
+      </div>
+      <CategoryRulesSkeleton />
+    </SettingsCard>
   );
 }
 
@@ -700,12 +665,21 @@ export function TransactionCategoryRulesContentSkeleton() {
 
 export function SettingsPageSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       <DashboardPageHeader title="Settings" />
-      <IntegrationsSettingsSkeleton />
-      <SoaWorkflowSettingsSkeleton />
-      <CustomTransactionCategoriesSettingsSkeleton />
-      <TransactionCategoryRulesSettingsSkeleton />
+      <SettingsSection title="Integrations">
+        <IntegrationsSettingsSkeleton />
+      </SettingsSection>
+      <SettingsSection title="AI">
+        <AiKeysCardSkeleton />
+      </SettingsSection>
+      <SettingsSection title="SOA">
+        <SoaWorkflowSettingsSkeleton />
+      </SettingsSection>
+      <SettingsSection title="Categories">
+        <CustomTransactionCategoriesSettingsSkeleton />
+        <TransactionCategoryRulesSettingsSkeleton />
+      </SettingsSection>
     </div>
   );
 }

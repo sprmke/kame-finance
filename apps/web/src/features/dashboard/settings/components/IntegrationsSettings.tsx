@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Mail, MessageCircle, Slack } from 'lucide-react';
+import { MessageCircle, Slack } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { IntegrationsSettingsSkeleton } from '@/components/shared/skeletons';
+import { SettingsCard } from '@/components/shared/SettingsCard';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -15,7 +15,6 @@ import { api } from '@/lib/api/client';
 
 import { useGoogleLinkCallback } from '@/hooks/use-google-link-callback';
 
-import { AiApiKeysSettings } from './AiApiKeysSettings';
 import { GoogleAccountsSettings } from './GoogleAccountsSettings';
 
 export function IntegrationsSettings() {
@@ -71,62 +70,22 @@ export function IntegrationsSettings() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <div className="flex flex-wrap gap-3 justify-between items-center">
-            <div className="flex gap-2 items-center">
-              <Mail className="w-5 h-5 text-primary" />
-              <CardTitle className="text-base">
-                Gmail & Google Calendar
-              </CardTitle>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <GoogleAccountsSettings />
-        </CardContent>
-      </Card>
+    <>
+      <GoogleAccountsSettings />
 
-      <Card>
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <div className="flex gap-2 items-center">
-              <MessageCircle className="w-5 h-5 text-primary" />
-              <CardTitle className="text-base">Telegram</CardTitle>
-            </div>
-            {connected.has('telegram') && (
-              <StatusBadge label="Connected" variant="success" />
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="space-y-2">
-            <Label>Bot token</Label>
-            <PasswordInput
-              value={telegramToken}
-              onChange={(e) => setTelegramToken(e.target.value)}
-              placeholder="From @BotFather"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Chat ID</Label>
-            <Input
-              value={telegramChat}
-              onChange={(e) => setTelegramChat(e.target.value)}
-              placeholder="Your chat or group ID"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Web link (optional)</Label>
-            <Input
-              value={telegramWebLink}
-              onChange={(e) => setTelegramWebLink(e.target.value)}
-              placeholder="https://web.telegram.org/k/#@your_bot"
-            />
-          </div>
+      <SettingsCard
+        icon={MessageCircle}
+        title="Telegram"
+        status={
+          connected.has('telegram') ? (
+            <StatusBadge label="Connected" variant="success" />
+          ) : null
+        }
+        bodyClassName="grid gap-4 sm:grid-cols-2"
+        footer={
           <Button
-            className="w-full"
+            className="w-full sm:w-auto"
+            loading={upsert.isPending && upsert.variables?.provider === 'telegram'}
             onClick={() =>
               upsert.mutate({
                 provider: 'telegram',
@@ -140,32 +99,51 @@ export function IntegrationsSettings() {
           >
             Save Telegram
           </Button>
-        </CardContent>
-      </Card>
+        }
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="telegram-bot-token">Bot token</Label>
+          <PasswordInput
+            id="telegram-bot-token"
+            value={telegramToken}
+            onChange={(e) => setTelegramToken(e.target.value)}
+            placeholder="From @BotFather"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="telegram-chat-id">Chat ID</Label>
+          <Input
+            id="telegram-chat-id"
+            value={telegramChat}
+            onChange={(e) => setTelegramChat(e.target.value)}
+            placeholder="Your chat or group ID"
+          />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label htmlFor="telegram-web-link">
+            Web link <span className="font-normal text-quiet">optional</span>
+          </Label>
+          <Input
+            id="telegram-web-link"
+            value={telegramWebLink}
+            onChange={(e) => setTelegramWebLink(e.target.value)}
+            placeholder="https://web.telegram.org/k/#@your_bot"
+          />
+        </div>
+      </SettingsCard>
 
-      <Card>
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <div className="flex gap-2 items-center">
-              <Slack className="w-5 h-5 text-primary" />
-              <CardTitle className="text-base">Slack</CardTitle>
-            </div>
-            {connected.has('slack') && (
-              <StatusBadge label="Connected" variant="success" />
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="space-y-2">
-            <Label>Webhook URL</Label>
-            <PasswordInput
-              value={slackWebhook}
-              onChange={(e) => setSlackWebhook(e.target.value)}
-              placeholder="https://hooks.slack.com/..."
-            />
-          </div>
+      <SettingsCard
+        icon={Slack}
+        title="Slack"
+        status={
+          connected.has('slack') ? (
+            <StatusBadge label="Connected" variant="success" />
+          ) : null
+        }
+        footer={
           <Button
-            className="w-full"
+            className="w-full sm:w-auto"
+            loading={upsert.isPending && upsert.variables?.provider === 'slack'}
             onClick={() =>
               upsert.mutate({
                 provider: 'slack',
@@ -175,10 +153,18 @@ export function IntegrationsSettings() {
           >
             Save Slack
           </Button>
-        </CardContent>
-      </Card>
-
-      <AiApiKeysSettings />
-    </div>
+        }
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="slack-webhook-url">Webhook URL</Label>
+          <PasswordInput
+            id="slack-webhook-url"
+            value={slackWebhook}
+            onChange={(e) => setSlackWebhook(e.target.value)}
+            placeholder="https://hooks.slack.com/..."
+          />
+        </div>
+      </SettingsCard>
+    </>
   );
 }

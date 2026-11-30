@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { SettingsCard } from "@/components/shared/SettingsCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -1166,43 +1167,38 @@ export function EditSoaPeriodFormSkeleton() {
 /** Mirrors the Google account rows in Settings. */
 export function GoogleAccountsListSkeleton({ rows = 2 }: { rows?: number }) {
   return (
-    <div className="space-y-3">
-      <ul className="space-y-2">
-        {Array.from({ length: rows }).map((_, i) => (
-          <li
-            key={i}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3"
-          >
-            <div className="min-w-0 space-y-1">
-              <Skeleton className="h-4 w-44" />
-              <Skeleton className="h-3 w-52" />
-              <Skeleton className="h-3 w-24" />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Skeleton className="h-5 w-20 rounded-full" />
-              <Skeleton className="h-9 w-16 rounded-md" />
-              <Skeleton className="h-9 w-20 rounded-md" />
-              <Skeleton className="h-9 w-20 rounded-md" />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <Skeleton className="h-10 w-44 rounded-md" />
-    </div>
+    <ul className="-m-4 divide-y sm:-m-5">
+      {Array.from({ length: rows }).map((_, i) => (
+        <li
+          key={i}
+          className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5"
+        >
+          <Skeleton className="size-9 shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-44" />
+            <Skeleton className="h-3 w-52" />
+          </div>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <Skeleton className="h-5 w-20 rounded-xs" />
+            <Skeleton className="ml-auto h-8 w-20 rounded-sm sm:ml-2" />
+            <Skeleton className="h-8 w-24 rounded-sm" />
+            <Skeleton className="size-8 rounded-sm" />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /** Mirrors a group of pickable credit cards inside the Google dialogs. */
 export function CreditCardChecklistSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <ul className="max-h-56 space-y-2 overflow-y-auto rounded-md border border-border p-3">
+    <ul className="max-h-64 divide-y overflow-y-auto rounded-md border">
       {Array.from({ length: rows }).map((_, i) => (
-        <li key={i} className="flex min-h-[44px] items-start gap-3 px-1 py-1">
-          <Skeleton className="mt-1 h-4 w-4 shrink-0 rounded-sm" />
-          <div className="min-w-0 flex-1 space-y-1">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-3 w-28" />
-          </div>
+        <li key={i} className="flex min-h-11 items-center gap-3 px-3 py-2">
+          <Skeleton className="size-4 shrink-0 rounded-xs" />
+          <Skeleton className="h-5 w-7 shrink-0 rounded-[3px]" />
+          <Skeleton className="h-4 w-44" />
         </li>
       ))}
     </ul>
@@ -1211,46 +1207,42 @@ export function CreditCardChecklistSkeleton({ rows = 4 }: { rows?: number }) {
 
 export function CategoryRulesSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="max-h-80 divide-y divide-border/60 overflow-y-auto rounded-md border border-border">
+    <div className="max-h-80 divide-y overflow-y-auto rounded-md border">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
+          className="flex items-center justify-between gap-3 py-1.5 pl-3 pr-1.5 text-sm"
         >
           <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-10 w-10 shrink-0 rounded-md" />
+          <Skeleton className="size-11 shrink-0 rounded-sm sm:size-8" />
         </div>
       ))}
     </div>
   );
 }
 
-/** Mirrors the two provider columns in `AiApiKeysSettings`. */
+/** Mirrors the two provider panels in `AiApiKeysSettings`. */
 export function AiKeysCardSkeleton() {
   return (
-    <Card className="lg:col-span-2">
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-          <CardTitle className="text-base">Receipt AI</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-3 w-24" />
-            </div>
-            <Skeleton className="h-10 w-full rounded-md" />
-            <div className="flex flex-wrap gap-2">
-              <Skeleton className="h-10 flex-1 rounded-md sm:w-28 sm:flex-none" />
-              <Skeleton className="h-10 flex-1 rounded-md sm:w-20 sm:flex-none" />
-            </div>
+    <SettingsCard
+      icon={Sparkles}
+      title="Receipt AI"
+      bodyClassName="grid grid-cols-1 gap-4 xl:grid-cols-2"
+    >
+      {Array.from({ length: 2 }).map((_, i) => (
+        <div key={i} className="flex flex-col gap-3 rounded-md border p-4">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="ml-auto h-3 w-28" />
           </div>
-        ))}
-      </CardContent>
-    </Card>
+          <Skeleton className="h-9 w-full rounded-sm" />
+          <div className="flex gap-2">
+            <Skeleton className="h-8 flex-1 rounded-sm sm:w-28 sm:flex-none" />
+            <Skeleton className="h-8 flex-1 rounded-sm sm:w-16 sm:flex-none" />
+          </div>
+        </div>
+      ))}
+    </SettingsCard>
   );
 }
 

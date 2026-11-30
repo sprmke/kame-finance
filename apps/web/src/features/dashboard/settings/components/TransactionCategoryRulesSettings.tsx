@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Plus, Trash2, Wand } from "lucide-react";
 import { toast } from "sonner";
 
+import { SettingsCard } from "@/components/shared/SettingsCard";
 import { TransactionCategoryRulesContentSkeleton } from "@/components/shared/skeletons";
+import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -44,11 +45,7 @@ export function TransactionCategoryRulesSettings() {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Category rules</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SettingsCard icon={Wand} title="Category rules" bodyClassName="space-y-4">
         <form
           className="flex flex-col gap-2 sm:flex-row"
           onSubmit={(e) => {
@@ -79,9 +76,11 @@ export function TransactionCategoryRulesSettings() {
           </Select>
           <Button
             type="submit"
-            disabled={createRule.isPending || !keyword.trim()}
+            variant="outline"
+            disabled={!keyword.trim()}
+            loading={createRule.isPending}
           >
-            <Plus className="size-4" />
+            <Plus />
             Add
           </Button>
         </form>
@@ -89,43 +88,42 @@ export function TransactionCategoryRulesSettings() {
         {isLoading ? (
           <TransactionCategoryRulesContentSkeleton />
         ) : !rules?.length ? (
-          <p className="text-sm text-muted-foreground">No custom rules yet.</p>
+          <p className="rounded-md border border-dashed border-border-strong bg-muted/50 px-3 py-6 text-center text-sm text-muted-foreground">
+            No custom rules yet.
+          </p>
         ) : (
-          <ul className="max-h-80 divide-y divide-border/60 overflow-y-auto rounded-md border border-border">
+          <ul className="max-h-80 divide-y overflow-y-auto rounded-md border">
             {rules.map((rule) => (
               <li
                 key={rule.id}
-                className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
+                className="flex items-center justify-between gap-3 py-1.5 pl-3 pr-1.5 text-sm"
               >
-                <div className="min-w-0">
-                  <span className="font-mono text-xs font-medium">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <code className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-foreground dark:bg-navy-900">
                     {rule.keyword}
-                  </span>
-                  <span className="mx-2 text-muted-foreground">→</span>
-                  <span>
+                  </code>
+                  <ArrowRight className="size-3.5 text-quiet" aria-hidden />
+                  <span className="text-foreground">
                     {options?.find((o) => o.slug === rule.categorySlug)
                       ?.label ?? rule.categorySlug}
                   </span>
                   {rule.source === "learned" && (
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      learned
-                    </span>
+                    <StatusBadge label="Learned" variant="muted" />
                   )}
                 </div>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="shrink-0"
+                  className="size-11 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
                   aria-label="Delete rule"
                   onClick={() => deleteRule.mutate({ ruleId: rule.id })}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 />
                 </Button>
               </li>
             ))}
           </ul>
         )}
-      </CardContent>
-    </Card>
+    </SettingsCard>
   );
 }
