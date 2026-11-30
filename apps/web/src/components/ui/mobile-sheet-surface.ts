@@ -44,7 +44,15 @@ export const mobileFloatingSheetClassName = [
   "max-md:overflow-y-auto",
 ].join(" ");
 
-/** Dimmer behind floating sheets on mobile (portal sibling). */
+/**
+ * Single portal child that wraps the dimmer + floating content.
+ * Radix Select/Menu portals use `Presence` + `Portal asChild`, which require
+ * exactly one element child (`React.Children.only`).
+ */
+export const mobileFloatingSheetFrameClassName =
+  "max-md:fixed max-md:inset-0 max-md:z-50 md:contents";
+
+/** Dimmer behind floating sheets on mobile (inside the portal frame). */
 export const mobileFloatingSheetOverlayClassName =
   "fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] dark:bg-black/70 md:hidden";
 

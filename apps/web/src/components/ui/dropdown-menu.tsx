@@ -6,6 +6,7 @@ import { Check, ChevronRight, Circle } from "lucide-react";
 
 import {
   mobileFloatingSheetClassName,
+  mobileFloatingSheetFrameClassName,
   mobileFloatingSheetOverlayClassName,
   mobileSheetHandleClassName,
 } from "@/components/ui/mobile-sheet-surface";
@@ -70,21 +71,26 @@ const DropdownMenuContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
 >(({ className, sideOffset = 6, children, ...props }, ref) => (
   <DropdownMenuPrimitive.Portal>
-    <div className={mobileFloatingSheetOverlayClassName} aria-hidden />
-    <DropdownMenuPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        menuSurface,
-        "min-w-[12rem]",
-        mobileFloatingSheetClassName,
-        className,
-      )}
-      {...props}
-    >
-      <div className={cn(mobileSheetHandleClassName, "mb-2 mt-1")} aria-hidden />
-      {children}
-    </DropdownMenuPrimitive.Content>
+    <div className={mobileFloatingSheetFrameClassName}>
+      <div className={mobileFloatingSheetOverlayClassName} aria-hidden />
+      <DropdownMenuPrimitive.Content
+        ref={ref}
+        sideOffset={sideOffset}
+        className={cn(
+          menuSurface,
+          "min-w-[12rem]",
+          mobileFloatingSheetClassName,
+          className,
+        )}
+        {...props}
+      >
+        <div
+          className={cn(mobileSheetHandleClassName, "mb-2 mt-1")}
+          aria-hidden
+        />
+        {children}
+      </DropdownMenuPrimitive.Content>
+    </div>
   </DropdownMenuPrimitive.Portal>
 ));
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
