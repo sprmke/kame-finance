@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { creditCards, dueEntries } from "@/lib/db/schema";
 
 import { googleCalendarService } from "./google-calendar.service";
+import { reminderLogService } from "./reminder-log.service";
 import { invalidateDueEntryRows } from "./user-rows.service";
 
 type SoaRow = {
@@ -82,6 +83,12 @@ export const dueEntryUpsertService = {
     let calendarDirty = false;
     const cardsWithSoaUpsert = new Set<string>();
     const convertedExpectedIds = new Set<string>();
+    const newlyPaidZeroEntries: Array<{
+      issuerId: string;
+      cardLast4: string;
+      dueDateYmd: string;
+      creditCardId: string | null;
+    }> = [];
 
     for (const r of rows) {
       if (r.soaUnavailable) {
@@ -151,16 +158,29 @@ export const dueEntryUpsertService = {
         if (card?.id) cardsWithSoaUpsert.add(card.id);
         added++;
         calendarDirty = true;
+        if (zeroBalance) {
+          newlyPaidZeroEntries.push({
+            issuerId,
+            cardLast4,
+            dueDateYmd: ymd,
+            creditCardId: card?.id ?? null,
+          });
+        }
         continue;
       }
 
       if (existing.source === "expected") convertedExpectedIds.add(existing.id);
-      if (existing.dueDateYmd !== ymd || existing.paidAt) calendarDirty = true;
 
+      const newlyPaidZero = zeroBalance && !existing.paidAt;
       const paidAt =
         existing.paidAt ?? (zeroBalance ? new Date() : null);
       const paidAmount =
         existing.paidAmount ?? (zeroBalance ? "0.00" : null);
+
+      // Newly auto-paid zero balances must refresh calendar (paidAt was null).
+      if (existing.dueDateYmd !== ymd || existing.paidAt || newlyPaidZero) {
+        calendarDirty = true;
+      }
 
       await db
         .update(dueEntries)
@@ -176,6 +196,14 @@ export const dueEntryUpsertService = {
         );
       if (card?.id) cardsWithSoaUpsert.add(card.id);
       updated++;
+      if (newlyPaidZero) {
+        newlyPaidZeroEntries.push({
+          issuerId,
+          cardLast4,
+          dueDateYmd: ymd,
+          creditCardId: card?.id ?? existing.creditCardId ?? null,
+        });
+      }
     }
 
     if (cardsWithSoaUpsert.size > 0) {
@@ -204,6 +232,22 @@ export const dueEntryUpsertService = {
       invalidateDueEntryRows();
     }
 
+    for (const entry of newlyPaidZeroEntries) {
+      const windowDays = await reminderSuppressWindowDays(
+        userId,
+        entry.creditCardId,
+      );
+      await reminderLogService.suppressForDueEntry(
+        userId,
+        {
+          issuerId: entry.issuerId,
+          cardLast4: entry.cardLast4,
+          dueDateYmd: entry.dueDateYmd,
+        },
+        windowDays,
+      );
+    }
+
     if (calendarDirty) {
       await googleCalendarService.reconcileDueEvents(userId);
     }
@@ -211,3 +255,24 @@ export const dueEntryUpsertService = {
     return { added, updated, skipped };
   },
 };
+
+async function reminderSuppressWindowDays(
+  userId: string,
+  creditCardId: string | null,
+): Promise<number> {
+  if (creditCardId) {
+    const card = await db.query.creditCards.findFirst({
+      where: and(
+        eq(creditCards.id, creditCardId),
+        eq(creditCards.userId, userId),
+      ),
+      columns: { reminderWindowDays: true },
+    });
+    if (card?.reminderWindowDays != null) {
+      return card.reminderWindowDays + 2;
+    }
+  }
+  return (
+    Math.max(0, Number(process.env.DUE_REMINDERS_WINDOW_DAYS ?? "4") || 4) + 2
+  );
+}

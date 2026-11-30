@@ -1,26 +1,26 @@
 /**
- * Mark zero-balance due entries as paid and clear any receipt link.
- *
- * Zero total/minimum SOA cycles need no payment proof. Prior-cycle receipts
- * must not stay attached via due.receiptId.
+ * Mark zero-balance due entries as paid, clear receipt links, suppress
+ * reminders, and reconcile Google Calendar paid status.
  *
  * Usage:
- *   DRY_RUN=1 bun run scripts/fix-zero-balance-dues.ts
- *   bun run scripts/fix-zero-balance-dues.ts
- *   USER_ID=<uuid> bun run scripts/fix-zero-balance-dues.ts
+ *   DRY_RUN=1 bun --env-file=apps/web/.env.local run scripts/fix-zero-balance-dues.ts
+ *   bun --env-file=apps/web/.env.local run scripts/fix-zero-balance-dues.ts
+ *   USER_ID=<uuid> bun --env-file=apps/web/.env.local run scripts/fix-zero-balance-dues.ts
  */
 import { eq } from "drizzle-orm";
 
 import { db } from "../apps/web/src/lib/db";
 import { dueEntries } from "../apps/web/src/lib/db/schema";
 import { isZeroBalanceStatement } from "../apps/web/src/lib/soa/paid-status";
+import { googleCalendarService } from "../apps/web/src/server/services/google-calendar.service";
+import { reminderLogService } from "../apps/web/src/server/services/reminder-log.service";
 
 const dryRun = (process.env.DRY_RUN ?? "").trim() === "1";
-const userId = process.env.USER_ID?.trim() || null;
+const userIdFilter = process.env.USER_ID?.trim() || null;
 
 async function main() {
   const rows = await db.query.dueEntries.findMany({
-    where: userId ? eq(dueEntries.userId, userId) : undefined,
+    where: userIdFilter ? eq(dueEntries.userId, userIdFilter) : undefined,
     columns: {
       id: true,
       userId: true,
@@ -32,6 +32,7 @@ async function main() {
       paidAt: true,
       paidAmount: true,
       receiptId: true,
+      creditCardId: true,
     },
   });
 
@@ -45,12 +46,14 @@ async function main() {
   let markedPaid = 0;
   let clearedReceipt = 0;
   let skipped = 0;
+  const usersToReconcile = new Set<string>();
 
   for (const row of targets) {
     const needsPaid = !row.paidAt;
     const needsClearReceipt = row.receiptId != null;
     if (!needsPaid && !needsClearReceipt) {
       skipped++;
+      usersToReconcile.add(row.userId);
       continue;
     }
 
@@ -66,6 +69,8 @@ async function main() {
         .filter(Boolean)
         .join(" "),
     );
+
+    usersToReconcile.add(row.userId);
 
     if (dryRun) {
       if (needsPaid) markedPaid++;
@@ -83,19 +88,44 @@ async function main() {
       })
       .where(eq(dueEntries.id, row.id));
 
-    if (needsPaid) markedPaid++;
+    if (needsPaid) {
+      markedPaid++;
+      await reminderLogService.suppressForDueEntry(
+        row.userId,
+        {
+          issuerId: row.issuerId,
+          cardLast4: row.cardLast4,
+          dueDateYmd: row.dueDateYmd,
+        },
+        Math.max(0, Number(process.env.DUE_REMINDERS_WINDOW_DAYS ?? "4") || 4) +
+          2,
+      );
+    }
     if (needsClearReceipt) clearedReceipt++;
+  }
+
+  let calendarPaid = 0;
+  let calendarErrors: string[] = [];
+  if (!dryRun) {
+    for (const userId of usersToReconcile) {
+      const result = await googleCalendarService.reconcileDueEvents(userId);
+      calendarPaid += result.paid;
+      if (result.error) calendarErrors.push(`${userId}: ${result.error}`);
+    }
   }
 
   console.log(
     JSON.stringify(
       {
         dryRun,
-        userId,
+        userId: userIdFilter,
         zeroBalanceRows: targets.length,
         markedPaid,
         clearedReceipt,
         alreadyClean: skipped,
+        usersReconciled: usersToReconcile.size,
+        calendarPaid,
+        calendarErrors,
       },
       null,
       2,

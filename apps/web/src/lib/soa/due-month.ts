@@ -1,9 +1,26 @@
+import { isZeroBalanceStatement } from "@/lib/soa/paid-status";
+
 export type DueMonthPaidStatus = "all_paid" | "partial" | "unpaid";
 
 export type DueEntryForStatementMonth = {
   statementPeriodKey: string;
   paidAt: Date | null;
+  totalDue?: string | null;
+  minimumDue?: string | null;
 };
+
+export function isDueEntrySettled(
+  entry: Pick<
+    DueEntryForStatementMonth,
+    "paidAt" | "totalDue" | "minimumDue"
+  >,
+): boolean {
+  if (entry.paidAt) return true;
+  return isZeroBalanceStatement({
+    totalDue: entry.totalDue,
+    minimumDue: entry.minimumDue,
+  });
+}
 
 export function dueMonthPaidSummary(
   entries: DueEntryForStatementMonth[],
@@ -13,7 +30,7 @@ export function dueMonthPaidSummary(
     (entry) => entry.statementPeriodKey === monthKey,
   );
   return {
-    paidCount: inMonth.filter((entry) => entry.paidAt).length,
+    paidCount: inMonth.filter((entry) => isDueEntrySettled(entry)).length,
     totalCount: inMonth.length,
   };
 }
