@@ -80,3 +80,18 @@ export function isStaleFutureExpectedDue(
   const period = statementMonthForDueYmd(dueDateYmd, schedule);
   return statementPeriodOrdinal(period) > statementPeriodOrdinal(current);
 }
+
+/**
+ * A real SOA due row only covers an expected placeholder with the same due
+ * date. A prior cycle's payment can fall in the same calendar month (a
+ * November statement due December 1) and must not hide the open statement
+ * month's placeholder.
+ */
+export function hasSoaDueEntryForDate(
+  entries: ReadonlyArray<{ source: string; dueDateYmd: string }>,
+  dueDateYmd: string,
+): boolean {
+  return entries.some(
+    (entry) => entry.source === "soa" && entry.dueDateYmd === dueDateYmd,
+  );
+}

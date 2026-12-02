@@ -63,6 +63,7 @@ type OverviewPeriodMissionProps = {
     totalDue: string;
     paidAt: Date | null;
     source: string;
+    soaMissing?: boolean;
     daysAway: number;
   }>;
   remindersReady: number;
@@ -199,20 +200,25 @@ export function OverviewPeriodMission({
   }
 
   for (const due of upcomingDues) {
+    const awaitingStatement = due.source === "expected";
+    const soaMissing = awaitingStatement && due.soaMissing === true;
     attention.push({
       id: due.id,
       label: formatDueCardTitle(due),
-      detail:
-        due.source === "expected"
+      detail: awaitingStatement
+        ? soaMissing
           ? `SOA missing · ${formatDaysAway(due.daysAway)}`
-          : `${due.totalDue} · ${formatDaysAway(due.daysAway)}`,
+          : `Pending · ${formatDaysAway(due.daysAway)}`
+        : `${due.totalDue} · ${formatDaysAway(due.daysAway)}`,
       href: ROUTES.dashboard.reminders,
       variant:
-        due.daysAway < 0
-          ? "destructive"
-          : due.daysAway <= 3
-            ? "warning"
-            : "muted",
+        awaitingStatement && !soaMissing
+          ? "muted"
+          : due.daysAway < 0
+            ? "destructive"
+            : due.daysAway <= 3
+              ? "warning"
+              : "muted",
     });
   }
 

@@ -9,6 +9,7 @@ import {
 import {
   currentStatementMonth,
   expectedDueYmdsToEnsure,
+  hasSoaDueEntryForDate,
   isStaleFutureExpectedDue,
 } from "@/lib/credit-cards/expected-cycle";
 import { formatExpectedDueDate } from "@/lib/credit-cards/expected-due";
@@ -126,7 +127,7 @@ export const expectedDueEntryService = {
             sameCard(entry, card) &&
             entry.dueDateYmd.startsWith(dueMonth),
         );
-        if (forMonth.some((entry) => entry.source === "soa")) continue;
+        if (hasSoaDueEntryForDate(forMonth, dueDateYmd)) continue;
 
         const expected = forMonth.find((entry) => entry.source === "expected");
         const values = {

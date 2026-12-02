@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { statementMonthForDueYmd } from "@/lib/credit-cards/billing-cycle";
 import {
   expectedDueYmdsToEnsure,
+  hasSoaDueEntryForDate,
   isStaleFutureExpectedDue,
 } from "@/lib/credit-cards/expected-cycle";
 
@@ -84,6 +85,35 @@ describe("expected due cycle on 19 Oct 2026", () => {
     ).toBe(false);
     expect(
       isStaleFutureExpectedDue("2026-09-28", schedule, current, keep),
+    ).toBe(false);
+  });
+});
+
+describe("hasSoaDueEntryForDate", () => {
+  test("a prior cycle due in the same month does not cover the new placeholder", () => {
+    expect(
+      hasSoaDueEntryForDate(
+        [{ source: "soa", dueDateYmd: "2026-12-01" }],
+        "2026-12-28",
+      ),
+    ).toBe(false);
+  });
+
+  test("an SOA row with the same due date covers the placeholder", () => {
+    expect(
+      hasSoaDueEntryForDate(
+        [{ source: "soa", dueDateYmd: "2026-12-28" }],
+        "2026-12-28",
+      ),
+    ).toBe(true);
+  });
+
+  test("expected rows never count as SOA coverage", () => {
+    expect(
+      hasSoaDueEntryForDate(
+        [{ source: "expected", dueDateYmd: "2026-12-28" }],
+        "2026-12-28",
+      ),
     ).toBe(false);
   });
 });
