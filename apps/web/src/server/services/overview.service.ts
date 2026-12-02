@@ -16,6 +16,7 @@ import {
   computePeriodOverviewStats,
   flattenStatementTransactions,
 } from "@/features/dashboard/soa/lib/period-overview-stats";
+import { countMissingSoaCards } from "@/lib/credit-cards/missing-soa";
 import { db } from "@/lib/db";
 import {
   creditCards,
@@ -118,6 +119,7 @@ export const overviewService = {
         totalDue: row.totalDue,
         paidAt: row.paidAt,
         source: row.source,
+        soaMissing: row.soaMissing,
         daysAway: daysUntilYmd(row.dueDateYmd, asOf),
       }));
 
@@ -174,9 +176,7 @@ export const overviewService = {
         readyCount: reminderStatus.readyCount,
         inWindowCount: reminderStatus.inWindowCount,
       },
-      missingSoaCount: includesToday
-        ? unpaidDueRows.filter((row) => row.source === "expected").length
-        : 0,
+      missingSoaCount: includesToday ? countMissingSoaCards(unpaidDueRows) : 0,
       period,
       upcomingDues,
       lastSoaAt: lastSoa?.createdAt ?? null,
