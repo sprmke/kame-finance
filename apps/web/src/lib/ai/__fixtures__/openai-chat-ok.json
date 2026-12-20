@@ -1,0 +1,20 @@
+{
+  "id": "chatcmpl-fixture01",
+  "object": "chat.completion",
+  "model": "gpt-5.5",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"verdict\":\"valid\",\"confidence\":0.9,\"summary\":\"GCash payment to BPI card ending 1234\",\"has_amount\":true,\"has_date\":true,\"has_reference\":true,\"is_credit_card_payment\":true,\"card_last4\":\"1234\",\"amount_php\":5000,\"amount_raw\":\"PHP 5,000.00\",\"bank_or_wallet\":\"gcash\",\"payment_date\":\"2026-12-01\",\"reference_number\":\"REF123456\"}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1520,
+    "completion_tokens": 130,
+    "total_tokens": 1650
+  }
+}

@@ -1,3 +1,5 @@
+import type { AiKeyProvider } from "@/lib/ai/types";
+
 export type ReceiptAiSkipReason = "no_keys" | "unavailable" | "no_image";
 
 export const AI_SKIP_NO_KEYS_MESSAGE = "No AI keys configured";
@@ -15,8 +17,6 @@ export function isReceiptAiPassed(
   const v = String(verdict ?? "").toLowerCase();
   return v === "valid" || v === "likely_valid";
 }
-
-export type ReceiptAiProvider = "gemini" | "groq";
 
 export type CreditCardReceiptExtraction = {
   cardLast4?: string;
@@ -37,7 +37,9 @@ export type CreditCardReceiptAiResult = {
   isCreditCardPayment: boolean;
   extraction: CreditCardReceiptExtraction;
   aiModelError?: string;
-  provider?: ReceiptAiProvider;
+  provider?: AiKeyProvider;
+  model?: string;
+  costUsd?: number;
   skipReason?: ReceiptAiSkipReason;
 };
 

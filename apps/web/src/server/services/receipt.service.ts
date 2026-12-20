@@ -23,9 +23,9 @@ import {
   receiptPaymentFailureMessage,
   buildReceiptConfirmationMessage,
 } from "./mark-paid.service";
-import { aiApiKeyService } from "./ai-api-key.service";
 import { receiptPaymentStackKey } from "@/lib/receipts/receipt-stack";
 import {
+  hasReceiptAiKeys,
   shouldPersistReceiptValidation,
   validateCreditCardReceiptImage,
   validateCreditCardReceiptImages,
@@ -425,7 +425,7 @@ export const receiptService = {
       ? `Receipt ${input.batchMeta.index}/${input.batchMeta.total}`
       : null;
 
-    if (!(await aiApiKeyService.hasConfiguredKeys(userId))) {
+    if (!(await hasReceiptAiKeys(userId))) {
       const ai = skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys");
       await reporter?.completeStep("validate");
       await reporter?.activate("save", "Saving receipt details");
@@ -837,7 +837,7 @@ export const receiptService = {
       throw new TRPCError({ code: "NOT_FOUND", message: "Receipt not found" });
     }
 
-    if (!(await aiApiKeyService.hasConfiguredKeys(userId))) {
+    if (!(await hasReceiptAiKeys(userId))) {
       const ai = skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys");
       return {
         receipt: row,
@@ -1127,7 +1127,7 @@ export const receiptService = {
 
     const analyzed: AnalyzedBatchItem[] = [];
     const imageByPath = new Map<string, ReceiptVisionImage>();
-    const hasKeys = await aiApiKeyService.hasConfiguredKeys(userId);
+    const hasKeys = await hasReceiptAiKeys(userId);
     const transactionMode = input.transactionMode ?? "separate";
 
     for (const item of input.items) {

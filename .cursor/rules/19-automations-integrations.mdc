@@ -55,7 +55,7 @@ Reminder send fingerprints live in `reminder_logs` (Postgres idempotency).
 | Legacy | Kame Finance |
 | ------ | ------- |
 | Global `.env` tokens | Per-user integration records |
-| `GEMINI_*`, `GROQ_*` env | Settings → `ai_api_keys` (encrypted, per user) |
+| `GEMINI_*`, `GROQ_*` env | Settings → `ai_api_keys` (encrypted, per user); platform env keys only when `AI_PLATFORM_KEYS=on` (off by default) |
 | `CARDS_JSON` | `credit_cards` table |
 | `data/*.json` state | Postgres tables |
 

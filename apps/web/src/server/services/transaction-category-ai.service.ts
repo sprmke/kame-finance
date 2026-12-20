@@ -5,7 +5,6 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { soaPeriods, soaStatements, soaTransactions } from "@/lib/db/schema";
-import { AI_SKIP_NO_KEYS_MESSAGE } from "@/lib/receipts/types";
 import {
   type AiCategorizeScope,
   type AiCategorizeTxRow,
@@ -383,10 +382,10 @@ async function categorizeTransactionRows(
 }
 
 async function assertAiKeys(userId: string) {
-  if (!(await aiApiKeyService.hasConfiguredKeys(userId))) {
+  if (!(await aiApiKeyService.hasGeminiOrGroqKeys(userId))) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: AI_SKIP_NO_KEYS_MESSAGE,
+      message: "Categorization needs a Gemini or Groq key in Settings",
     });
   }
 }
