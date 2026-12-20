@@ -32,6 +32,7 @@ jobs:
     name: Migrate
     needs: quality
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
     environment: production
     defaults:
       run:
@@ -51,6 +52,7 @@ jobs:
     name: Deploy
     needs: migrate
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
     environment: production
     steps:
       - uses: actions/checkout@v4
