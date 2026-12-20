@@ -1,4 +1,4 @@
-import type { ChainStepConfig } from "./chain";
+import { MIN_ATTEMPT_MS, type ChainStepConfig } from "./chain";
 import type { AiKeyProvider } from "./types";
 import type { JsonSchemaSpec } from "./transports";
 
@@ -63,8 +63,25 @@ export const RECEIPT_CHAIN: ChainStepConfig[] = [
   RECEIPT_STEPS.groq,
 ];
 
-/** One deadline for the whole chain; a Vercel upload route is capped at 60s. */
+/** One deadline for one receipt's chain, so failover never stacks timeouts. A single receipt can also run in the 60 second Telegram route. */
 export const RECEIPT_DEADLINE_MS = 55_000;
+
+/** A batch upload runs in the tRPC route (`maxDuration = 300`); it stops starting receipt checks well before that, leaving time to read files, group and save. */
+export const RECEIPT_BATCH_DEADLINE_MS = 270_000;
+
+/** Time left in one batch. A receipt gets its own deadline or what is left of the batch, whichever is less. */
+export function createReceiptBatchBudget() {
+  const endsAt = Date.now() + RECEIPT_BATCH_DEADLINE_MS;
+  return {
+    /** Null once too little time is left to check another receipt. */
+    nextReceiptDeadlineMs(): number | null {
+      const remaining = endsAt - Date.now();
+      return remaining <= MIN_ATTEMPT_MS
+        ? null
+        : Math.min(RECEIPT_DEADLINE_MS, remaining);
+    },
+  };
+}
 
 const nullable = (type: string) => ({ anyOf: [{ type }, { type: "null" }] });
 

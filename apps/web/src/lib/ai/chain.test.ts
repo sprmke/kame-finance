@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AUTH_BREAKER_MS,
   QUOTA_BREAKER_MS,
   buildChain,
   createChainState,
@@ -278,6 +279,31 @@ describe("quota breaker", () => {
     expect(skipped.attempts[0]?.kind).toBe("breaker_open");
 
     clock = QUOTA_BREAKER_MS + 1;
+    const third = scripted({});
+    const recovered = await run(chain, third.call, { now }, state);
+    expect(recovered).toMatchObject({ ok: true, provider: "anthropic" });
+  });
+
+  it("skips a revoked or invalid key for a shorter window than quota", async () => {
+    expect(AUTH_BREAKER_MS).toBeLessThan(QUOTA_BREAKER_MS);
+
+    let clock = 0;
+    const now = () => clock;
+    const state = createChainState();
+    const chain = steps({ anthropic: ["a"], openai: ["o"] });
+
+    const first = scripted({ "anthropic:a": "auth" });
+    await run(chain, first.call, { now }, state);
+    expect(first.seen).toHaveLength(2);
+
+    clock = AUTH_BREAKER_MS - 1;
+    const second = scripted({});
+    const skipped = await run(chain, second.call, { now }, state);
+    expect(skipped).toMatchObject({ ok: true, provider: "openai" });
+    expect(second.seen.map((s) => s.split("@")[0])).toEqual(["openai:o"]);
+    expect(skipped.attempts[0]?.kind).toBe("breaker_open");
+
+    clock = AUTH_BREAKER_MS + 1;
     const third = scripted({});
     const recovered = await run(chain, third.call, { now }, state);
     expect(recovered).toMatchObject({ ok: true, provider: "anthropic" });

@@ -17,6 +17,7 @@ import {
   isReceiptAiSkippedNoKeys,
   skippedReceiptAi,
 } from "@/lib/receipts/ai-skip";
+import { createReceiptBatchBudget } from "@/lib/ai/receipt-chain";
 import { creditCardService } from "./credit-card.service";
 import {
   markPaidService,
@@ -1077,6 +1078,8 @@ export const receiptService = {
       });
     }
 
+    const batchBudget = createReceiptBatchBudget();
+
     const cards = await creditCardService.list(userId);
     const knownCards = cards.map((c) => ({
       last4: c.last4,
@@ -1131,6 +1134,18 @@ export const receiptService = {
     const transactionMode = input.transactionMode ?? "separate";
 
     for (const item of input.items) {
+      const deadlineMs = hasKeys ? batchBudget.nextReceiptDeadlineMs() : null;
+      if (hasKeys && deadlineMs === null) {
+        analyzed.push({
+          ...item,
+          ai: skippedReceiptAi(
+            "Ran out of time to check this receipt",
+            "unavailable",
+          ),
+        });
+        continue;
+      }
+
       const buffer = await storageService.readPrivate(item.storagePath);
       if (!buffer?.length) {
         throw new TRPCError({
@@ -1146,7 +1161,7 @@ export const receiptService = {
         path: item.originalFileName ?? item.storagePath,
       });
 
-      if (!hasKeys) {
+      if (deadlineMs === null) {
         analyzed.push({
           ...item,
           ai: skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys"),
@@ -1161,6 +1176,7 @@ export const receiptService = {
         {
           knownCards,
           dueContext,
+          deadlineMs,
         },
       );
 
@@ -1188,10 +1204,12 @@ export const receiptService = {
             const stored = imageByPath.get(item.storagePath);
             return stored ? [stored] : [];
           });
-          if (images.length >= 2) {
+          const deadlineMs = batchBudget.nextReceiptDeadlineMs();
+          if (images.length >= 2 && deadlineMs !== null) {
             const read = await validateCreditCardReceiptImages(userId, images, {
               knownCards,
               dueContext,
+              deadlineMs,
             });
             if (
               shouldPersistReceiptValidation(read) &&

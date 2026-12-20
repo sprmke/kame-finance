@@ -89,7 +89,7 @@ function ProviderKeysField({
           disabled={busy || !testEnabled}
           onClick={onTest}
         >
-          {testing ? "Testing…" : "Test"}
+          {testing ? "Testing…" : "Test saved keys"}
         </Button>
       </div>
     </div>
@@ -181,9 +181,6 @@ export function AiApiKeysSettings() {
           />
         );
       })}
-      <p className="text-xs text-muted-foreground xl:col-span-2">
-        Test checks saved keys. It does not read receipts.
-      </p>
     </SettingsCard>
   );
 }

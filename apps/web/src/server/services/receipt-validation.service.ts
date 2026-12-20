@@ -266,6 +266,7 @@ async function callVisionProviders(
   images: ReceiptVisionImage[],
   logTag: string,
   loadUserKeys: UserKeyLoader,
+  deadlineMs: number,
 ): Promise<CreditCardReceiptAiResult> {
   const chain = buildChain(
     RECEIPT_CHAIN,
@@ -304,7 +305,7 @@ async function callVisionProviders(
     steps,
     scope: userId,
     logTag,
-    deadlineMs: RECEIPT_DEADLINE_MS,
+    deadlineMs,
     call: (step, apiKey, timeoutMs) =>
       callReceiptStep(step, apiKey, timeoutMs, prompt, prepared),
   });
@@ -357,6 +358,7 @@ export async function validateCreditCardReceiptImages(
     knownCards?: ReceiptKnownCard[];
     dueContext?: ReceiptDueContext;
     loadUserKeys?: UserKeyLoader;
+    deadlineMs?: number;
   } = {},
 ): Promise<CreditCardReceiptAiResult> {
   const prompt = buildCreditCardReceiptPrompt(
@@ -370,6 +372,7 @@ export async function validateCreditCardReceiptImages(
     images,
     "cc-receipt-validation",
     opts.loadUserKeys ?? loadSavedUserKeys,
+    opts.deadlineMs ?? RECEIPT_DEADLINE_MS,
   );
 }
 
@@ -380,6 +383,7 @@ export async function validateCreditCardReceiptImage(
   opts: {
     knownCards?: ReceiptKnownCard[];
     dueContext?: ReceiptDueContext;
+    deadlineMs?: number;
   } = {},
 ): Promise<CreditCardReceiptAiResult> {
   return validateCreditCardReceiptImages(
