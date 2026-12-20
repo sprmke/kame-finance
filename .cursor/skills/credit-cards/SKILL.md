@@ -74,7 +74,7 @@ Native `mark-paid.service.ts` — Postgres + `reminder_logs` + calendar. Text: `
 
 ## Receipt AI keys
 
-Settings → `ai_api_keys` (encrypted). No env vars.
+Settings → `ai_api_keys` (encrypted). Optional platform env keys are used only when `AI_PLATFORM_KEYS=on` (off by default); a user's own keys win.
 
 ## Summary PDF
 

@@ -20,7 +20,7 @@ export class AiProviderError extends Error {
   }
 }
 
-/** Unreadable output after repair stops the chain; every other failure moves on. A 400 skips to the next provider, not the next key. */
+/** Unreadable output after repair stops the chain; every other failure moves on. A 400, 404 or 413 skips to the next provider, not the next key. */
 export function shouldFailOver(kind: AiFailureKind): boolean {
   return kind !== "invalid_output";
 }
@@ -66,7 +66,7 @@ export function classifyHttpFailure(
     return new AiProviderError("auth", message, status);
   }
   if (status === 408) return new AiProviderError("timeout", message, status);
-  if (status >= 500 || status === 404 || status === 413) {
+  if (status >= 500) {
     return new AiProviderError("server", message, status);
   }
   return new AiProviderError("bad_request", message, status);

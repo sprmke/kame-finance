@@ -323,8 +323,8 @@ describe("failure classification", () => {
     [500, "server"],
     [503, "server"],
     [400, "bad_request"],
-    [404, "server"],
-    [413, "server"],
+    [404, "bad_request"],
+    [413, "bad_request"],
     [422, "bad_request"],
   ] as const)("maps HTTP %i to %s", async (status, kind) => {
     const { fetchImpl } = fakeFetch(status, { error: { message: "nope" } });

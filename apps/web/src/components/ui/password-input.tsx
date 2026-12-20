@@ -14,23 +14,18 @@ export function PasswordInput({ className, ...props }: InputProps) {
     <div className="relative">
       <Input
         type={visible ? "text" : "password"}
-        className={cn("pr-10", className)}
+        className={cn("pr-12 lg:pr-10", className)}
         {...props}
       />
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        className="absolute right-0 top-0 h-full px-3 text-quiet hover:bg-transparent hover:text-foreground"
+        className="absolute right-0 top-0 h-full min-w-11 px-3 text-quiet hover:bg-transparent hover:text-foreground lg:min-w-0"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
-        tabIndex={-1}
       >
-        {visible ? (
-          <EyeOff />
-        ) : (
-          <Eye />
-        )}
+        {visible ? <EyeOff /> : <Eye />}
       </Button>
     </div>
   );
