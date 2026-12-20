@@ -97,7 +97,7 @@ Production:
 
 ```bash
 curl -sS -H "Authorization: Bearer $CRON_SECRET" \
-  "https://kame-finance.vercel.app/api/cron/dispatch"
+  "https://kamefinance.vercel.app/api/cron/dispatch"
 ```
 
 ## Troubleshooting
