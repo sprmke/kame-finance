@@ -33,3 +33,6 @@ test-results/
 .vercel
 .env*
 .local/
+
+# Python bytecode (the incident intake is run by the workflow)
+__pycache__/
