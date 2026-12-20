@@ -1,4 +1,4 @@
-import type { ChainStepConfig } from "./chain";
+import { MIN_ATTEMPT_MS, type ChainStepConfig } from "./chain";
 import type { AiKeyProvider } from "./types";
 import type { JsonSchemaSpec } from "./transports";
 
@@ -69,8 +69,6 @@ export const RECEIPT_DEADLINE_MS = 55_000;
 /** Every receipt call runs in the tRPC route (`maxDuration = 300`); a batch stops checking before that, leaving time to group and save. */
 export const RECEIPT_BATCH_DEADLINE_MS = 270_000;
 
-const MIN_RECEIPT_DEADLINE_MS = 3_000;
-
 /** Time left in one batch. A receipt gets its own deadline or what is left of the batch, whichever is less. */
 export function createReceiptBatchBudget() {
   const endsAt = Date.now() + RECEIPT_BATCH_DEADLINE_MS;
@@ -78,7 +76,7 @@ export function createReceiptBatchBudget() {
     /** Null once too little time is left to check another receipt. */
     nextReceiptDeadlineMs(): number | null {
       const remaining = endsAt - Date.now();
-      return remaining < MIN_RECEIPT_DEADLINE_MS
+      return remaining < MIN_ATTEMPT_MS
         ? null
         : Math.min(RECEIPT_DEADLINE_MS, remaining);
     },

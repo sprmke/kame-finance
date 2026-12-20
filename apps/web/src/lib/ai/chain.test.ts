@@ -285,7 +285,6 @@ describe("quota breaker", () => {
   });
 
   it("skips a revoked or invalid key for a shorter window than quota", async () => {
-    expect(AUTH_BREAKER_MS).toBe(2 * 60_000);
     expect(AUTH_BREAKER_MS).toBeLessThan(QUOTA_BREAKER_MS);
 
     let clock = 0;

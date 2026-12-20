@@ -263,9 +263,7 @@ export const receiptService = {
         parsedCardLast4: row.parsedCardLast4,
         dueDateYmd: linked?.dueDateYmd ?? null,
         aiAnalysis: row.aiAnalysis as
-          | { paymentDate?: string }
-          | null
-          | undefined,
+          { paymentDate?: string } | null | undefined,
         createdAt: row.createdAt,
       });
       const due = matchedCandidate
@@ -899,9 +897,7 @@ export const receiptService = {
           parsedCardLast4: row.parsedCardLast4,
           dueDateYmd: null,
           aiAnalysis: row.aiAnalysis as
-            | { paymentDate?: string }
-            | null
-            | undefined,
+            { paymentDate?: string } | null | undefined,
           createdAt: row.createdAt,
         },
       );

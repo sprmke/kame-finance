@@ -42,7 +42,7 @@ export const QUOTA_BREAKER_MS = 10 * 60_000;
 export const AUTH_BREAKER_MS = 2 * 60_000;
 
 /** Below this much remaining time a new attempt cannot finish, so the chain stops. */
-const MIN_ATTEMPT_MS = 3_000;
+export const MIN_ATTEMPT_MS = 3_000;
 
 export function buildChain(
   configs: ChainStepConfig[],
