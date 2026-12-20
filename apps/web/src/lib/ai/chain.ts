@@ -38,7 +38,7 @@ const sharedChainState = createChainState();
 /** A key that hit a quota or credit error is skipped for this long (per server instance). */
 export const QUOTA_BREAKER_MS = 10 * 60_000;
 
-/** A revoked or invalid key is skipped for this long, shorter than quota because a user can fix it in Settings. */
+/** A revoked or invalid key is skipped for this long, shorter than quota because a provider-side fix such as permissions can clear it soon. */
 export const AUTH_BREAKER_MS = 2 * 60_000;
 
 /** Below this much remaining time a new attempt cannot finish, so the chain stops. */
