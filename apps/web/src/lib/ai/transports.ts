@@ -33,10 +33,11 @@ const RASTER_MIME_TYPES = new Set([
   "image/webp",
 ]);
 
-const MAX_IMAGE_BYTES: Partial<Record<AiKeyProvider, number>> = {
-  anthropic: 5_000_000,
-  openai: 20_000_000,
-  groq: 3_000_000,
+/** Largest base64 payload per image that the provider accepts. */
+const MAX_BASE64_CHARS: Partial<Record<AiKeyProvider, number>> = {
+  anthropic: 5 * 1024 * 1024,
+  openai: 27_000_000,
+  groq: 4_000_000,
 };
 
 /**
@@ -48,8 +49,9 @@ export function providerAcceptsImage(
   image: VisionImage,
 ): boolean {
   const { mimeType } = image;
-  const decodedBytes = Math.floor((image.base64.length * 3) / 4);
-  if (decodedBytes > (MAX_IMAGE_BYTES[provider] ?? Infinity)) return false;
+  if (image.base64.length > (MAX_BASE64_CHARS[provider] ?? Infinity)) {
+    return false;
+  }
   if (provider === "gemini") return true;
   if (provider === "anthropic" && mimeType === "application/pdf") return true;
   return RASTER_MIME_TYPES.has(mimeType);

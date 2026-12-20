@@ -24,6 +24,12 @@ export function shouldFailOver(kind: AiFailureKind): boolean {
   return kind !== "bad_request" && kind !== "invalid_output";
 }
 
+const INVALID_KEY_PATTERNS = [
+  /API_KEY_INVALID/,
+  /API key not valid/i,
+  /API key expired/i,
+];
+
 const QUOTA_PATTERNS = [
   /credit balance is too low/i,
   /insufficient_quota/i,
@@ -51,11 +57,15 @@ export function classifyHttpFailure(
   if (quota || status === 402)
     return new AiProviderError("quota", message, status);
   if (status === 429) return new AiProviderError("rate_limit", message, status);
-  if (status === 401 || status === 403) {
+  if (
+    status === 401 ||
+    status === 403 ||
+    INVALID_KEY_PATTERNS.some((p) => p.test(body))
+  ) {
     return new AiProviderError("auth", message, status);
   }
   if (status === 408) return new AiProviderError("timeout", message, status);
-  if (status >= 500 || status === 404) {
+  if (status >= 500 || status === 404 || status === 413) {
     return new AiProviderError("server", message, status);
   }
   return new AiProviderError("bad_request", message, status);

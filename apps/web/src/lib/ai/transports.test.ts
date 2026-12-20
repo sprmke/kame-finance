@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import anthropicCreditLow from "./__fixtures__/anthropic-credit-low.json";
 import anthropicOk from "./__fixtures__/anthropic-messages-ok.json";
 import anthropicOverloaded from "./__fixtures__/anthropic-overloaded.json";
+import geminiKeyInvalid from "./__fixtures__/gemini-key-invalid.json";
 import geminiOk from "./__fixtures__/gemini-generate-ok.json";
 import geminiQuota from "./__fixtures__/gemini-quota.json";
 import groqOk from "./__fixtures__/groq-chat-ok.json";
@@ -195,6 +196,12 @@ describe("gemini transport", () => {
     expect(result.usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
   });
 
+  it("reads a 400 invalid key as auth so the next key is tried", async () => {
+    const { fetchImpl } = fakeFetch(400, geminiKeyInvalid);
+    const failure = await failureOf(TRANSPORTS.gemini(request(fetchImpl)));
+    expect(failure.kind).toBe("auth");
+  });
+
   it("reads the free-tier 429 as a rate limit, not spent credits", async () => {
     const { fetchImpl } = fakeFetch(429, geminiQuota);
     const failure = await failureOf(TRANSPORTS.gemini(request(fetchImpl)));
@@ -227,6 +234,7 @@ describe("failure classification", () => {
     [503, "server"],
     [400, "bad_request"],
     [404, "server"],
+    [413, "server"],
     [422, "bad_request"],
   ] as const)("maps HTTP %i to %s", async (status, kind) => {
     const { fetchImpl } = fakeFetch(status, { error: { message: "nope" } });
@@ -253,6 +261,15 @@ describe("providerAcceptsImage", () => {
     for (const provider of ["anthropic", "openai", "gemini", "groq"] as const) {
       expect(providerAcceptsImage(provider, image("image/png"))).toBe(true);
     }
+  });
+
+  it("keeps Claude for a 3.5 MB photo and drops it for a 4.5 MB photo", () => {
+    expect(
+      providerAcceptsImage("anthropic", image("image/jpeg", 3_500_000)),
+    ).toBe(true);
+    expect(
+      providerAcceptsImage("anthropic", image("image/jpeg", 4_500_000)),
+    ).toBe(false);
   });
 
   it("leaves out a provider whose image limit the photo exceeds", () => {

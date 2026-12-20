@@ -18,12 +18,12 @@ The order, models, prices (USD per 1M tokens, checked Dec 20, 2026) and timeouts
 
 ## Failover rules
 
-| Failure                                                                         | What happens                                              |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Credits used up, 429, 404, 5xx (including 529), timeout, network error, 401/403 | Next key, then next provider, at once                     |
-| 400 or output that is not valid JSON                                            | The chain stops and the receipt is marked "not checked"   |
-| Credits used up (Claude credit balance, OpenAI `insufficient_quota`, HTTP 402)  | The key is skipped on this server instance for 10 minutes |
+| Failure                                                                                                                      | What happens                                              |
+| ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Credits used up, 429, 404, 413, 5xx (including 529), timeout, network error, 401/403, a 400 that says the API key is invalid | Next key, then next provider, at once                     |
+| 400 or output that is not valid JSON                                                                                         | The chain stops and the receipt is marked "not checked"   |
+| Credits used up (Claude credit balance, OpenAI `insufficient_quota`, HTTP 402)                                               | The key is skipped on this server instance for 10 minutes |
 
-A receipt has one 55 second deadline for the whole chain, so failover never stacks timeouts. A provider is left out of the chain for a receipt it cannot take: PDFs skip OpenAI and Groq (images only), and an image over 5 MB skips Claude and over 3 MB skips Groq.
+A receipt has one 55 second deadline for the whole chain, so failover never stacks timeouts. A provider is left out of the chain for a receipt it cannot take: PDFs skip OpenAI and Groq (images only), and an image over 5 MB (base64) skips Claude and over 4 MB (base64) skips Groq.
 
 The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. Categorization and SOA extraction still use only user Gemini/Groq keys.

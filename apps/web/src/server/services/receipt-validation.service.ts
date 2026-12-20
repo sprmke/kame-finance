@@ -281,6 +281,13 @@ async function callVisionProviders(
     prepared.every((image) => providerAcceptsImage(step.provider, image)),
   );
 
+  if (steps.length === 0) {
+    return skippedReceiptAi(
+      "Your AI providers cannot read this file type or size",
+      "unavailable",
+    );
+  }
+
   const outcome = await runChain({
     steps,
     scope: userId,
