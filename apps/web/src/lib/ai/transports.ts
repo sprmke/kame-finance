@@ -1,0 +1,255 @@
+import { AiProviderError, classifyHttpFailure } from "./errors";
+import type { AiKeyProvider } from "./types";
+
+export type VisionImage = { base64: string; mimeType: string };
+
+export type JsonSchemaSpec = { name: string; schema: Record<string, unknown> };
+
+export type TransportRequest = {
+  apiKey: string;
+  model: string;
+  prompt: string;
+  images: VisionImage[];
+  timeoutMs: number;
+  maxOutputTokens: number;
+  /** Omit for a plain text reply (key verification). */
+  jsonSchema?: JsonSchemaSpec;
+  fetchImpl?: typeof fetch;
+};
+
+export type TransportUsage = { inputTokens: number; outputTokens: number };
+
+export type TransportResult = { text: string; usage: TransportUsage };
+
+const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+
+const RASTER_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+]);
+
+/** Gemini takes any inline file, Claude adds PDFs, OpenAI and Groq take raster images only. */
+export function providerAcceptsMime(
+  provider: AiKeyProvider,
+  mimeType: string,
+): boolean {
+  if (provider === "gemini") return true;
+  if (provider === "anthropic" && mimeType === "application/pdf") return true;
+  return RASTER_MIME_TYPES.has(mimeType);
+}
+
+async function postJson<T>(
+  url: string,
+  headers: Record<string, string>,
+  body: unknown,
+  req: TransportRequest,
+): Promise<T> {
+  const res = await (req.fetchImpl ?? fetch)(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(req.timeoutMs),
+  });
+  if (!res.ok) {
+    throw classifyHttpFailure(res.status, await res.text().catch(() => ""));
+  }
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new AiProviderError("invalid_output", "Response was not JSON");
+  }
+}
+
+type AnthropicResponse = {
+  content?: Array<{ type: string; text?: string }>;
+  stop_reason?: string;
+  usage?: { input_tokens?: number; output_tokens?: number };
+};
+
+async function callAnthropic(req: TransportRequest): Promise<TransportResult> {
+  const media = req.images.map((image) =>
+    image.mimeType === "application/pdf"
+      ? {
+          type: "document",
+          source: {
+            type: "base64",
+            media_type: image.mimeType,
+            data: image.base64,
+          },
+        }
+      : {
+          type: "image",
+          source: {
+            type: "base64",
+            media_type: image.mimeType,
+            data: image.base64,
+          },
+        },
+  );
+  const body = await postJson<AnthropicResponse>(
+    ANTHROPIC_URL,
+    { "x-api-key": req.apiKey, "anthropic-version": "2023-06-01" },
+    {
+      model: req.model,
+      max_tokens: req.maxOutputTokens,
+      messages: [
+        {
+          role: "user",
+          content: [...media, { type: "text", text: req.prompt }],
+        },
+      ],
+      output_config: {
+        effort: "low",
+        ...(req.jsonSchema
+          ? { format: { type: "json_schema", schema: req.jsonSchema.schema } }
+          : {}),
+      },
+    },
+    req,
+  );
+  if (body.stop_reason === "refusal") {
+    throw new AiProviderError("invalid_output", "Claude declined the request");
+  }
+  const text = body.content?.find((block) => block.type === "text")?.text ?? "";
+  return {
+    text,
+    usage: {
+      inputTokens: body.usage?.input_tokens ?? 0,
+      outputTokens: body.usage?.output_tokens ?? 0,
+    },
+  };
+}
+
+type ChatCompletionResponse = {
+  choices?: Array<{ message?: { content?: string | null } }>;
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+};
+
+async function callChatCompletions(
+  url: string,
+  extra: Record<string, unknown>,
+  req: TransportRequest,
+): Promise<TransportResult> {
+  const body = await postJson<ChatCompletionResponse>(
+    url,
+    { Authorization: `Bearer ${req.apiKey}` },
+    {
+      model: req.model,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: req.prompt },
+            ...req.images.map((image) => ({
+              type: "image_url",
+              image_url: {
+                url: `data:${image.mimeType};base64,${image.base64}`,
+              },
+            })),
+          ],
+        },
+      ],
+      ...extra,
+    },
+    req,
+  );
+  return {
+    text: body.choices?.[0]?.message?.content ?? "",
+    usage: {
+      inputTokens: body.usage?.prompt_tokens ?? 0,
+      outputTokens: body.usage?.completion_tokens ?? 0,
+    },
+  };
+}
+
+function callOpenAi(req: TransportRequest): Promise<TransportResult> {
+  return callChatCompletions(
+    OPENAI_URL,
+    {
+      max_completion_tokens: req.maxOutputTokens,
+      ...(req.jsonSchema
+        ? {
+            response_format: {
+              type: "json_schema",
+              json_schema: {
+                name: req.jsonSchema.name,
+                strict: true,
+                schema: req.jsonSchema.schema,
+              },
+            },
+          }
+        : {}),
+    },
+    req,
+  );
+}
+
+function callGroq(req: TransportRequest): Promise<TransportResult> {
+  return callChatCompletions(
+    GROQ_URL,
+    {
+      temperature: 0.1,
+      max_tokens: req.maxOutputTokens,
+      ...(req.jsonSchema ? { response_format: { type: "json_object" } } : {}),
+    },
+    req,
+  );
+}
+
+type GeminiResponse = {
+  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+  };
+};
+
+async function callGemini(req: TransportRequest): Promise<TransportResult> {
+  const body = await postJson<GeminiResponse>(
+    `${GEMINI_URL}/${req.model}:generateContent?key=${encodeURIComponent(req.apiKey)}`,
+    {},
+    {
+      contents: [
+        {
+          parts: [
+            { text: req.prompt },
+            ...req.images.map((image) => ({
+              inline_data: { mime_type: image.mimeType, data: image.base64 },
+            })),
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: req.maxOutputTokens,
+        ...(req.jsonSchema ? { responseMimeType: "application/json" } : {}),
+      },
+    },
+    req,
+  );
+  return {
+    text: body.candidates?.[0]?.content?.parts?.[0]?.text ?? "",
+    usage: {
+      inputTokens: body.usageMetadata?.promptTokenCount ?? 0,
+      outputTokens:
+        (body.usageMetadata?.candidatesTokenCount ?? 0) +
+        (body.usageMetadata?.thoughtsTokenCount ?? 0),
+    },
+  };
+}
+
+export const TRANSPORTS: Record<
+  AiKeyProvider,
+  (req: TransportRequest) => Promise<TransportResult>
+> = {
+  anthropic: callAnthropic,
+  openai: callOpenAi,
+  gemini: callGemini,
+  groq: callGroq,
+};

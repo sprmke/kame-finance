@@ -5,12 +5,18 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { resolveKeysFromInput } from "@/lib/ai/keys-input";
-import type { AiKeysFormConfig, UserAiKeysSnapshot } from "@/lib/ai/types";
+import {
+  AI_KEY_PROVIDERS,
+  mapProviders,
+  type AiKeyProvider,
+  type AiKeysFormConfig,
+  type UserAiKeysSnapshot,
+} from "@/lib/ai/types";
 import { db } from "@/lib/db";
-import { aiApiKeys, type AiKeyProvider } from "@/lib/db/schema";
+import { aiApiKeys } from "@/lib/db/schema";
 import { encryptSecret, tryDecryptSecret } from "@/lib/utils/encryption";
 
-const providerSchema = z.enum(["gemini", "groq"]);
+const providerSchema = z.enum(AI_KEY_PROVIDERS);
 
 const saveSchema = z.object({
   provider: providerSchema,
@@ -52,24 +58,27 @@ function resolveKeysOrThrow(raw: string, existingKeys: string[]) {
   }
 }
 
-/** Per-user Gemini/Groq keys from Settings (`ai_api_keys`). Never read from env. */
+/** Per-user AI keys from Settings (`ai_api_keys`). Platform env keys are merged in by the feature that calls the model. */
 export const aiApiKeyService = {
   async getUserKeysSnapshot(userId: string): Promise<UserAiKeysSnapshot> {
-    const [gemini, groq] = await Promise.all([
-      getProviderPlainKeys(userId, "gemini"),
-      getProviderPlainKeys(userId, "groq"),
-    ]);
-    return { gemini, groq };
+    const entries = await Promise.all(
+      AI_KEY_PROVIDERS.map(
+        async (provider) =>
+          [provider, await getProviderPlainKeys(userId, provider)] as const,
+      ),
+    );
+    const keys = new Map(entries);
+    return mapProviders((provider) => keys.get(provider) ?? []);
   },
 
-  async hasConfiguredKeys(userId: string): Promise<boolean> {
+  async hasGeminiOrGroqKeys(userId: string): Promise<boolean> {
     const { gemini, groq } = await this.getUserKeysSnapshot(userId);
     return gemini.length > 0 || groq.length > 0;
   },
 
   async getFormConfig(
     userId: string,
-    models: { gemini: string; groq: string },
+    models: Record<AiKeyProvider, string>,
   ): Promise<AiKeysFormConfig> {
     const rows = await db.query.aiApiKeys.findMany({
       where: eq(aiApiKeys.userId, userId),
@@ -77,28 +86,20 @@ export const aiApiKeyService = {
     });
 
     let secretsUnavailable = false;
-    const geminiCount = rows.filter(
-      (r) => r.provider === "gemini" && decryptRowKey(r.keyEncrypted),
-    ).length;
-    const groqCount = rows.filter(
-      (r) => r.provider === "groq" && decryptRowKey(r.keyEncrypted),
-    ).length;
-
+    const counts = mapProviders(() => 0);
     for (const row of rows) {
       if (!decryptRowKey(row.keyEncrypted)) {
         secretsUnavailable = true;
+      } else {
+        counts[row.provider] += 1;
       }
     }
 
     return {
-      gemini: {
-        model: models.gemini,
-        keyCount: geminiCount,
-      },
-      groq: {
-        model: models.groq,
-        keyCount: groqCount,
-      },
+      providers: mapProviders((provider) => ({
+        model: models[provider],
+        keyCount: counts[provider],
+      })),
       secretsUnavailable,
     };
   },

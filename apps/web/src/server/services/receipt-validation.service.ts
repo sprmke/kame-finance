@@ -1,11 +1,24 @@
 import "server-only";
 
 import { BANK_ISSUERS } from "@/lib/db/schema/credit-cards";
-import type { AiApiKeyVerifyResult } from "@/lib/ai/types";
+import { buildChain, runChain, type ChainStep } from "@/lib/ai/chain";
+import { AiProviderError, toAiProviderError } from "@/lib/ai/errors";
+import { mergeProviderKeys, readPlatformKeys } from "@/lib/ai/platform-keys";
+import {
+  RECEIPT_CHAIN,
+  RECEIPT_DEADLINE_MS,
+  RECEIPT_STEPS,
+  RECEIPT_JSON_SCHEMA,
+} from "@/lib/ai/receipt-chain";
+import {
+  TRANSPORTS,
+  providerAcceptsMime,
+  type VisionImage,
+} from "@/lib/ai/transports";
+import type { AiApiKeyVerifyResult, AiKeyProvider } from "@/lib/ai/types";
 import type {
   CreditCardReceiptAiResult,
   CreditCardReceiptExtraction,
-  ReceiptAiProvider,
   ReceiptAiVerdict,
   ReceiptDueContext,
   ReceiptKnownCard,
@@ -18,21 +31,6 @@ import { aiApiKeyService } from "./ai-api-key.service";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
 export const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-
-const GROQ_SUPPORTED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-]);
-
-const geminiKeyIndexByUser = new Map<string, number>();
-
-function shouldTryNextProvider(status: number): boolean {
-  return status === 429 || status === 403 || status >= 500;
-}
 
 function skipped(summary = "AI validation unavailable") {
   return skippedReceiptAi(summary, "unavailable");
@@ -115,17 +113,6 @@ function parseAiJson(
   } catch {
     return null;
   }
-}
-
-function parseGeminiApiError(status: number, errText: string): string {
-  let message = `Gemini API returned ${status}`;
-  try {
-    const parsed = JSON.parse(errText) as { error?: { message?: string } };
-    if (parsed.error?.message) message = parsed.error.message;
-  } catch {
-    if (errText.trim()) message = errText.trim().slice(0, 240);
-  }
-  return message;
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -224,146 +211,30 @@ Verdict rules:
 - summary: plain English, max 120 characters, no line breaks.`;
 }
 
-type VisionImagePart = {
-  base64: string;
-  mimeType: string;
-};
-
-async function tryGeminiKey(
+async function callReceiptStep(
+  step: ChainStep,
   apiKey: string,
+  timeoutMs: number,
   prompt: string,
-  images: VisionImagePart[],
-  logTag: string,
-): Promise<CreditCardReceiptAiResult | null> {
-  try {
-    const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              ...images.map((image) => ({
-                inline_data: { mime_type: image.mimeType, data: image.base64 },
-              })),
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-        },
-      }),
-      signal: AbortSignal.timeout(images.length > 1 ? 60_000 : 45_000),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      if (shouldTryNextProvider(res.status)) {
-        console.warn(
-          `[${logTag}] Gemini key exhausted/error (${res.status}), trying next...`,
-        );
-        return null;
-      }
-      const detail = parseGeminiApiError(res.status, errText);
-      console.warn(`[${logTag}] Gemini API error (${res.status}):`, detail);
-      return null;
-    }
-
-    const body = (await res.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-    const text = body.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    const parsed = parseAiJson(text, "Receipt analyzed.");
-    if (!parsed) {
-      console.warn(`[${logTag}] Gemini returned unreadable JSON, trying next…`);
-      return null;
-    }
-
-    return { ...parsed, provider: "gemini" satisfies ReceiptAiProvider };
-  } catch (err) {
-    console.warn(
-      `[${logTag}] Gemini key threw:`,
-      err instanceof Error ? err.message : err,
+  images: VisionImage[],
+) {
+  const result = await TRANSPORTS[step.provider]({
+    apiKey,
+    model: step.model,
+    prompt,
+    images,
+    timeoutMs,
+    maxOutputTokens: step.maxOutputTokens,
+    jsonSchema: RECEIPT_JSON_SCHEMA,
+  });
+  const value = parseAiJson(result.text, "Receipt analyzed.");
+  if (!value) {
+    throw new AiProviderError(
+      "invalid_output",
+      `${step.provider} returned unreadable JSON`,
     );
-    return null;
   }
-}
-
-async function tryGroq(
-  groqKey: string,
-  prompt: string,
-  images: VisionImagePart[],
-  logTag: string,
-): Promise<CreditCardReceiptAiResult | null> {
-  const unsupported = images.find(
-    (image) => !GROQ_SUPPORTED_MIME_TYPES.has(image.mimeType),
-  );
-  if (unsupported) {
-    console.warn(
-      `[${logTag}] Groq skipped — unsupported MIME type: ${unsupported.mimeType}`,
-    );
-    return null;
-  }
-
-  try {
-    const res = await fetch(GROQ_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${groqKey}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: prompt },
-              ...images.map((image) => ({
-                type: "image_url",
-                image_url: {
-                  url: `data:${image.mimeType};base64,${image.base64}`,
-                },
-              })),
-            ],
-          },
-        ],
-        temperature: 0.1,
-        max_tokens: images.length > 1 ? 768 : 512,
-        response_format: { type: "json_object" },
-      }),
-      signal: AbortSignal.timeout(images.length > 1 ? 60_000 : 45_000),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      if (shouldTryNextProvider(res.status)) {
-        console.warn(`[${logTag}] Groq rate-limited/error (${res.status})`);
-        return null;
-      }
-      console.warn(`[${logTag}] Groq API error (${res.status})`);
-      return null;
-    }
-
-    const body = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const text = body.choices?.[0]?.message?.content ?? "";
-    const parsed = parseAiJson(text, "Receipt analyzed.");
-    if (!parsed) {
-      console.warn(`[${logTag}] Groq returned unreadable JSON, trying next…`);
-      return null;
-    }
-
-    return { ...parsed, provider: "groq" satisfies ReceiptAiProvider };
-  } catch (err) {
-    console.error(`[${logTag}] Groq unexpected error:`, err);
-    return null;
-  }
+  return { value, usage: result.usage };
 }
 
 const MAX_RECEIPT_IMAGES = 8;
@@ -374,22 +245,27 @@ export type ReceiptVisionImage = {
   path?: string;
 };
 
+async function resolveReceiptKeys(userId: string) {
+  return mergeProviderKeys(
+    await aiApiKeyService.getUserKeysSnapshot(userId),
+    readPlatformKeys(),
+  );
+}
+
 async function callVisionProviders(
   userId: string,
   prompt: string,
   images: ReceiptVisionImage[],
   logTag: string,
 ): Promise<CreditCardReceiptAiResult> {
-  // User-scoped keys from Settings only (ai_api_keys) — no process.env fallback.
-  const { gemini: geminiKeys, groq: groqKeys } =
-    await aiApiKeyService.getUserKeysSnapshot(userId);
+  const chain = buildChain(RECEIPT_CHAIN, await resolveReceiptKeys(userId));
 
-  if (geminiKeys.length === 0 && groqKeys.length === 0) {
+  if (chain.length === 0) {
     console.warn(`[${logTag}] No AI API keys configured — skipping`);
     return skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys");
   }
 
-  const prepared = images
+  const prepared: VisionImage[] = images
     .filter((image) => image.bytes?.length)
     .slice(0, MAX_RECEIPT_IMAGES)
     .map((image) => ({
@@ -401,36 +277,35 @@ async function callVisionProviders(
     return skippedReceiptAi("No image data to validate", "no_image");
   }
 
-  if (geminiKeys.length > 0) {
-    const startIdx =
-      (geminiKeyIndexByUser.get(userId) ?? 0) % geminiKeys.length;
-    for (let i = 0; i < geminiKeys.length; i++) {
-      const idx = (startIdx + i) % geminiKeys.length;
-      const result = await tryGeminiKey(
-        geminiKeys[idx]!,
-        prompt,
-        prepared,
-        logTag,
-      );
-      if (result) {
-        geminiKeyIndexByUser.set(userId, (idx + 1) % geminiKeys.length);
-        return result;
-      }
-    }
-    console.warn(
-      `[${logTag}] All ${geminiKeys.length} Gemini key(s) failed, trying Groq fallback...`,
-    );
+  const steps = chain.filter((step) =>
+    prepared.every((image) =>
+      providerAcceptsMime(step.provider, image.mimeType),
+    ),
+  );
+
+  const outcome = await runChain({
+    steps,
+    scope: userId,
+    logTag,
+    deadlineMs: RECEIPT_DEADLINE_MS,
+    call: (step, apiKey, timeoutMs) =>
+      callReceiptStep(step, apiKey, timeoutMs, prompt, prepared),
+  });
+
+  if (!outcome.ok) {
+    console.warn(`[${logTag}] AI chain ended: ${outcome.reason}`);
+    return skipped();
   }
 
-  if (groqKeys.length > 0) {
-    for (const groqKey of groqKeys) {
-      const result = await tryGroq(groqKey, prompt, prepared, logTag);
-      if (result) return result;
-    }
-  }
-
-  console.warn(`[${logTag}] All AI providers exhausted`);
-  return skipped();
+  console.info(
+    `[${logTag}] ${outcome.provider} ${outcome.model} answered (${outcome.usage.inputTokens} in, ${outcome.usage.outputTokens} out, $${outcome.costUsd.toFixed(5)})`,
+  );
+  return {
+    ...outcome.value,
+    provider: outcome.provider,
+    model: outcome.model,
+    costUsd: outcome.costUsd,
+  };
 }
 
 export function shouldPersistReceiptValidation(
@@ -495,108 +370,41 @@ export async function validateCreditCardReceiptImage(
   );
 }
 
-function parseGroqApiError(status: number, errText: string): string {
-  let message = `Groq API returned ${status}`;
-  try {
-    const parsed = JSON.parse(errText) as { error?: { message?: string } };
-    if (parsed.error?.message) message = parsed.error.message;
-  } catch {
-    if (errText.trim()) message = errText.trim().slice(0, 240);
-  }
-  return message;
-}
-
-export async function verifyGeminiApiKey(
+export async function verifyAiApiKey(
+  provider: AiKeyProvider,
   apiKey: string,
 ): Promise<AiApiKeyVerifyResult> {
-  const base: AiApiKeyVerifyResult = {
-    provider: "gemini",
-    model: GEMINI_MODEL,
-    ok: false,
-  };
-
+  const { model } = RECEIPT_STEPS[provider];
   const started = Date.now();
   try {
-    const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: "Reply with exactly: ok" }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 8 },
-      }),
-      signal: AbortSignal.timeout(15_000),
+    await TRANSPORTS[provider]({
+      apiKey,
+      model,
+      prompt: "Reply with exactly: ok",
+      images: [],
+      timeoutMs: 15_000,
+      maxOutputTokens: 32,
     });
-
-    const latencyMs = Date.now() - started;
-    const statusCode = res.status;
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      return {
-        ...base,
-        latencyMs,
-        statusCode,
-        error: parseGeminiApiError(statusCode, errText),
-      };
-    }
-
-    await res.json().catch(() => ({}));
-    return { ...base, ok: true, latencyMs, statusCode };
-  } catch (err) {
     return {
-      ...base,
+      provider,
+      model,
+      ok: true,
       latencyMs: Date.now() - started,
-      error: err instanceof Error ? err.message : String(err),
+      statusCode: 200,
+    };
+  } catch (err) {
+    const failure = toAiProviderError(err);
+    return {
+      provider,
+      model,
+      ok: false,
+      latencyMs: Date.now() - started,
+      statusCode: failure.status,
+      error: failure.message,
     };
   }
 }
 
-export async function verifyGroqApiKey(
-  apiKey: string,
-): Promise<AiApiKeyVerifyResult> {
-  const base: AiApiKeyVerifyResult = {
-    provider: "groq",
-    model: GROQ_MODEL,
-    ok: false,
-  };
-
-  const started = Date.now();
-  try {
-    const res = await fetch(GROQ_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [{ role: "user", content: "Reply with exactly: ok" }],
-        temperature: 0,
-        max_tokens: 8,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
-
-    const latencyMs = Date.now() - started;
-    const statusCode = res.status;
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      return {
-        ...base,
-        latencyMs,
-        statusCode,
-        error: parseGroqApiError(statusCode, errText),
-      };
-    }
-
-    await res.json().catch(() => ({}));
-    return { ...base, ok: true, latencyMs, statusCode };
-  } catch (err) {
-    return {
-      ...base,
-      latencyMs: Date.now() - started,
-      error: err instanceof Error ? err.message : String(err),
-    };
-  }
+export async function hasReceiptAiKeys(userId: string): Promise<boolean> {
+  return buildChain(RECEIPT_CHAIN, await resolveReceiptKeys(userId)).length > 0;
 }

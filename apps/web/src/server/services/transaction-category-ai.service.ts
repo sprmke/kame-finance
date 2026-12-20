@@ -383,7 +383,7 @@ async function categorizeTransactionRows(
 }
 
 async function assertAiKeys(userId: string) {
-  if (!(await aiApiKeyService.hasConfiguredKeys(userId))) {
+  if (!(await aiApiKeyService.hasGeminiOrGroqKeys(userId))) {
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: AI_SKIP_NO_KEYS_MESSAGE,

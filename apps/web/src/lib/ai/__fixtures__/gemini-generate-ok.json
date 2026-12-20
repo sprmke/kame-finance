@@ -1,0 +1,20 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          {
+            "text": "{\"verdict\":\"likely_valid\",\"confidence\":0.7,\"summary\":\"Blurry payment screenshot\",\"has_amount\":true,\"has_date\":false,\"has_reference\":false,\"is_credit_card_payment\":true,\"card_last4\":null,\"amount_php\":2500,\"amount_raw\":null,\"bank_or_wallet\":\"maya\",\"payment_date\":null,\"reference_number\":null}"
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 1200,
+    "candidatesTokenCount": 90,
+    "thoughtsTokenCount": 210
+  }
+}

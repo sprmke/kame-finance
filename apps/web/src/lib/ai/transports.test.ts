@@ -1,0 +1,249 @@
+import { describe, expect, it } from "vitest";
+
+import anthropicCreditLow from "./__fixtures__/anthropic-credit-low.json";
+import anthropicOk from "./__fixtures__/anthropic-messages-ok.json";
+import anthropicOverloaded from "./__fixtures__/anthropic-overloaded.json";
+import geminiOk from "./__fixtures__/gemini-generate-ok.json";
+import geminiQuota from "./__fixtures__/gemini-quota.json";
+import groqOk from "./__fixtures__/groq-chat-ok.json";
+import openaiOk from "./__fixtures__/openai-chat-ok.json";
+import openaiQuota from "./__fixtures__/openai-insufficient-quota.json";
+import { AiProviderError } from "./errors";
+import { RECEIPT_JSON_SCHEMA } from "./receipt-chain";
+import {
+  TRANSPORTS,
+  providerAcceptsMime,
+  type TransportRequest,
+} from "./transports";
+
+type Recorded = { url: string; init: RequestInit };
+
+function fakeFetch(status: number, body: unknown) {
+  const calls: Recorded[] = [];
+  const fetchImpl = (async (
+    url: string | URL | Request,
+    init?: RequestInit,
+  ) => {
+    calls.push({ url: String(url), init: init ?? {} });
+    return new Response(JSON.stringify(body), { status });
+  }) as typeof fetch;
+  return { calls, fetchImpl };
+}
+
+function request(
+  fetchImpl: typeof fetch,
+  overrides: Partial<TransportRequest> = {},
+): TransportRequest {
+  return {
+    apiKey: "test-key-0000000000",
+    model: "test-model",
+    prompt: "Check this receipt",
+    images: [{ base64: "QUJD", mimeType: "image/png" }],
+    timeoutMs: 5_000,
+    maxOutputTokens: 512,
+    jsonSchema: RECEIPT_JSON_SCHEMA,
+    fetchImpl,
+    ...overrides,
+  };
+}
+
+function sentBody(call: Recorded) {
+  return JSON.parse(String(call.init.body)) as Record<string, unknown>;
+}
+
+async function failureOf(promise: Promise<unknown>): Promise<AiProviderError> {
+  try {
+    await promise;
+  } catch (err) {
+    return err as AiProviderError;
+  }
+  throw new Error("expected the transport to fail");
+}
+
+describe("anthropic transport", () => {
+  it("sends images before the prompt, with auth headers and a JSON schema", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, anthropicOk);
+    const result = await TRANSPORTS.anthropic(request(fetchImpl));
+
+    expect(calls[0]!.url).toBe("https://api.anthropic.com/v1/messages");
+    const headers = calls[0]!.init.headers as Record<string, string>;
+    expect(headers["x-api-key"]).toBe("test-key-0000000000");
+    expect(headers["anthropic-version"]).toBe("2023-06-01");
+
+    const body = sentBody(calls[0]!);
+    expect(body.model).toBe("test-model");
+    expect(body.max_tokens).toBe(512);
+    expect(body).not.toHaveProperty("temperature");
+    expect(body).not.toHaveProperty("tool_choice");
+    expect(body.output_config).toMatchObject({
+      format: { type: "json_schema" },
+    });
+    const content = (body.messages as Array<{ content: unknown[] }>)[0]!
+      .content;
+    expect(content[0]).toEqual({
+      type: "image",
+      source: { type: "base64", media_type: "image/png", data: "QUJD" },
+    });
+    expect(content[1]).toEqual({ type: "text", text: "Check this receipt" });
+
+    expect(JSON.parse(result.text)).toMatchObject({
+      verdict: "valid",
+      card_last4: "1234",
+    });
+    expect(result.usage).toEqual({ inputTokens: 1840, outputTokens: 112 });
+  });
+
+  it("sends a PDF as a document block", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, anthropicOk);
+    await TRANSPORTS.anthropic(
+      request(fetchImpl, {
+        images: [{ base64: "UERG", mimeType: "application/pdf" }],
+      }),
+    );
+    const content = (
+      sentBody(calls[0]!).messages as Array<{ content: unknown[] }>
+    )[0]!.content;
+    expect(content[0]).toMatchObject({
+      type: "document",
+      source: { media_type: "application/pdf" },
+    });
+  });
+
+  it("omits the format when no schema is given", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, anthropicOk);
+    await TRANSPORTS.anthropic(request(fetchImpl, { jsonSchema: undefined }));
+    expect(sentBody(calls[0]!).output_config).toEqual({ effort: "low" });
+  });
+
+  it("reads exhausted credits as quota", async () => {
+    const { fetchImpl } = fakeFetch(400, anthropicCreditLow);
+    const failure = await failureOf(TRANSPORTS.anthropic(request(fetchImpl)));
+    expect(failure.kind).toBe("quota");
+    expect(failure.status).toBe(400);
+  });
+
+  it("reads 529 overloaded as a server error", async () => {
+    const { fetchImpl } = fakeFetch(529, anthropicOverloaded);
+    const failure = await failureOf(TRANSPORTS.anthropic(request(fetchImpl)));
+    expect(failure.kind).toBe("server");
+  });
+
+  it("treats a refusal as unusable output", async () => {
+    const { fetchImpl } = fakeFetch(200, {
+      ...anthropicOk,
+      stop_reason: "refusal",
+    });
+    const failure = await failureOf(TRANSPORTS.anthropic(request(fetchImpl)));
+    expect(failure.kind).toBe("invalid_output");
+  });
+});
+
+describe("openai transport", () => {
+  it("sends a strict json_schema and image data URIs", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, openaiOk);
+    const result = await TRANSPORTS.openai(request(fetchImpl));
+
+    expect(calls[0]!.url).toBe("https://api.openai.com/v1/chat/completions");
+    const headers = calls[0]!.init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer test-key-0000000000");
+
+    const body = sentBody(calls[0]!);
+    expect(body.max_completion_tokens).toBe(512);
+    expect(body).not.toHaveProperty("temperature");
+    expect(body.response_format).toMatchObject({
+      type: "json_schema",
+      json_schema: { name: "credit_card_receipt", strict: true },
+    });
+    const content = (body.messages as Array<{ content: unknown[] }>)[0]!
+      .content;
+    expect(content[1]).toEqual({
+      type: "image_url",
+      image_url: { url: "data:image/png;base64,QUJD" },
+    });
+
+    expect(JSON.parse(result.text)).toMatchObject({ verdict: "valid" });
+    expect(result.usage).toEqual({ inputTokens: 1520, outputTokens: 130 });
+  });
+
+  it("reads insufficient_quota as quota", async () => {
+    const { fetchImpl } = fakeFetch(429, openaiQuota);
+    const failure = await failureOf(TRANSPORTS.openai(request(fetchImpl)));
+    expect(failure.kind).toBe("quota");
+  });
+});
+
+describe("gemini transport", () => {
+  it("keeps today's request shape and counts thinking tokens as output", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, geminiOk);
+    const result = await TRANSPORTS.gemini(request(fetchImpl));
+
+    expect(calls[0]!.url).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent?key=test-key-0000000000",
+    );
+    const body = sentBody(calls[0]!);
+    expect(body.generationConfig).toMatchObject({
+      temperature: 0.1,
+      responseMimeType: "application/json",
+    });
+    const parts = (body.contents as Array<{ parts: unknown[] }>)[0]!.parts;
+    expect(parts[1]).toEqual({
+      inline_data: { mime_type: "image/png", data: "QUJD" },
+    });
+
+    expect(JSON.parse(result.text)).toMatchObject({ verdict: "likely_valid" });
+    expect(result.usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
+  });
+
+  it("reads an exceeded quota as quota", async () => {
+    const { fetchImpl } = fakeFetch(429, geminiQuota);
+    const failure = await failureOf(TRANSPORTS.gemini(request(fetchImpl)));
+    expect(failure.kind).toBe("quota");
+  });
+});
+
+describe("groq transport", () => {
+  it("uses json_object mode and max_tokens", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, groqOk);
+    const result = await TRANSPORTS.groq(request(fetchImpl));
+
+    expect(calls[0]!.url).toBe(
+      "https://api.groq.com/openai/v1/chat/completions",
+    );
+    const body = sentBody(calls[0]!);
+    expect(body.max_tokens).toBe(512);
+    expect(body.response_format).toEqual({ type: "json_object" });
+    expect(result.usage).toEqual({ inputTokens: 2200, outputTokens: 80 });
+  });
+});
+
+describe("failure classification", () => {
+  it.each([
+    [429, "rate_limit"],
+    [401, "auth"],
+    [403, "auth"],
+    [408, "timeout"],
+    [500, "server"],
+    [503, "server"],
+    [400, "bad_request"],
+    [404, "bad_request"],
+  ] as const)("maps HTTP %i to %s", async (status, kind) => {
+    const { fetchImpl } = fakeFetch(status, { error: { message: "nope" } });
+    const failure = await failureOf(TRANSPORTS.openai(request(fetchImpl)));
+    expect(failure.kind).toBe(kind);
+  });
+});
+
+describe("providerAcceptsMime", () => {
+  it("lets only Claude and Gemini take PDFs", () => {
+    expect(providerAcceptsMime("anthropic", "application/pdf")).toBe(true);
+    expect(providerAcceptsMime("gemini", "application/pdf")).toBe(true);
+    expect(providerAcceptsMime("openai", "application/pdf")).toBe(false);
+    expect(providerAcceptsMime("groq", "application/pdf")).toBe(false);
+  });
+
+  it("lets every provider take PNG", () => {
+    for (const provider of ["anthropic", "openai", "gemini", "groq"] as const) {
+      expect(providerAcceptsMime(provider, "image/png")).toBe(true);
+    }
+  });
+});

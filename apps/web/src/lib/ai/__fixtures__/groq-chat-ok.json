@@ -1,0 +1,20 @@
+{
+  "id": "chatcmpl-groqfixture01",
+  "object": "chat.completion",
+  "model": "qwen/qwen3.8-27b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"verdict\":\"unclear\",\"confidence\":0.4,\"summary\":\"Cannot tell\",\"has_amount\":false,\"has_date\":false,\"has_reference\":false,\"is_credit_card_payment\":false,\"card_last4\":null,\"amount_php\":null,\"amount_raw\":null,\"bank_or_wallet\":null,\"payment_date\":null,\"reference_number\":null}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2200,
+    "completion_tokens": 80,
+    "total_tokens": 2280
+  }
+}

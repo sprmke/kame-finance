@@ -1,0 +1,14 @@
+{
+  "id": "msg_fixture01",
+  "type": "message",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"verdict\":\"valid\",\"confidence\":0.93,\"summary\":\"GCash payment to BPI card ending 1234\",\"has_amount\":true,\"has_date\":true,\"has_reference\":true,\"is_credit_card_payment\":true,\"card_last4\":\"1234\",\"amount_php\":5000,\"amount_raw\":\"PHP 5,000.00\",\"bank_or_wallet\":\"gcash\",\"payment_date\":\"2026-12-01\",\"reference_number\":\"REF123456\"}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": { "input_tokens": 1840, "output_tokens": 112 }
+}
