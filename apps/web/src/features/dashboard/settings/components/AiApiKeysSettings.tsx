@@ -10,7 +10,11 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
-import type { AiKeyProvider } from "@/lib/ai/types";
+import {
+  AI_KEY_PROVIDERS,
+  AI_PROVIDER_LABELS,
+  type AiKeyProvider,
+} from "@/lib/ai/types";
 import { api } from "@/lib/api/client";
 
 function ProviderKeysField({
@@ -24,6 +28,7 @@ function ProviderKeysField({
   onTest,
   saving,
   testing,
+  busy,
   canTest,
 }: {
   provider: AiKeyProvider;
@@ -36,6 +41,7 @@ function ProviderKeysField({
   onTest: () => void;
   saving: boolean;
   testing: boolean;
+  busy: boolean;
   canTest: boolean;
 }) {
   const hasDraft = value.trim().length > 0;
@@ -54,7 +60,7 @@ function ProviderKeysField({
         {savedKeyCount > 0 && !hasDraft ? (
           <StatusBadge label={`${savedKeyCount} saved`} variant="success" />
         ) : null}
-        <span className="ml-auto min-w-0 truncate font-mono text-xs text-quiet">
+        <span className="ml-auto min-w-0 truncate font-mono text-xs text-muted-foreground">
           {model}
         </span>
       </div>
@@ -69,8 +75,8 @@ function ProviderKeysField({
         <Button
           type="button"
           size="sm"
-          className="flex-1 sm:flex-none"
-          disabled={saving || !hasDraft}
+          className="min-h-11 flex-1 sm:flex-none lg:min-h-0"
+          disabled={busy || !hasDraft}
           onClick={onSave}
         >
           {saving ? "Saving…" : `Save ${label}`}
@@ -79,8 +85,8 @@ function ProviderKeysField({
           type="button"
           variant="outline"
           size="sm"
-          className="flex-1 sm:flex-none"
-          disabled={testing || !testEnabled}
+          className="min-h-11 flex-1 sm:flex-none lg:min-h-0"
+          disabled={busy || !testEnabled}
           onClick={onTest}
         >
           {testing ? "Testing…" : "Test"}
@@ -94,8 +100,12 @@ export function AiApiKeysSettings() {
   const utils = api.useUtils();
   const { data: formConfig, isLoading } = api.aiKeys.getFormConfig.useQuery();
 
-  const [geminiInput, setGeminiInput] = useState("");
-  const [groqInput, setGroqInput] = useState("");
+  const [inputs, setInputs] = useState<Record<AiKeyProvider, string>>({
+    anthropic: "",
+    openai: "",
+    gemini: "",
+    groq: "",
+  });
 
   useEffect(() => {
     if (!formConfig?.secretsUnavailable) return;
@@ -104,64 +114,35 @@ export function AiApiKeysSettings() {
     );
   }, [formConfig?.secretsUnavailable]);
 
-  const saveGemini = api.aiKeys.save.useMutation({
-    onSuccess: (result) => {
-      setGeminiInput("");
+  const save = api.aiKeys.save.useMutation({
+    onSuccess: (result, { provider }) => {
+      const label = AI_PROVIDER_LABELS[provider];
+      setInputs((prev) => ({ ...prev, [provider]: "" }));
       toast.success(
         result.keyCount > 0
-          ? `${result.keyCount} Gemini key${result.keyCount > 1 ? "s" : ""} saved`
-          : "Gemini keys cleared",
+          ? `${result.keyCount} ${label} key${result.keyCount > 1 ? "s" : ""} saved`
+          : `${label} keys cleared`,
       );
       void utils.aiKeys.getFormConfig.invalidate();
     },
     onError: (e) => toast.error(e.message),
   });
 
-  const saveGroq = api.aiKeys.save.useMutation({
-    onSuccess: (result) => {
-      setGroqInput("");
-      toast.success(
-        result.keyCount > 0
-          ? `${result.keyCount} Groq key${result.keyCount > 1 ? "s" : ""} saved`
-          : "Groq keys cleared",
-      );
-      void utils.aiKeys.getFormConfig.invalidate();
-    },
-    onError: (e) => toast.error(e.message),
-  });
-
-  const verifyGemini = api.aiKeys.verify.useMutation({
-    onSuccess: ({ results }) => {
+  const verify = api.aiKeys.verify.useMutation({
+    onSuccess: ({ provider, results }) => {
+      const label = AI_PROVIDER_LABELS[provider];
       if (results.length === 0) {
-        toast.error("No Gemini keys to test");
+        toast.error(`No ${label} keys to test`);
         return;
       }
       const ok = results.filter((r) => r.ok).length;
       if (ok === results.length) {
         toast.success(
-          `All ${results.length} Gemini key${results.length > 1 ? "s" : ""} connected`,
+          `All ${results.length} ${label} key${results.length > 1 ? "s" : ""} connected`,
         );
         return;
       }
-      toast.error(`${ok}/${results.length} Gemini keys connected`);
-    },
-    onError: (e) => toast.error(e.message),
-  });
-
-  const verifyGroq = api.aiKeys.verify.useMutation({
-    onSuccess: ({ results }) => {
-      if (results.length === 0) {
-        toast.error("No Groq keys to test");
-        return;
-      }
-      const ok = results.filter((r) => r.ok).length;
-      if (ok === results.length) {
-        toast.success(
-          `All ${results.length} Groq key${results.length > 1 ? "s" : ""} connected`,
-        );
-        return;
-      }
-      toast.error(`${ok}/${results.length} Groq keys connected`);
+      toast.error(`${ok}/${results.length} ${label} keys connected`);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -170,47 +151,39 @@ export function AiApiKeysSettings() {
     return <AiKeysCardSkeleton />;
   }
 
-  const geminiSavedCount = formConfig?.gemini.keyCount ?? 0;
-  const groqSavedCount = formConfig?.groq.keyCount ?? 0;
-
   return (
     <SettingsCard
       icon={Sparkles}
       title="Receipt AI"
       bodyClassName="grid grid-cols-1 gap-4 xl:grid-cols-2"
     >
-        <ProviderKeysField
-          provider="gemini"
-          label="Gemini"
-          model={formConfig?.gemini.model ?? ""}
-          savedKeyCount={geminiSavedCount}
-          value={geminiInput}
-          onChange={setGeminiInput}
-          saving={saveGemini.isPending}
-          testing={verifyGemini.isPending}
-          canTest={geminiSavedCount > 0}
-          onSave={() =>
-            saveGemini.mutate({ provider: "gemini", keys: geminiInput })
-          }
-          onTest={() =>
-            verifyGemini.mutate({ provider: "gemini", keys: undefined })
-          }
-        />
-        <ProviderKeysField
-          provider="groq"
-          label="Groq"
-          model={formConfig?.groq.model ?? ""}
-          savedKeyCount={groqSavedCount}
-          value={groqInput}
-          onChange={setGroqInput}
-          saving={saveGroq.isPending}
-          testing={verifyGroq.isPending}
-          canTest={groqSavedCount > 0}
-          onSave={() => saveGroq.mutate({ provider: "groq", keys: groqInput })}
-          onTest={() =>
-            verifyGroq.mutate({ provider: "groq", keys: undefined })
-          }
-        />
+      {AI_KEY_PROVIDERS.map((provider) => {
+        const savedKeyCount = formConfig?.providers[provider].keyCount ?? 0;
+        return (
+          <ProviderKeysField
+            key={provider}
+            provider={provider}
+            label={AI_PROVIDER_LABELS[provider]}
+            model={formConfig?.providers[provider].model ?? ""}
+            savedKeyCount={savedKeyCount}
+            value={inputs[provider]}
+            onChange={(value) =>
+              setInputs((prev) => ({ ...prev, [provider]: value }))
+            }
+            saving={save.isPending && save.variables?.provider === provider}
+            testing={
+              verify.isPending && verify.variables?.provider === provider
+            }
+            busy={save.isPending || verify.isPending}
+            canTest={savedKeyCount > 0}
+            onSave={() => save.mutate({ provider, keys: inputs[provider] })}
+            onTest={() => verify.mutate({ provider, keys: undefined })}
+          />
+        );
+      })}
+      <p className="text-xs text-muted-foreground xl:col-span-2">
+        Test checks saved keys. It does not read receipts.
+      </p>
     </SettingsCard>
   );
 }

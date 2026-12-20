@@ -10,8 +10,7 @@ import {
 
 import { users } from "./users";
 
-export const AI_KEY_PROVIDERS = ["gemini", "groq"] as const;
-export type AiKeyProvider = (typeof AI_KEY_PROVIDERS)[number];
+import type { AiKeyProvider } from "@/lib/ai/types";
 
 export const aiApiKeys = pgTable(
   "ai_api_keys",
@@ -20,7 +19,9 @@ export const aiApiKeys = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    provider: varchar("provider", { length: 16 }).notNull(),
+    provider: varchar("provider", { length: 16 })
+      .$type<AiKeyProvider>()
+      .notNull(),
     label: varchar("label", { length: 80 }),
     keyEncrypted: text("key_encrypted").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),

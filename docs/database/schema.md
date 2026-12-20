@@ -13,7 +13,7 @@
 - `receipt_upload_progress` — ephemeral DB-backed progress rows for receipt batch upload UI (`item_index`, `item_total`, `items_completed` for monotonic multi-receipt progress)
 - `reminders`, `reminder_logs` — generic reminder engine
 - `integrations` — Gmail, Telegram, Slack, Calendar per user
-- `ai_api_keys` — encrypted Gemini/Groq API keys per user (receipt AI)
+- `ai_api_keys` — encrypted Claude/OpenAI/Gemini/Groq API keys per user (receipt AI)
 - `automation_jobs`, `automation_runs` — cron definitions and logs
 - `notification_channels` — user notification preferences
 - `activity_log` — audit trail

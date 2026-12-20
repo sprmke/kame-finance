@@ -78,8 +78,8 @@ Side effects: update due entry, suppress/restore reminder fingerprints, patch ca
 
 ## Receipt AI validation
 
-- Gemini 2.5 Flash vision (multi-key rotation) + Groq fallback
-- API keys: **Settings only** (`ai_api_keys` table) — never `GEMINI_*` / `GROQ_*` env vars
+- Vision chain Claude, OpenAI, Gemini, then Groq (`apps/web/src/lib/ai`, see `docs/architecture/ai-providers.md`)
+- API keys: **Settings** (`ai_api_keys` table). Optional platform env keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`) are read only when `AI_PLATFORM_KEYS=on` (off by default); a user's own keys win
 - Extract card last-4, amount, bank/wallet from PH e-wallet/bank screenshots
 - Amount must meet minimum due (or total when `RECEIPT_REQUIRE_TOTAL_DUE=1`) to mark paid and silence reminders; partial amounts are saved and summed across receipts until threshold is met
 - **Add receipt** on a receipts card passes that statement’s due entry. Later files stay on that bank and month after the due is already paid. A separate-payment upload adds each amount. A one-payment upload counts that set once. The page-level upload keeps matching a card on its own and leaves a fully paid due unchanged
