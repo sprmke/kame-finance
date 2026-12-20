@@ -18,15 +18,15 @@ The order, models, prices (USD per 1M tokens, checked Dec 20, 2026) and timeouts
 
 ## Failover rules
 
-| Failure                                                                                                                                                                      | What happens                                                              |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Credits used up, 429, 5xx (including 529), timeout (also while reading the body), network error, 401/403, a 400 that says the API key is invalid, an empty or cut-off answer | Next key, then next provider, at once                                     |
-| Any other 400, a provider refusal, a 404 (retired model) or a 413                                                                                                            | Next provider (the next key of the same provider would fail the same way) |
-| Output that is not valid JSON                                                                                                                                                | The chain stops and the receipt is marked "not checked"                   |
-| Credits used up (Claude credit balance, OpenAI `insufficient_quota`, HTTP 402)                                                                                               | The key is skipped on this server instance for 10 minutes                 |
+| Failure                                                                                                                                                                                          | What happens                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Credits used up, 429, 5xx (including 529), timeout (also while reading the body), network error, 401/403, a 400 that says the API key is invalid, a 200 response that is not JSON (a proxy page) | Next key, then next provider, at once                                     |
+| Any other 400, a provider refusal, a 404 (retired model), a 413, an empty or cut-off answer                                                                                                      | Next provider (the next key of the same provider would fail the same way) |
+| Output that is not valid JSON                                                                                                                                                                    | The chain stops and the receipt is marked "not checked"                   |
+| Credits used up (Claude credit balance, OpenAI `insufficient_quota`, HTTP 402)                                                                                                                   | The key is skipped on this server instance for 10 minutes                 |
 
 A receipt has one 55 second deadline for the whole chain, so failover never stacks timeouts. A provider is left out of the chain for a receipt it cannot take: PDFs skip OpenAI and Groq (images only), and an image over 5 MB (base64) skips Claude and over 4 MB (base64) skips Groq.
 
-The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. Categorization and SOA extraction still use only user Gemini/Groq keys.
+The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. `costUsd` covers the answering call only: tokens billed for a cut-off answer or a refusal before failover are not counted. Categorization and SOA extraction still use only user Gemini/Groq keys.
 
 On Settings > Receipt AI the four panels stay in one column below the `xl` breakpoint (1280px), as the page had before.

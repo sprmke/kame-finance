@@ -20,7 +20,7 @@ export class AiProviderError extends Error {
   }
 }
 
-/** Unreadable output after repair stops the chain; every other failure moves on. A 400, 404 or 413 skips to the next provider, not the next key. */
+/** Unreadable output after repair stops the chain; every other failure moves on. A 400, 404, 413, refusal or cut-off answer skips to the next provider, not the next key. */
 export function shouldFailOver(kind: AiFailureKind): boolean {
   return kind !== "invalid_output";
 }

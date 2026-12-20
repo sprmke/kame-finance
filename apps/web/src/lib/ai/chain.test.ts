@@ -143,6 +143,19 @@ describe("failover rules", () => {
     expect(seen).toHaveLength(1);
   });
 
+  it("moves to the next provider on a cut-off answer, never to the next key of the same one", async () => {
+    const { seen, call } = scripted({ "anthropic:a1": "truncated" });
+    const outcome = await run(
+      steps({ anthropic: ["a1", "a2"], openai: ["o"] }),
+      call,
+    );
+    expect(outcome).toMatchObject({ ok: true, provider: "openai" });
+    expect(seen.map((s) => s.split("@")[0])).toEqual([
+      "anthropic:a1",
+      "openai:o",
+    ]);
+  });
+
   it("moves to the next provider on a 400, never to the next key of the same one", async () => {
     const { seen, call } = scripted({ "anthropic:a1": "bad_request" });
     const outcome = await run(

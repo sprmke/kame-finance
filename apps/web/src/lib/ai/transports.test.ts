@@ -266,11 +266,11 @@ describe("reading the response body", () => {
     expect(failure.kind).toBe("timeout");
   });
 
-  it("maps a JSON syntax error to invalid_output", async () => {
+  it("maps a non-JSON 200 body (a proxy page) to server so the chain moves on", async () => {
     const failure = await failureOf(
       TRANSPORTS.groq(request(bodyFails(new SyntaxError("Unexpected token")))),
     );
-    expect(failure.kind).toBe("invalid_output");
+    expect(failure.kind).toBe("server");
   });
 });
 

@@ -13,13 +13,16 @@ import type { AiKeyProvider } from "@/lib/ai/types";
 
 let userKeys: Record<AiKeyProvider, string[]>;
 
+process.env.DATABASE_URL ??= "postgresql://test:test@127.0.0.1:1/test";
 mock.module("server-only", () => ({}));
-mock.module("./ai-api-key.service", () => ({
-  aiApiKeyService: { getUserKeysSnapshot: async () => userKeys },
-}));
 
-const { validateCreditCardReceiptImages } =
+const { validateCreditCardReceiptImages: validate } =
   await import("./receipt-validation.service");
+
+const validateCreditCardReceiptImages = (
+  userId: string,
+  images: Parameters<typeof validate>[1],
+) => validate(userId, images, { loadUserKeys: async () => userKeys });
 
 const ANSWER = JSON.stringify({
   verdict: "valid",

@@ -169,7 +169,8 @@ export async function runChain<T>(
         if (!shouldFailOver(failure.kind)) {
           return { ok: false, reason: "stopped", attempts };
         }
-        if (failure.kind === "bad_request") break;
+        if (failure.kind === "bad_request" || failure.kind === "truncated")
+          break;
       }
     }
   }

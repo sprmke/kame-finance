@@ -87,7 +87,7 @@ async function postJson<T>(
     return (await res.json()) as T;
   } catch (err) {
     if (err instanceof SyntaxError) {
-      throw new AiProviderError("invalid_output", "Response was not JSON");
+      throw new AiProviderError("server", "Response was not JSON");
     }
     throw toAiProviderError(err);
   }
