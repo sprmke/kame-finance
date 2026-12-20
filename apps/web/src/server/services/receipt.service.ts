@@ -1078,6 +1078,8 @@ export const receiptService = {
       });
     }
 
+    const batchBudget = createReceiptBatchBudget();
+
     const cards = await creditCardService.list(userId);
     const knownCards = cards.map((c) => ({
       last4: c.last4,
@@ -1130,9 +1132,20 @@ export const receiptService = {
     const imageByPath = new Map<string, ReceiptVisionImage>();
     const hasKeys = await hasReceiptAiKeys(userId);
     const transactionMode = input.transactionMode ?? "separate";
-    const batchBudget = createReceiptBatchBudget();
 
     for (const item of input.items) {
+      const deadlineMs = hasKeys ? batchBudget.nextReceiptDeadlineMs() : null;
+      if (hasKeys && deadlineMs === null) {
+        analyzed.push({
+          ...item,
+          ai: skippedReceiptAi(
+            "Ran out of time to check this receipt",
+            "unavailable",
+          ),
+        });
+        continue;
+      }
+
       const buffer = await storageService.readPrivate(item.storagePath);
       if (!buffer?.length) {
         throw new TRPCError({
@@ -1148,22 +1161,10 @@ export const receiptService = {
         path: item.originalFileName ?? item.storagePath,
       });
 
-      if (!hasKeys) {
-        analyzed.push({
-          ...item,
-          ai: skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys"),
-        });
-        continue;
-      }
-
-      const deadlineMs = batchBudget.nextReceiptDeadlineMs();
       if (deadlineMs === null) {
         analyzed.push({
           ...item,
-          ai: skippedReceiptAi(
-            "Ran out of time to check this receipt",
-            "unavailable",
-          ),
+          ai: skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys"),
         });
         continue;
       }

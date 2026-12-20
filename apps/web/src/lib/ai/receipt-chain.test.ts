@@ -33,6 +33,8 @@ describe("createReceiptBatchBudget", () => {
     const budget = createReceiptBatchBudget();
     at(RECEIPT_BATCH_DEADLINE_MS - 20_000);
     expect(budget.nextReceiptDeadlineMs()).toBe(20_000);
+    at(RECEIPT_BATCH_DEADLINE_MS - 3_000);
+    expect(budget.nextReceiptDeadlineMs()).toBeNull();
     at(RECEIPT_BATCH_DEADLINE_MS - 2_000);
     expect(budget.nextReceiptDeadlineMs()).toBeNull();
     at(RECEIPT_BATCH_DEADLINE_MS + 60_000);

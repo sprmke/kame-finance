@@ -1257,7 +1257,6 @@ export function AiKeysCardSkeleton() {
           </div>
         </div>
       ))}
-      <Skeleton className="h-3 w-64 xl:col-span-2" />
     </SettingsCard>
   );
 }

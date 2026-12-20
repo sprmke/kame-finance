@@ -76,7 +76,7 @@ export function createReceiptBatchBudget() {
     /** Null once too little time is left to check another receipt. */
     nextReceiptDeadlineMs(): number | null {
       const remaining = endsAt - Date.now();
-      return remaining < MIN_ATTEMPT_MS
+      return remaining <= MIN_ATTEMPT_MS
         ? null
         : Math.min(RECEIPT_DEADLINE_MS, remaining);
     },
