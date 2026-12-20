@@ -69,18 +69,21 @@ export const RECEIPT_DEADLINE_MS = 55_000;
 /** A batch upload runs in the tRPC route (`maxDuration = 300`); it stops starting receipt checks well before that, leaving time to read files, group and save. */
 export const RECEIPT_BATCH_DEADLINE_MS = 270_000;
 
-/** Time left in one batch. A receipt gets its own deadline or what is left of the batch, whichever is less. */
+/** One batch's end time, fixed when the batch starts so reads and image prep count against it. */
 export function createReceiptBatchBudget() {
   const endsAt = Date.now() + RECEIPT_BATCH_DEADLINE_MS;
   return {
-    /** Null once too little time is left to check another receipt. */
-    nextReceiptDeadlineMs(): number | null {
-      const remaining = endsAt - Date.now();
-      return remaining <= MIN_ATTEMPT_MS
-        ? null
-        : Math.min(RECEIPT_DEADLINE_MS, remaining);
-    },
+    endsAt,
+    /** False once too little time is left to start another receipt. */
+    hasTimeLeft: () => endsAt - Date.now() > MIN_ATTEMPT_MS,
   };
+}
+
+/** What one receipt's chain may still use: its own deadline, or what is left until `endsAt`. */
+export function receiptDeadlineMs(endsAt?: number): number {
+  return endsAt === undefined
+    ? RECEIPT_DEADLINE_MS
+    : Math.min(RECEIPT_DEADLINE_MS, endsAt - Date.now());
 }
 
 const nullable = (type: string) => ({ anyOf: [{ type }, { type: "null" }] });

@@ -4,40 +4,51 @@ import {
   RECEIPT_BATCH_DEADLINE_MS,
   RECEIPT_DEADLINE_MS,
   createReceiptBatchBudget,
+  receiptDeadlineMs,
 } from "./receipt-chain";
 
 const START = new Date("2026-12-21T00:00:00Z").getTime();
 const at = (elapsedMs: number) => jest.setSystemTime(START + elapsedMs);
 
-describe("createReceiptBatchBudget", () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-    at(0);
-  });
-  afterEach(() => {
-    jest.useRealTimers();
-  });
+beforeEach(() => {
+  jest.useFakeTimers();
+  at(0);
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
 
+describe("createReceiptBatchBudget", () => {
   it("stays under the 300 second route limit", () => {
     expect(RECEIPT_BATCH_DEADLINE_MS).toBeLessThan(300_000);
   });
 
-  it("gives each receipt its own deadline while the batch has plenty of time", () => {
+  it("fixes the end time when the batch starts", () => {
     const budget = createReceiptBatchBudget();
-    expect(budget.nextReceiptDeadlineMs()).toBe(RECEIPT_DEADLINE_MS);
     at(100_000);
-    expect(budget.nextReceiptDeadlineMs()).toBe(RECEIPT_DEADLINE_MS);
+    expect(budget.endsAt).toBe(START + RECEIPT_BATCH_DEADLINE_MS);
   });
 
-  it("shrinks the last deadline to what is left and then reports no time", () => {
+  it("has time left until 3 seconds remain", () => {
     const budget = createReceiptBatchBudget();
-    at(RECEIPT_BATCH_DEADLINE_MS - 20_000);
-    expect(budget.nextReceiptDeadlineMs()).toBe(20_000);
+    at(RECEIPT_BATCH_DEADLINE_MS - 3_001);
+    expect(budget.hasTimeLeft()).toBe(true);
     at(RECEIPT_BATCH_DEADLINE_MS - 3_000);
-    expect(budget.nextReceiptDeadlineMs()).toBeNull();
-    at(RECEIPT_BATCH_DEADLINE_MS - 2_000);
-    expect(budget.nextReceiptDeadlineMs()).toBeNull();
+    expect(budget.hasTimeLeft()).toBe(false);
     at(RECEIPT_BATCH_DEADLINE_MS + 60_000);
-    expect(budget.nextReceiptDeadlineMs()).toBeNull();
+    expect(budget.hasTimeLeft()).toBe(false);
+  });
+});
+
+describe("receiptDeadlineMs", () => {
+  it("is the receipt's own deadline without a batch", () => {
+    expect(receiptDeadlineMs()).toBe(RECEIPT_DEADLINE_MS);
+  });
+
+  it("shrinks to what is left of the batch, measured when asked", () => {
+    const budget = createReceiptBatchBudget();
+    expect(receiptDeadlineMs(budget.endsAt)).toBe(RECEIPT_DEADLINE_MS);
+    at(RECEIPT_BATCH_DEADLINE_MS - 20_000);
+    expect(receiptDeadlineMs(budget.endsAt)).toBe(20_000);
   });
 });
