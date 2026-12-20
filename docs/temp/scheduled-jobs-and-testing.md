@@ -35,7 +35,7 @@ select vault.create_secret('https://<your-vercel-host>', 'kame_finance_app_url')
 select vault.create_secret('<CRON_SECRET from Vercel>', 'kame_finance_cron_secret');
 ```
 
-Use the current production host (for example `kame-ops-web.vercel.app` until the Vercel project is renamed). To rotate: delete old vault rows and create new ones, then re-run sync (step 3).
+Use the production host, `https://kamefinance.vercel.app`. To rotate: delete old vault rows and create new ones, then re-run sync (step 3).
 
 If Vault still has `kame_ops_app_url` / `kame_ops_cron_secret`, create the new secret names above, then run the updated snippet so it unschedules `kame-ops-automation-dispatch` and installs `kame-finance-automation-dispatch`.
 
@@ -97,7 +97,7 @@ Production:
 
 ```bash
 curl -sS -H "Authorization: Bearer $CRON_SECRET" \
-  "https://kame-finance.vercel.app/api/cron/dispatch"
+  "https://kamefinance.vercel.app/api/cron/dispatch"
 ```
 
 ## Troubleshooting

@@ -5,7 +5,7 @@
 --
 -- One-time Vault secrets (Supabase Dashboard → SQL Editor):
 --
---   SELECT vault.create_secret('https://kame-finance.vercel.app', 'kame_finance_app_url');
+--   SELECT vault.create_secret('https://kamefinance.vercel.app', 'kame_finance_app_url');
 --   SELECT vault.create_secret('<same value as CRON_SECRET in Vercel>', 'kame_finance_cron_secret');
 --
 -- Then run the sync at the bottom of this file (or: SELECT public.sync_kame_finance_automation_dispatch_cron_job();)
