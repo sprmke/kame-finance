@@ -3,6 +3,11 @@ import "server-only";
 import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 
+import {
+  GROQ_JSON_MODE,
+  GROQ_MODEL,
+  GROQ_NO_REASONING,
+} from "@/lib/ai/receipt-chain";
 import { db } from "@/lib/db";
 import { soaPeriods, soaStatements, soaTransactions } from "@/lib/db/schema";
 import {
@@ -30,7 +35,6 @@ import {
 } from "./transaction-category.service";
 
 const GEMINI_MODEL = "gemini-2.5-flash";
-const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -103,7 +107,7 @@ async function callGeminiText(
   }
 }
 
-async function callGroqText(
+export async function callGroqText(
   apiKey: string,
   prompt: string,
   maxTokens: number,
@@ -120,7 +124,8 @@ async function callGroqText(
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
         max_tokens: maxTokens,
-        response_format: { type: "json_object" },
+        ...GROQ_NO_REASONING,
+        ...GROQ_JSON_MODE,
       }),
       signal: AbortSignal.timeout(90_000),
     });

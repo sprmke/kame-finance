@@ -3,6 +3,21 @@ import type { AiKeyProvider } from "./types";
 import type { JsonSchemaSpec } from "./transports";
 
 /**
+ * The one live Groq model for every Groq call in the app.
+ * Its reasoning tokens count against max_tokens, so every request turns reasoning off:
+ * - reasoning_effort "none" is a supported value: https://console.groq.com/docs/api-reference (read Dec 21, 2026)
+ * - reasoning_format "raw" with JSON mode is a 400, so JSON mode sends "hidden": https://console.groq.com/docs/reasoning (read Dec 21, 2026)
+ */
+export const GROQ_MODEL = "qwen/qwen3.8-27b";
+
+export const GROQ_NO_REASONING = { reasoning_effort: "none" } as const;
+
+export const GROQ_JSON_MODE = {
+  response_format: { type: "json_object" },
+  reasoning_format: "hidden",
+} as const;
+
+/**
  * Receipt validation order: paid credits first, free keys after.
  * Prices are USD per 1M tokens, checked on Dec 20, 2026:
  * - Claude Sonnet 5.5: https://platform.claude.com/docs/en/about-claude/pricing
@@ -34,7 +49,7 @@ export const RECEIPT_STEPS: Record<AiKeyProvider, ChainStepConfig> = {
   },
   groq: {
     provider: "groq",
-    model: "qwen/qwen3.8-27b",
+    model: GROQ_MODEL,
     price: { input: 0.8, output: 4 },
     timeoutMs: 45_000,
     maxOutputTokens: 2048,

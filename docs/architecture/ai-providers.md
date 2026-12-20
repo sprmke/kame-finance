@@ -27,6 +27,6 @@ The order, models, prices (USD per 1M tokens, checked Dec 20, 2026) and timeouts
 
 A receipt has one 55 second deadline for the whole chain, so failover never stacks timeouts. A provider is left out of the chain for a receipt it cannot take: PDFs skip OpenAI and Groq (images only), and an image over 5 MB (base64) skips Claude and over 4 MB (base64) skips Groq.
 
-The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. `costUsd` covers the answering call only: tokens billed for a cut-off answer or a refusal before failover are not counted. Categorization and SOA extraction still use only user Gemini/Groq keys.
+The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. `costUsd` covers the answering call only: tokens billed for a cut-off answer or a refusal before failover are not counted. Categorization and SOA extraction still use only user Gemini/Groq keys, in that order. Their Groq fallback calls the same `GROQ_MODEL` constant (`qwen/qwen3.8-27b`), exported from `receipt-chain.ts`. Every Groq request also sends `reasoning_effort: "none"` and, in JSON mode, `reasoning_format: "hidden"`, so Qwen's reasoning tokens do not use up `max_tokens`.
 
 On Settings > Receipt AI the four panels stay in one column below the `xl` breakpoint (1280px), as the page had before.

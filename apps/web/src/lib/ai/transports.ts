@@ -3,6 +3,7 @@ import {
   classifyHttpFailure,
   toAiProviderError,
 } from "./errors";
+import { GROQ_JSON_MODE, GROQ_NO_REASONING } from "./receipt-chain";
 import type { AiKeyProvider } from "./types";
 
 export type VisionImage = { base64: string; mimeType: string };
@@ -239,7 +240,8 @@ function callGroq(req: TransportRequest): Promise<TransportResult> {
     {
       temperature: 0.1,
       max_tokens: req.maxOutputTokens,
-      ...(req.jsonSchema ? { response_format: { type: "json_object" } } : {}),
+      ...GROQ_NO_REASONING,
+      ...(req.jsonSchema ? GROQ_JSON_MODE : {}),
     },
     req,
   );
