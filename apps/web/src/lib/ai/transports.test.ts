@@ -129,13 +129,13 @@ describe("anthropic transport", () => {
     expect(failure.kind).toBe("server");
   });
 
-  it("treats a refusal as unusable output", async () => {
+  it("treats a refusal as that provider's policy, so the next provider is tried", async () => {
     const { fetchImpl } = fakeFetch(200, {
       ...anthropicOk,
       stop_reason: "refusal",
     });
     const failure = await failureOf(TRANSPORTS.anthropic(request(fetchImpl)));
-    expect(failure.kind).toBe("invalid_output");
+    expect(failure.kind).toBe("bad_request");
   });
 });
 
@@ -165,6 +165,24 @@ describe("openai transport", () => {
 
     expect(JSON.parse(result.text)).toMatchObject({ verdict: "valid" });
     expect(result.usage).toEqual({ inputTokens: 1520, outputTokens: 130 });
+  });
+
+  it("treats a refusal as that provider's policy", async () => {
+    const { fetchImpl } = fakeFetch(200, {
+      ...openaiOk,
+      choices: [
+        {
+          message: {
+            role: "assistant",
+            content: null,
+            refusal: "I cannot help with that.",
+          },
+          finish_reason: "stop",
+        },
+      ],
+    });
+    const failure = await failureOf(TRANSPORTS.openai(request(fetchImpl)));
+    expect(failure.kind).toBe("bad_request");
   });
 
   it("reads insufficient_quota as quota", async () => {
@@ -262,8 +280,10 @@ describe("gemini transport", () => {
     const result = await TRANSPORTS.gemini(request(fetchImpl));
 
     expect(calls[0]!.url).toBe(
-      "https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent?key=test-key-0000000000",
+      "https://generativelanguage.googleapis.com/v1beta/models/test-model:generateContent",
     );
+    const headers = calls[0]!.init.headers as Record<string, string>;
+    expect(headers["x-goog-api-key"]).toBe("test-key-0000000000");
     const body = sentBody(calls[0]!);
     expect(body.generationConfig).toMatchObject({
       temperature: 0.1,
@@ -276,6 +296,15 @@ describe("gemini transport", () => {
 
     expect(JSON.parse(result.text)).toMatchObject({ verdict: "likely_valid" });
     expect(result.usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
+  });
+
+  it.each([
+    ["a blocked prompt", { promptFeedback: { blockReason: "SAFETY" } }],
+    ["a safety stop", { candidates: [{ finishReason: "SAFETY" }] }],
+  ])("treats %s as that provider's policy", async (_name, body) => {
+    const { fetchImpl } = fakeFetch(200, body);
+    const failure = await failureOf(TRANSPORTS.gemini(request(fetchImpl)));
+    expect(failure.kind).toBe("bad_request");
   });
 
   it("sends no output cap unless one is given", async () => {

@@ -15,7 +15,11 @@ import {
   providerAcceptsImage,
   type VisionImage,
 } from "@/lib/ai/transports";
-import type { AiApiKeyVerifyResult, AiKeyProvider } from "@/lib/ai/types";
+import type {
+  AiApiKeyVerifyResult,
+  AiKeyProvider,
+  UserAiKeysSnapshot,
+} from "@/lib/ai/types";
 import type {
   CreditCardReceiptAiResult,
   CreditCardReceiptExtraction,
@@ -245,11 +249,16 @@ export type ReceiptVisionImage = {
   path?: string;
 };
 
-async function resolveReceiptKeys(userId: string) {
-  return mergeProviderKeys(
-    await aiApiKeyService.getUserKeysSnapshot(userId),
-    readPlatformKeys(),
-  );
+type UserKeyLoader = (userId: string) => Promise<UserAiKeysSnapshot>;
+
+const loadSavedUserKeys: UserKeyLoader = (userId) =>
+  aiApiKeyService.getUserKeysSnapshot(userId);
+
+async function resolveReceiptKeys(
+  userId: string,
+  loadUserKeys: UserKeyLoader = loadSavedUserKeys,
+) {
+  return mergeProviderKeys(await loadUserKeys(userId), readPlatformKeys());
 }
 
 async function callVisionProviders(
@@ -257,8 +266,12 @@ async function callVisionProviders(
   prompt: string,
   images: ReceiptVisionImage[],
   logTag: string,
+  loadUserKeys: UserKeyLoader,
 ): Promise<CreditCardReceiptAiResult> {
-  const chain = buildChain(RECEIPT_CHAIN, await resolveReceiptKeys(userId));
+  const chain = buildChain(
+    RECEIPT_CHAIN,
+    await resolveReceiptKeys(userId, loadUserKeys),
+  );
 
   if (chain.length === 0) {
     console.warn(`[${logTag}] No AI API keys configured — skipping`);
@@ -344,6 +357,7 @@ export async function validateCreditCardReceiptImages(
   opts: {
     knownCards?: ReceiptKnownCard[];
     dueContext?: ReceiptDueContext;
+    loadUserKeys?: UserKeyLoader;
   } = {},
 ): Promise<CreditCardReceiptAiResult> {
   const prompt = buildCreditCardReceiptPrompt(
@@ -356,6 +370,7 @@ export async function validateCreditCardReceiptImages(
     prompt,
     images,
     "cc-receipt-validation",
+    opts.loadUserKeys ?? loadSavedUserKeys,
   );
 }
 

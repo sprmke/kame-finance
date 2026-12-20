@@ -30,6 +30,13 @@ const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 
+const POLICY_FINISH_REASONS = new Set([
+  "SAFETY",
+  "PROHIBITED_CONTENT",
+  "BLOCKLIST",
+  "SPII",
+]);
+
 const RASTER_MIME_TYPES = new Set([
   "image/jpeg",
   "image/png",
@@ -141,7 +148,7 @@ async function callAnthropic(req: TransportRequest): Promise<TransportResult> {
     req,
   );
   if (body.stop_reason === "refusal") {
-    throw new AiProviderError("invalid_output", "Claude declined the request");
+    throw new AiProviderError("bad_request", "Claude declined the request");
   }
   const text = body.content?.find((block) => block.type === "text")?.text ?? "";
   checkComplete(req, text, body.stop_reason === "max_tokens");
@@ -156,7 +163,7 @@ async function callAnthropic(req: TransportRequest): Promise<TransportResult> {
 
 type ChatCompletionResponse = {
   choices?: Array<{
-    message?: { content?: string | null };
+    message?: { content?: string | null; refusal?: string | null };
     finish_reason?: string;
   }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
@@ -190,6 +197,8 @@ async function callChatCompletions(
     },
     req,
   );
+  const refusal = body.choices?.[0]?.message?.refusal;
+  if (refusal) throw new AiProviderError("bad_request", refusal.slice(0, 240));
   const text = body.choices?.[0]?.message?.content ?? "";
   checkComplete(req, text, body.choices?.[0]?.finish_reason === "length");
   return {
@@ -241,6 +250,7 @@ type GeminiResponse = {
     content?: { parts?: Array<{ text?: string }> };
     finishReason?: string;
   }>;
+  promptFeedback?: { blockReason?: string };
   usageMetadata?: {
     promptTokenCount?: number;
     candidatesTokenCount?: number;
@@ -250,8 +260,8 @@ type GeminiResponse = {
 
 async function callGemini(req: TransportRequest): Promise<TransportResult> {
   const body = await postJson<GeminiResponse>(
-    `${GEMINI_URL}/${req.model}:generateContent?key=${encodeURIComponent(req.apiKey)}`,
-    {},
+    `${GEMINI_URL}/${req.model}:generateContent`,
+    { "x-goog-api-key": req.apiKey },
     {
       contents: [
         {
@@ -273,6 +283,13 @@ async function callGemini(req: TransportRequest): Promise<TransportResult> {
     },
     req,
   );
+  const finishReason = body.candidates?.[0]?.finishReason;
+  if (
+    body.promptFeedback?.blockReason ||
+    (finishReason && POLICY_FINISH_REASONS.has(finishReason))
+  ) {
+    throw new AiProviderError("bad_request", "Gemini blocked the request");
+  }
   const text = body.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
   checkComplete(req, text, body.candidates?.[0]?.finishReason === "MAX_TOKENS");
   return {

@@ -70,7 +70,6 @@ function ProviderKeysField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoComplete="off"
-        className="min-h-11 lg:min-h-0"
       />
       <div className="flex gap-2">
         <Button

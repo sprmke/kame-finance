@@ -12,6 +12,7 @@ import {
 import { AiProviderError, type AiFailureKind } from "./errors";
 import { mergeProviderKeys, readPlatformKeys } from "./platform-keys";
 import { RECEIPT_CHAIN } from "./receipt-chain";
+import { TRANSPORTS } from "./transports";
 import type { AiKeyProvider } from "./types";
 
 const NO_KEYS: Record<AiKeyProvider, string[]> = {
@@ -200,6 +201,48 @@ describe("failover rules", () => {
     );
     expect(outcome).toMatchObject({ ok: true, provider: "openai" });
     expect(outcome.attempts[0]?.kind).toBe("timeout");
+  });
+});
+
+describe("provider refusals", () => {
+  it("moves to the next provider when Claude refuses, never to its next key", async () => {
+    const seen: string[] = [];
+    const fetchImpl = (async (url: string | URL | Request) => {
+      seen.push(String(url));
+      const refusal = String(url).includes("anthropic.com");
+      return new Response(
+        JSON.stringify(
+          refusal
+            ? { content: [], stop_reason: "refusal", usage: {} }
+            : {
+                choices: [
+                  { message: { content: "{}" }, finish_reason: "stop" },
+                ],
+                usage: { prompt_tokens: 1, completion_tokens: 1 },
+              },
+        ),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+
+    const outcome = await run(
+      steps({ anthropic: ["a1", "a2"], openai: ["o"] }),
+      async (step, apiKey, timeoutMs) => {
+        const result = await TRANSPORTS[step.provider]({
+          apiKey,
+          model: step.model,
+          prompt: "p",
+          images: [],
+          timeoutMs,
+          jsonSchema: { name: "x", schema: {} },
+          fetchImpl,
+        });
+        return { value: step.provider, usage: result.usage };
+      },
+    );
+
+    expect(outcome).toMatchObject({ ok: true, provider: "openai" });
+    expect(seen.filter((u) => u.includes("anthropic.com"))).toHaveLength(1);
   });
 });
 

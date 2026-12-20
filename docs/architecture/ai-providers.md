@@ -21,7 +21,7 @@ The order, models, prices (USD per 1M tokens, checked Dec 20, 2026) and timeouts
 | Failure                                                                                                                                                                      | What happens                                                              |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Credits used up, 429, 5xx (including 529), timeout (also while reading the body), network error, 401/403, a 400 that says the API key is invalid, an empty or cut-off answer | Next key, then next provider, at once                                     |
-| Any other 400, a 404 (retired model) or a 413                                                                                                                                | Next provider (the next key of the same provider would fail the same way) |
+| Any other 400, a provider refusal, a 404 (retired model) or a 413                                                                                                            | Next provider (the next key of the same provider would fail the same way) |
 | Output that is not valid JSON                                                                                                                                                | The chain stops and the receipt is marked "not checked"                   |
 | Credits used up (Claude credit balance, OpenAI `insufficient_quota`, HTTP 402)                                                                                               | The key is skipped on this server instance for 10 minutes                 |
 
@@ -29,4 +29,4 @@ A receipt has one 55 second deadline for the whole chain, so failover never stac
 
 The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. Categorization and SOA extraction still use only user Gemini/Groq keys.
 
-On Settings > Receipt AI the four panels stay in one column below the `lg` breakpoint, as the page had before.
+On Settings > Receipt AI the four panels stay in one column below the `xl` breakpoint (1280px), as the page had before.
