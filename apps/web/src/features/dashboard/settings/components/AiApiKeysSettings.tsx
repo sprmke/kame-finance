@@ -60,7 +60,7 @@ function ProviderKeysField({
         {savedKeyCount > 0 && !hasDraft ? (
           <StatusBadge label={`${savedKeyCount} saved`} variant="success" />
         ) : null}
-        <span className="ml-auto min-w-0 truncate font-mono text-xs text-quiet">
+        <span className="ml-auto min-w-0 truncate font-mono text-xs text-muted-foreground">
           {model}
         </span>
       </div>
@@ -70,12 +70,13 @@ function ProviderKeysField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoComplete="off"
+        className="min-h-11 lg:min-h-0"
       />
       <div className="flex gap-2">
         <Button
           type="button"
           size="sm"
-          className="flex-1 sm:flex-none"
+          className="min-h-11 flex-1 sm:flex-none lg:min-h-0"
           disabled={busy || !hasDraft}
           onClick={onSave}
         >
@@ -85,7 +86,7 @@ function ProviderKeysField({
           type="button"
           variant="outline"
           size="sm"
-          className="flex-1 sm:flex-none"
+          className="min-h-11 flex-1 sm:flex-none lg:min-h-0"
           disabled={busy || !testEnabled}
           onClick={onTest}
         >
@@ -181,6 +182,9 @@ export function AiApiKeysSettings() {
           />
         );
       })}
+      <p className="text-xs text-muted-foreground xl:col-span-2">
+        Test checks that the key works. It does not read a receipt.
+      </p>
     </SettingsCard>
   );
 }

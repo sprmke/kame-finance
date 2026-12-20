@@ -6,6 +6,7 @@ export type AiFailureKind =
   | "network"
   | "auth"
   | "bad_request"
+  | "truncated"
   | "invalid_output";
 
 export class AiProviderError extends Error {
@@ -19,9 +20,9 @@ export class AiProviderError extends Error {
   }
 }
 
-/** 400 and unreadable output after repair stop the chain; every other failure moves to the next key or provider. */
+/** Unreadable output after repair stops the chain; every other failure moves on. A 400 skips to the next provider, not the next key. */
 export function shouldFailOver(kind: AiFailureKind): boolean {
-  return kind !== "bad_request" && kind !== "invalid_output";
+  return kind !== "invalid_output";
 }
 
 const INVALID_KEY_PATTERNS = [

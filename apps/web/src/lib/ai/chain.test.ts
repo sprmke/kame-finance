@@ -128,24 +128,32 @@ describe("failover rules", () => {
     "timeout",
     "network",
     "auth",
+    "truncated",
   ] as const)("moves to the next provider on %s", async (kind) => {
     const { call } = scripted({ "anthropic:a": kind });
     const outcome = await run(steps({ anthropic: ["a"], openai: ["o"] }), call);
     expect(outcome).toMatchObject({ ok: true, provider: "openai" });
   });
 
-  it.each(["bad_request", "invalid_output"] as const)(
-    "stops the chain on %s",
-    async (kind) => {
-      const { seen, call } = scripted({ "anthropic:a": kind });
-      const outcome = await run(
-        steps({ anthropic: ["a"], openai: ["o"] }),
-        call,
-      );
-      expect(outcome).toMatchObject({ ok: false, reason: "stopped" });
-      expect(seen).toHaveLength(1);
-    },
-  );
+  it("stops the chain on unreadable output", async () => {
+    const { seen, call } = scripted({ "anthropic:a": "invalid_output" });
+    const outcome = await run(steps({ anthropic: ["a"], openai: ["o"] }), call);
+    expect(outcome).toMatchObject({ ok: false, reason: "stopped" });
+    expect(seen).toHaveLength(1);
+  });
+
+  it("moves to the next provider on a 400, never to the next key of the same one", async () => {
+    const { seen, call } = scripted({ "anthropic:a1": "bad_request" });
+    const outcome = await run(
+      steps({ anthropic: ["a1", "a2"], openai: ["o"] }),
+      call,
+    );
+    expect(outcome).toMatchObject({ ok: true, provider: "openai" });
+    expect(seen.map((s) => s.split("@")[0])).toEqual([
+      "anthropic:a1",
+      "openai:o",
+    ]);
+  });
 
   it("tries the next key of the same provider before the next provider", async () => {
     const { seen, call } = scripted({ "gemini:g1": "rate_limit" });

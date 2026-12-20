@@ -174,6 +174,88 @@ describe("openai transport", () => {
   });
 });
 
+describe("cut-off and empty answers", () => {
+  const cases = [
+    ["anthropic", 200, { ...anthropicOk, stop_reason: "max_tokens" }],
+    ["anthropic", 200, { ...anthropicOk, content: [] }],
+    [
+      "openai",
+      200,
+      {
+        ...openaiOk,
+        choices: [{ ...openaiOk.choices[0], finish_reason: "length" }],
+      },
+    ],
+    [
+      "gemini",
+      200,
+      {
+        ...geminiOk,
+        candidates: [{ ...geminiOk.candidates[0], finishReason: "MAX_TOKENS" }],
+      },
+    ],
+    ["gemini", 200, { ...geminiOk, candidates: [{ finishReason: "STOP" }] }],
+  ] as const;
+
+  it.each(cases)(
+    "%s: fails over instead of reporting bad output",
+    async (provider, status, body) => {
+      const { fetchImpl } = fakeFetch(status, body);
+      const failure = await failureOf(TRANSPORTS[provider](request(fetchImpl)));
+      expect(failure.kind).toBe("truncated");
+    },
+  );
+
+  it("accepts a short plain-text ping", async () => {
+    const { fetchImpl } = fakeFetch(200, {
+      ...anthropicOk,
+      stop_reason: "max_tokens",
+      content: [],
+    });
+    const result = await TRANSPORTS.anthropic(
+      request(fetchImpl, { jsonSchema: undefined }),
+    );
+    expect(result.text).toBe("");
+  });
+});
+
+describe("reading the response body", () => {
+  function bodyFails(error: Error) {
+    return (async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw error;
+      },
+    })) as unknown as typeof fetch;
+  }
+
+  it("maps a timeout while reading the body to timeout", async () => {
+    const failure = await failureOf(
+      TRANSPORTS.openai(
+        request(bodyFails(new DOMException("timed out", "TimeoutError"))),
+      ),
+    );
+    expect(failure.kind).toBe("timeout");
+  });
+
+  it("maps an abort while reading the body to timeout", async () => {
+    const failure = await failureOf(
+      TRANSPORTS.gemini(
+        request(bodyFails(new DOMException("aborted", "AbortError"))),
+      ),
+    );
+    expect(failure.kind).toBe("timeout");
+  });
+
+  it("maps a JSON syntax error to invalid_output", async () => {
+    const failure = await failureOf(
+      TRANSPORTS.groq(request(bodyFails(new SyntaxError("Unexpected token")))),
+    );
+    expect(failure.kind).toBe("invalid_output");
+  });
+});
+
 describe("gemini transport", () => {
   it("keeps today's request shape and counts thinking tokens as output", async () => {
     const { calls, fetchImpl } = fakeFetch(200, geminiOk);
@@ -194,6 +276,14 @@ describe("gemini transport", () => {
 
     expect(JSON.parse(result.text)).toMatchObject({ verdict: "likely_valid" });
     expect(result.usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
+  });
+
+  it("sends no output cap unless one is given", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, geminiOk);
+    await TRANSPORTS.gemini(request(fetchImpl, { maxOutputTokens: undefined }));
+    expect(sentBody(calls[0]!).generationConfig).not.toHaveProperty(
+      "maxOutputTokens",
+    );
   });
 
   it("reads a 400 invalid key as auth so the next key is tried", async () => {

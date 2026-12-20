@@ -1,4 +1,8 @@
-import { AiProviderError, classifyHttpFailure } from "./errors";
+import {
+  AiProviderError,
+  classifyHttpFailure,
+  toAiProviderError,
+} from "./errors";
 import type { AiKeyProvider } from "./types";
 
 export type VisionImage = { base64: string; mimeType: string };
@@ -11,7 +15,7 @@ export type TransportRequest = {
   prompt: string;
   images: VisionImage[];
   timeoutMs: number;
-  maxOutputTokens: number;
+  maxOutputTokens?: number;
   /** Omit for a plain text reply (key verification). */
   jsonSchema?: JsonSchemaSpec;
   fetchImpl?: typeof fetch;
@@ -74,8 +78,18 @@ async function postJson<T>(
   }
   try {
     return (await res.json()) as T;
-  } catch {
-    throw new AiProviderError("invalid_output", "Response was not JSON");
+  } catch (err) {
+    if (err instanceof SyntaxError) {
+      throw new AiProviderError("invalid_output", "Response was not JSON");
+    }
+    throw toAiProviderError(err);
+  }
+}
+
+/** A JSON answer that is empty or cut off at the token limit fails over; a plain-text ping may be short. */
+function checkComplete(req: TransportRequest, text: string, cutOff: boolean) {
+  if (req.jsonSchema && (cutOff || !text.trim())) {
+    throw new AiProviderError("truncated", "Answer was empty or cut off");
   }
 }
 
@@ -110,7 +124,7 @@ async function callAnthropic(req: TransportRequest): Promise<TransportResult> {
     { "x-api-key": req.apiKey, "anthropic-version": "2023-06-01" },
     {
       model: req.model,
-      max_tokens: req.maxOutputTokens,
+      max_tokens: req.maxOutputTokens ?? 4096,
       messages: [
         {
           role: "user",
@@ -130,6 +144,7 @@ async function callAnthropic(req: TransportRequest): Promise<TransportResult> {
     throw new AiProviderError("invalid_output", "Claude declined the request");
   }
   const text = body.content?.find((block) => block.type === "text")?.text ?? "";
+  checkComplete(req, text, body.stop_reason === "max_tokens");
   return {
     text,
     usage: {
@@ -140,7 +155,10 @@ async function callAnthropic(req: TransportRequest): Promise<TransportResult> {
 }
 
 type ChatCompletionResponse = {
-  choices?: Array<{ message?: { content?: string | null } }>;
+  choices?: Array<{
+    message?: { content?: string | null };
+    finish_reason?: string;
+  }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
 };
 
@@ -172,8 +190,10 @@ async function callChatCompletions(
     },
     req,
   );
+  const text = body.choices?.[0]?.message?.content ?? "";
+  checkComplete(req, text, body.choices?.[0]?.finish_reason === "length");
   return {
-    text: body.choices?.[0]?.message?.content ?? "",
+    text,
     usage: {
       inputTokens: body.usage?.prompt_tokens ?? 0,
       outputTokens: body.usage?.completion_tokens ?? 0,
@@ -217,7 +237,10 @@ function callGroq(req: TransportRequest): Promise<TransportResult> {
 }
 
 type GeminiResponse = {
-  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  candidates?: Array<{
+    content?: { parts?: Array<{ text?: string }> };
+    finishReason?: string;
+  }>;
   usageMetadata?: {
     promptTokenCount?: number;
     candidatesTokenCount?: number;
@@ -242,14 +265,18 @@ async function callGemini(req: TransportRequest): Promise<TransportResult> {
       ],
       generationConfig: {
         temperature: 0.1,
-        maxOutputTokens: req.maxOutputTokens,
+        ...(req.maxOutputTokens
+          ? { maxOutputTokens: req.maxOutputTokens }
+          : {}),
         ...(req.jsonSchema ? { responseMimeType: "application/json" } : {}),
       },
     },
     req,
   );
+  const text = body.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  checkComplete(req, text, body.candidates?.[0]?.finishReason === "MAX_TOKENS");
   return {
-    text: body.candidates?.[0]?.content?.parts?.[0]?.text ?? "",
+    text,
     usage: {
       inputTokens: body.usageMetadata?.promptTokenCount ?? 0,
       outputTokens:

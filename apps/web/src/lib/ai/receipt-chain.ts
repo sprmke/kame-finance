@@ -31,7 +31,6 @@ export const RECEIPT_STEPS: Record<AiKeyProvider, ChainStepConfig> = {
     model: "gemini-2.5-flash",
     price: { input: 0.3, output: 2.5 },
     timeoutMs: 45_000,
-    maxOutputTokens: 8192,
   },
   groq: {
     provider: "groq",

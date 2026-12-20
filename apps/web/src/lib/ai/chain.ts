@@ -16,7 +16,8 @@ export type ChainStepConfig = {
   model: string;
   price: PricePerMTok;
   timeoutMs: number;
-  maxOutputTokens: number;
+  /** Left out for providers that should use their own default. */
+  maxOutputTokens?: number;
 };
 
 export type ChainStep = ChainStepConfig & { keys: string[] };
@@ -168,6 +169,7 @@ export async function runChain<T>(
         if (!shouldFailOver(failure.kind)) {
           return { ok: false, reason: "stopped", attempts };
         }
+        if (failure.kind === "bad_request") break;
       }
     }
   }
