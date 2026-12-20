@@ -27,7 +27,6 @@ export function shouldFailOver(kind: AiFailureKind): boolean {
 const QUOTA_PATTERNS = [
   /credit balance is too low/i,
   /insufficient_quota/i,
-  /exceeded your current quota/i,
   /billing_hard_limit/i,
 ];
 
@@ -56,7 +55,9 @@ export function classifyHttpFailure(
     return new AiProviderError("auth", message, status);
   }
   if (status === 408) return new AiProviderError("timeout", message, status);
-  if (status >= 500) return new AiProviderError("server", message, status);
+  if (status >= 500 || status === 404) {
+    return new AiProviderError("server", message, status);
+  }
   return new AiProviderError("bad_request", message, status);
 }
 

@@ -12,18 +12,18 @@ The order, models, prices (USD per 1M tokens, checked Dec 20, 2026) and timeouts
 ## Keys
 
 - Users add keys in Settings > Receipt AI (stored encrypted in `ai_api_keys`).
-- The platform can supply defaults with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`. Each also has a `*_API_KEYS` form for several comma-separated keys.
+- The platform can supply defaults with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`. Each also has a `*_API_KEYS` form for several comma-separated keys. They are ignored unless `AI_PLATFORM_KEYS=on`, because every signed-in user would spend them.
 - For one provider, the user's keys win over the platform keys. A provider with no key is skipped.
-- With only Gemini keys, the chain is just Gemini and behaves as before.
+- With only Gemini keys (and `AI_PLATFORM_KEYS` off), the chain is just Gemini. Differences from before: a 400 or unreadable answer no longer tries the next Gemini key, Gemini output is capped at 8192 tokens, and a multi-image receipt times out at 45 seconds per attempt (60 before).
 
 ## Failover rules
 
-| Failure                                                                             | What happens                                              |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Credits or quota used up, 429, 5xx (including 529), timeout, network error, 401/403 | Next key, then next provider, at once                     |
-| 400 or output that is not valid JSON                                                | The chain stops and the receipt is marked "not checked"   |
-| Credits or quota used up                                                            | The key is skipped on this server instance for 10 minutes |
+| Failure                                                                         | What happens                                              |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Credits used up, 429, 404, 5xx (including 529), timeout, network error, 401/403 | Next key, then next provider, at once                     |
+| 400 or output that is not valid JSON                                            | The chain stops and the receipt is marked "not checked"   |
+| Credits used up (Claude credit balance, OpenAI `insufficient_quota`, HTTP 402)  | The key is skipped on this server instance for 10 minutes |
 
-A receipt has one 55 second deadline for the whole chain, so failover never stacks timeouts. PDFs skip OpenAI and Groq (they take images only).
+A receipt has one 55 second deadline for the whole chain, so failover never stacks timeouts. A provider is left out of the chain for a receipt it cannot take: PDFs skip OpenAI and Groq (images only), and an image over 5 MB skips Claude and over 3 MB skips Groq.
 
 The answering provider, model and cost are returned on the validation result (`provider`, `model`, `costUsd`) and logged. Categorization and SOA extraction still use only user Gemini/Groq keys.

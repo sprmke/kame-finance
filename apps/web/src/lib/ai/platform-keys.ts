@@ -10,11 +10,13 @@ const ENV_NAMES: Record<AiKeyProvider, [string, string]> = {
   groq: ["GROQ_API_KEY", "GROQ_API_KEYS"],
 };
 
-/** Platform defaults from env. A provider without a key is left out of the chain. */
+/** Platform defaults from env, used only when `AI_PLATFORM_KEYS=on`. A provider without a key is left out of the chain. */
 export function readPlatformKeys(
   env: Env = process.env,
 ): Record<AiKeyProvider, string[]> {
+  const enabled = env.AI_PLATFORM_KEYS?.trim().toLowerCase() === "on";
   return mapProviders((provider) => {
+    if (!enabled) return [];
     const [single, many] = ENV_NAMES[provider];
     return [
       ...new Set([

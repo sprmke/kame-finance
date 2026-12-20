@@ -100,8 +100,14 @@ describe("chain order and keys", () => {
     expect(merged.anthropic).toEqual(["plat-a"]);
   });
 
+  it("ignores platform keys until AI_PLATFORM_KEYS is on", () => {
+    const keys = readPlatformKeys({ ANTHROPIC_API_KEY: "sk-ant-one" });
+    expect(Object.values(keys).flat()).toEqual([]);
+  });
+
   it("reads platform keys from env and drops providers without one", () => {
     const keys = readPlatformKeys({
+      AI_PLATFORM_KEYS: "on",
       ANTHROPIC_API_KEY: "sk-ant-one",
       GEMINI_API_KEY: "g1",
       GEMINI_API_KEYS: "g1, g2",

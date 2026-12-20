@@ -28,6 +28,7 @@ function ProviderKeysField({
   onTest,
   saving,
   testing,
+  busy,
   canTest,
 }: {
   provider: AiKeyProvider;
@@ -40,6 +41,7 @@ function ProviderKeysField({
   onTest: () => void;
   saving: boolean;
   testing: boolean;
+  busy: boolean;
   canTest: boolean;
 }) {
   const hasDraft = value.trim().length > 0;
@@ -74,7 +76,7 @@ function ProviderKeysField({
           type="button"
           size="sm"
           className="flex-1 sm:flex-none"
-          disabled={saving || !hasDraft}
+          disabled={busy || !hasDraft}
           onClick={onSave}
         >
           {saving ? "Saving…" : `Save ${label}`}
@@ -84,7 +86,7 @@ function ProviderKeysField({
           variant="outline"
           size="sm"
           className="flex-1 sm:flex-none"
-          disabled={testing || !testEnabled}
+          disabled={busy || !testEnabled}
           onClick={onTest}
         >
           {testing ? "Testing…" : "Test"}
@@ -172,6 +174,7 @@ export function AiApiKeysSettings() {
             testing={
               verify.isPending && verify.variables?.provider === provider
             }
+            busy={save.isPending || verify.isPending}
             canTest={savedKeyCount > 0}
             onSave={() => save.mutate({ provider, keys: inputs[provider] })}
             onTest={() => verify.mutate({ provider, keys: undefined })}

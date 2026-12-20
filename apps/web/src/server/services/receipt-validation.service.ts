@@ -12,7 +12,7 @@ import {
 } from "@/lib/ai/receipt-chain";
 import {
   TRANSPORTS,
-  providerAcceptsMime,
+  providerAcceptsImage,
   type VisionImage,
 } from "@/lib/ai/transports";
 import type { AiApiKeyVerifyResult, AiKeyProvider } from "@/lib/ai/types";
@@ -278,9 +278,7 @@ async function callVisionProviders(
   }
 
   const steps = chain.filter((step) =>
-    prepared.every((image) =>
-      providerAcceptsMime(step.provider, image.mimeType),
-    ),
+    prepared.every((image) => providerAcceptsImage(step.provider, image)),
   );
 
   const outcome = await runChain({

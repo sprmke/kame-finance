@@ -1236,7 +1236,7 @@ export function CategoryRulesSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-/** Mirrors the two provider panels in `AiApiKeysSettings`. */
+/** Mirrors the four provider panels in `AiApiKeysSettings`. */
 export function AiKeysCardSkeleton() {
   return (
     <SettingsCard
@@ -1244,7 +1244,7 @@ export function AiKeysCardSkeleton() {
       title="Receipt AI"
       bodyClassName="grid grid-cols-1 gap-4 xl:grid-cols-2"
     >
-      {Array.from({ length: 2 }).map((_, i) => (
+      {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex flex-col gap-3 rounded-md border p-4">
           <div className="flex items-center gap-2">
             <Skeleton className="h-4 w-16" />

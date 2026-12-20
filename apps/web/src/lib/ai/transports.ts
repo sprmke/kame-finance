@@ -33,11 +33,23 @@ const RASTER_MIME_TYPES = new Set([
   "image/webp",
 ]);
 
-/** Gemini takes any inline file, Claude adds PDFs, OpenAI and Groq take raster images only. */
-export function providerAcceptsMime(
+const MAX_IMAGE_BYTES: Partial<Record<AiKeyProvider, number>> = {
+  anthropic: 5_000_000,
+  openai: 20_000_000,
+  groq: 3_000_000,
+};
+
+/**
+ * Gemini takes any inline file, Claude adds PDFs, OpenAI and Groq take raster images only.
+ * A provider that would answer 400 for an oversized image is left out so the chain can use the next one.
+ */
+export function providerAcceptsImage(
   provider: AiKeyProvider,
-  mimeType: string,
+  image: VisionImage,
 ): boolean {
+  const { mimeType } = image;
+  const decodedBytes = Math.floor((image.base64.length * 3) / 4);
+  if (decodedBytes > (MAX_IMAGE_BYTES[provider] ?? Infinity)) return false;
   if (provider === "gemini") return true;
   if (provider === "anthropic" && mimeType === "application/pdf") return true;
   return RASTER_MIME_TYPES.has(mimeType);
@@ -172,6 +184,7 @@ function callOpenAi(req: TransportRequest): Promise<TransportResult> {
     OPENAI_URL,
     {
       max_completion_tokens: req.maxOutputTokens,
+      reasoning_effort: "low",
       ...(req.jsonSchema
         ? {
             response_format: {

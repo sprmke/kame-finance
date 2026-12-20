@@ -12,7 +12,7 @@ import { AiProviderError } from "./errors";
 import { RECEIPT_JSON_SCHEMA } from "./receipt-chain";
 import {
   TRANSPORTS,
-  providerAcceptsMime,
+  providerAcceptsImage,
   type TransportRequest,
 } from "./transports";
 
@@ -149,6 +149,7 @@ describe("openai transport", () => {
 
     const body = sentBody(calls[0]!);
     expect(body.max_completion_tokens).toBe(512);
+    expect(body.reasoning_effort).toBe("low");
     expect(body).not.toHaveProperty("temperature");
     expect(body.response_format).toMatchObject({
       type: "json_schema",
@@ -194,10 +195,10 @@ describe("gemini transport", () => {
     expect(result.usage).toEqual({ inputTokens: 1200, outputTokens: 300 });
   });
 
-  it("reads an exceeded quota as quota", async () => {
+  it("reads the free-tier 429 as a rate limit, not spent credits", async () => {
     const { fetchImpl } = fakeFetch(429, geminiQuota);
     const failure = await failureOf(TRANSPORTS.gemini(request(fetchImpl)));
-    expect(failure.kind).toBe("quota");
+    expect(failure.kind).toBe("rate_limit");
   });
 });
 
@@ -225,7 +226,8 @@ describe("failure classification", () => {
     [500, "server"],
     [503, "server"],
     [400, "bad_request"],
-    [404, "bad_request"],
+    [404, "server"],
+    [422, "bad_request"],
   ] as const)("maps HTTP %i to %s", async (status, kind) => {
     const { fetchImpl } = fakeFetch(status, { error: { message: "nope" } });
     const failure = await failureOf(TRANSPORTS.openai(request(fetchImpl)));
@@ -233,17 +235,31 @@ describe("failure classification", () => {
   });
 });
 
-describe("providerAcceptsMime", () => {
-  it("lets only Claude and Gemini take PDFs", () => {
-    expect(providerAcceptsMime("anthropic", "application/pdf")).toBe(true);
-    expect(providerAcceptsMime("gemini", "application/pdf")).toBe(true);
-    expect(providerAcceptsMime("openai", "application/pdf")).toBe(false);
-    expect(providerAcceptsMime("groq", "application/pdf")).toBe(false);
+describe("providerAcceptsImage", () => {
+  const image = (mimeType: string, bytes = 1_000) => ({
+    mimeType,
+    base64: "A".repeat(Math.ceil((bytes * 4) / 3)),
   });
 
-  it("lets every provider take PNG", () => {
+  it("lets only Claude and Gemini take PDFs", () => {
+    const pdf = image("application/pdf");
+    expect(providerAcceptsImage("anthropic", pdf)).toBe(true);
+    expect(providerAcceptsImage("gemini", pdf)).toBe(true);
+    expect(providerAcceptsImage("openai", pdf)).toBe(false);
+    expect(providerAcceptsImage("groq", pdf)).toBe(false);
+  });
+
+  it("lets every provider take a small PNG", () => {
     for (const provider of ["anthropic", "openai", "gemini", "groq"] as const) {
-      expect(providerAcceptsMime(provider, "image/png")).toBe(true);
+      expect(providerAcceptsImage(provider, image("image/png"))).toBe(true);
     }
+  });
+
+  it("leaves out a provider whose image limit the photo exceeds", () => {
+    const photo = image("image/jpeg", 6_000_000);
+    expect(providerAcceptsImage("anthropic", photo)).toBe(false);
+    expect(providerAcceptsImage("groq", photo)).toBe(false);
+    expect(providerAcceptsImage("openai", photo)).toBe(true);
+    expect(providerAcceptsImage("gemini", photo)).toBe(true);
   });
 });
