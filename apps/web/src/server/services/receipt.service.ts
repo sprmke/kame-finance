@@ -17,6 +17,7 @@ import {
   isReceiptAiSkippedNoKeys,
   skippedReceiptAi,
 } from "@/lib/receipts/ai-skip";
+import { createReceiptBatchBudget } from "@/lib/ai/receipt-chain";
 import { creditCardService } from "./credit-card.service";
 import {
   markPaidService,
@@ -262,7 +263,9 @@ export const receiptService = {
         parsedCardLast4: row.parsedCardLast4,
         dueDateYmd: linked?.dueDateYmd ?? null,
         aiAnalysis: row.aiAnalysis as
-          { paymentDate?: string } | null | undefined,
+          | { paymentDate?: string }
+          | null
+          | undefined,
         createdAt: row.createdAt,
       });
       const due = matchedCandidate
@@ -896,7 +899,9 @@ export const receiptService = {
           parsedCardLast4: row.parsedCardLast4,
           dueDateYmd: null,
           aiAnalysis: row.aiAnalysis as
-            { paymentDate?: string } | null | undefined,
+            | { paymentDate?: string }
+            | null
+            | undefined,
           createdAt: row.createdAt,
         },
       );
@@ -1129,6 +1134,7 @@ export const receiptService = {
     const imageByPath = new Map<string, ReceiptVisionImage>();
     const hasKeys = await hasReceiptAiKeys(userId);
     const transactionMode = input.transactionMode ?? "separate";
+    const batchBudget = createReceiptBatchBudget();
 
     for (const item of input.items) {
       const buffer = await storageService.readPrivate(item.storagePath);
@@ -1154,6 +1160,18 @@ export const receiptService = {
         continue;
       }
 
+      const deadlineMs = batchBudget.nextReceiptDeadlineMs();
+      if (deadlineMs === null) {
+        analyzed.push({
+          ...item,
+          ai: skippedReceiptAi(
+            "Ran out of time to check this receipt",
+            "unavailable",
+          ),
+        });
+        continue;
+      }
+
       const ai = await validateCreditCardReceiptImage(
         userId,
         buffer,
@@ -1161,6 +1179,7 @@ export const receiptService = {
         {
           knownCards,
           dueContext,
+          deadlineMs,
         },
       );
 
@@ -1188,10 +1207,12 @@ export const receiptService = {
             const stored = imageByPath.get(item.storagePath);
             return stored ? [stored] : [];
           });
-          if (images.length >= 2) {
+          const deadlineMs = batchBudget.nextReceiptDeadlineMs();
+          if (images.length >= 2 && deadlineMs !== null) {
             const read = await validateCreditCardReceiptImages(userId, images, {
               knownCards,
               dueContext,
+              deadlineMs,
             });
             if (
               shouldPersistReceiptValidation(read) &&

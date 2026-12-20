@@ -72,7 +72,10 @@ export const aiApiKeyService = {
   },
 
   async hasGeminiOrGroqKeys(userId: string): Promise<boolean> {
-    const { gemini, groq } = await this.getUserKeysSnapshot(userId);
+    const [gemini, groq] = await Promise.all([
+      getProviderPlainKeys(userId, "gemini"),
+      getProviderPlainKeys(userId, "groq"),
+    ]);
     return gemini.length > 0 || groq.length > 0;
   },
 
