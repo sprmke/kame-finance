@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe("callGroqText", () => {
   test("asks the live Groq model and returns its answer", async () => {
-    let sent: { url: string; body: { model: string } } | undefined;
+    let sent: { url: string; body: Record<string, unknown> } | undefined;
     globalThis.fetch = (async (url: string, init: RequestInit) => {
       sent = { url, body: JSON.parse(String(init.body)) };
       return Response.json({
@@ -24,7 +24,12 @@ describe("callGroqText", () => {
     const text = await callGroqText("groq-key-0000000000", "prompt", 256);
 
     expect(sent?.url).toBe("https://api.groq.com/openai/v1/chat/completions");
-    expect(sent?.body.model).toBe("qwen/qwen3.8-27b");
+    expect(sent?.body).toMatchObject({
+      model: "qwen/qwen3.8-27b",
+      response_format: { type: "json_object" },
+      reasoning_effort: "none",
+      reasoning_format: "hidden",
+    });
     expect(text).toBe('{"ok":true}');
   });
 });

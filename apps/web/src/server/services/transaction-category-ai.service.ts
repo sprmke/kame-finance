@@ -3,7 +3,11 @@ import "server-only";
 import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 
-import { GROQ_MODEL } from "@/lib/ai/receipt-chain";
+import {
+  GROQ_JSON_MODE,
+  GROQ_MODEL,
+  GROQ_NO_REASONING,
+} from "@/lib/ai/receipt-chain";
 import { db } from "@/lib/db";
 import { soaPeriods, soaStatements, soaTransactions } from "@/lib/db/schema";
 import {
@@ -120,7 +124,8 @@ export async function callGroqText(
         messages: [{ role: "user", content: prompt }],
         temperature: 0.1,
         max_tokens: maxTokens,
-        response_format: { type: "json_object" },
+        ...GROQ_NO_REASONING,
+        ...GROQ_JSON_MODE,
       }),
       signal: AbortSignal.timeout(90_000),
     });

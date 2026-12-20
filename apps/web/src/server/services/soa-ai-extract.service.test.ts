@@ -16,7 +16,7 @@ const { aiApiKeyService } = await import("./ai-api-key.service");
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const realFetch = globalThis.fetch;
-let requests: { url: string; body: { model: string } }[];
+let requests: { url: string; body: Record<string, unknown> }[];
 
 beforeEach(() => {
   requests = [];
@@ -41,7 +41,12 @@ describe("soaAiExtractService Groq fallback", () => {
   test("text extraction asks the live Groq model", async () => {
     await soaAiExtractService.extractFromText("user-1", "statement text", []);
     expect(requests.map((r) => r.url)).toEqual([GROQ_URL]);
-    expect(requests[0]!.body.model).toBe("qwen/qwen3.8-27b");
+    expect(requests[0]!.body).toMatchObject({
+      model: "qwen/qwen3.8-27b",
+      response_format: { type: "json_object" },
+      reasoning_effort: "none",
+      reasoning_format: "hidden",
+    });
   });
 
   test("image extraction asks the live Groq model", async () => {
@@ -52,6 +57,11 @@ describe("soaAiExtractService Groq fallback", () => {
       [],
     );
     expect(requests.map((r) => r.url)).toEqual([GROQ_URL]);
-    expect(requests[0]!.body.model).toBe("qwen/qwen3.8-27b");
+    expect(requests[0]!.body).toMatchObject({
+      model: "qwen/qwen3.8-27b",
+      response_format: { type: "json_object" },
+      reasoning_effort: "none",
+      reasoning_format: "hidden",
+    });
   });
 });

@@ -339,7 +339,19 @@ describe("groq transport", () => {
     const body = sentBody(calls[0]!);
     expect(body.max_tokens).toBe(512);
     expect(body.response_format).toEqual({ type: "json_object" });
+    expect(body.reasoning_effort).toBe("none");
+    expect(body.reasoning_format).toBe("hidden");
     expect(result.usage).toEqual({ inputTokens: 2200, outputTokens: 80 });
+  });
+
+  it("turns reasoning off without a reasoning format for a plain text reply", async () => {
+    const { calls, fetchImpl } = fakeFetch(200, groqOk);
+    await TRANSPORTS.groq(request(fetchImpl, { jsonSchema: undefined }));
+
+    const body = sentBody(calls[0]!);
+    expect(body.response_format).toBeUndefined();
+    expect(body.reasoning_effort).toBe("none");
+    expect(body.reasoning_format).toBeUndefined();
   });
 });
 

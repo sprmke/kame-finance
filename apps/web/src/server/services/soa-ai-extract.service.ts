@@ -1,6 +1,10 @@
 import "server-only";
 
-import { GROQ_MODEL } from "@/lib/ai/receipt-chain";
+import {
+  GROQ_JSON_MODE,
+  GROQ_MODEL,
+  GROQ_NO_REASONING,
+} from "@/lib/ai/receipt-chain";
 import { BANK_ISSUERS } from "@/lib/db/schema/credit-cards";
 import {
   parseSoaAiExtractJson,
@@ -136,7 +140,8 @@ async function callGroqText(apiKey: string, prompt: string, bodyText: string) {
       ],
       temperature: 0.1,
       max_tokens: 4096,
-      response_format: { type: "json_object" },
+      ...GROQ_NO_REASONING,
+      ...GROQ_JSON_MODE,
     }),
     signal: AbortSignal.timeout(60_000),
   });
@@ -176,7 +181,8 @@ async function callGroqVision(
       ],
       temperature: 0.1,
       max_tokens: 4096,
-      response_format: { type: "json_object" },
+      ...GROQ_NO_REASONING,
+      ...GROQ_JSON_MODE,
     }),
     signal: AbortSignal.timeout(60_000),
   });
