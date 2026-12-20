@@ -2,6 +2,9 @@ import type { ChainStepConfig } from "./chain";
 import type { AiKeyProvider } from "./types";
 import type { JsonSchemaSpec } from "./transports";
 
+/** The one live Groq model for every Groq call in the app. */
+export const GROQ_MODEL = "qwen/qwen3.8-27b";
+
 /**
  * Receipt validation order: paid credits first, free keys after.
  * Prices are USD per 1M tokens, checked on Dec 20, 2026:
@@ -34,7 +37,7 @@ export const RECEIPT_STEPS: Record<AiKeyProvider, ChainStepConfig> = {
   },
   groq: {
     provider: "groq",
-    model: "qwen/qwen3.8-27b",
+    model: GROQ_MODEL,
     price: { input: 0.8, output: 4 },
     timeoutMs: 45_000,
     maxOutputTokens: 2048,

@@ -34,7 +34,6 @@ import {
 import { aiApiKeyService } from "./ai-api-key.service";
 
 export const GEMINI_MODEL = "gemini-2.5-flash";
-export const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
 
 function skipped(summary = "AI validation unavailable") {
   return skippedReceiptAi(summary, "unavailable");

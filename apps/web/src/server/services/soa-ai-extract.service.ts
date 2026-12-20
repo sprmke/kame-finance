@@ -1,5 +1,6 @@
 import "server-only";
 
+import { GROQ_MODEL } from "@/lib/ai/receipt-chain";
 import { BANK_ISSUERS } from "@/lib/db/schema/credit-cards";
 import {
   parseSoaAiExtractJson,
@@ -7,7 +8,7 @@ import {
 } from "@/lib/soa/ai-extract-parse";
 
 import { aiApiKeyService } from "./ai-api-key.service";
-import { GEMINI_MODEL, GROQ_MODEL } from "./receipt-validation.service";
+import { GEMINI_MODEL } from "./receipt-validation.service";
 
 export type { SoaAiExtractResult };
 
