@@ -11,7 +11,7 @@
     "start": "next start -p 3005",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
-    "test": "bun test src",
+    "test": "bun test src ../../.agents/skills/verify-kame-finance",
     "test:watch": "bun test --watch src",
     "clean": "rm -rf .next .turbo node_modules",
     "db:generate": "bun --env-file=.env.local drizzle-kit generate",
