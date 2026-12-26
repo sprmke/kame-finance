@@ -25,7 +25,7 @@ export type ChainStep = ChainStepConfig & { keys: string[] };
 export type ChainState = {
   /** Next key index per scope and provider, so keys take turns. */
   rotation: Map<string, number>;
-  /** Key fingerprint to the time its credit or quota error clears. */
+  /** Key fingerprint to the time its credit, quota or auth error clears. */
   breaker: Map<string, number>;
 };
 

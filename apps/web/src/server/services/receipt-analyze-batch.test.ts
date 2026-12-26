@@ -113,4 +113,22 @@ describe("analyzeUploadBatch deadline", () => {
       );
     }
   });
+
+  test("skips the combined payment read when the budget ran out", async () => {
+    const keySnapshot = spyOn(aiApiKeyService, "getUserKeysSnapshot");
+    spyOn(storageService, "readPrivate").mockImplementation(async () => {
+      reads += 1;
+      if (reads === 2) advance(RECEIPT_BATCH_DEADLINE_MS - 1_000);
+      return Buffer.from([1, 2, 3]);
+    });
+
+    const { groups } = await receiptService.analyzeUploadBatch("user-1", {
+      items: items(2),
+      transactionMode: "combined",
+    });
+
+    expect(groups.flatMap((group) => group.items)).toHaveLength(2);
+    expect(reads).toBe(2);
+    expect(keySnapshot).toHaveBeenCalledTimes(3);
+  });
 });

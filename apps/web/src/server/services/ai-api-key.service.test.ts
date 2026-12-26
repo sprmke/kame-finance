@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test";
+import { PgDialect } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
 
 import type { AiKeyProvider } from "@/lib/ai/types";
 
@@ -33,6 +35,11 @@ describe("hasGeminiOrGroqKeys", () => {
 
     expect(await aiApiKeyService.hasGeminiOrGroqKeys("user-1")).toBe(true);
     expect(findMany).toHaveBeenCalledTimes(2);
+    const dialect = new PgDialect();
+    const queried = findMany.mock.calls.map(([config]) =>
+      dialect.sqlToQuery(config?.where as SQL).params.slice(1),
+    );
+    expect(queried).toEqual([["gemini"], ["groq"]]);
   });
 
   test("is false when neither provider has a readable key", async () => {
