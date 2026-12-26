@@ -3,7 +3,7 @@
 `C=.agents/skills/verify-kame-finance/control.mjs`. Baseline: `node $C up`, `node $C doctor` ok, then
 `node $C login local` and `node $C click button "Not now"` until no dialog is left (see [sign-in.md](sign-in.md)).
 
-Seed (made by `up` through the app, in an empty database): the user `dev@localhost` ("Local dev") and one card,
+Seed (made by `up` in an empty database): the user `dev@localhost` ("Local dev") and one card,
 **Verify BPI** (BPI, `•••• 4242`, statement day 20, due day 15). No statements (SOA), receipts, Google account or
 AI keys.
 

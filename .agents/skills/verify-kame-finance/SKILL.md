@@ -14,21 +14,24 @@ exits 1 with `error` and `hint`. From the worktree root: `C=.agents/skills/verif
 
 ```bash
 node $C up --dry-run   # what up would do, changes nothing
-node $C up             # 15 s with a warm cache, up to 4 minutes cold
+node $C up             # 15 s with a warm cache, up to 6 minutes cold (then it gives up)
 ```
 
-`up` does, in order:
+`up` runs only under Node (`node $C up`; under bun, next would load `.env` files) and does, in order:
 
 1. Reuses the shared Docker Postgres `kame-finance-postgres` on `127.0.0.1:5434` (starts it from
    `docker-compose.yml` when stopped).
 2. Drops and recreates this worktree's own database, `kame_finance_verify_<hash of the worktree path>`, so two
    worktrees never share data and every `up` starts empty.
-3. Applies the migrations (`apps/web/scripts/migrate-deploy.ts`).
+3. Applies the migrations (`bun --no-env-file run scripts/migrate-deploy.ts`).
 4. Starts `next dev` on `127.0.0.1`, on this worktree's sticky port (3500 to 3599, from
-   `scripts/dev/ui-web-worktree.sh`, next free one when taken). The env is built for that process only: every key in
-   `apps/web/.env.example` is blanked, then `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL` and `ENCRYPTION_KEY` are set
-   to local values. `.env.local` is never read, so Google, Gmail, S3, Telegram, Slack and the AI providers are off.
-5. Seeds through the app: the user `dev@localhost` ("Local dev") and, through `creditCards.create`, the card
+   `scripts/dev/ui-web-worktree.sh`, next free one when taken). The env is built for that process only: from the
+   shell it keeps only `PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG`, `LC_ALL`, `TZ` and `TERM`; every
+   key in `apps/web/.env.example` is blanked; `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL` and `ENCRYPTION_KEY` get local
+   values; and `__NEXT_PROCESSED_ENV` stops Next from loading `.env*` files. So Google, Gmail, S3, Telegram, Slack and
+   the AI providers are off. (Editing an `.env*` file while the app runs makes Next reload it: don't.)
+5. Seeds the user `dev@localhost` ("Local dev") with one SQL insert, signs in as it, and creates the card through the
+   app's `creditCards.create`:
    **Verify BPI** (BPI, Visa, last 4 `4242`, statement day 20, due day 15).
 
 `up` returns `ok` only when `/api/health` is ok, `/login` offers **Continue locally**, and signing in lists the seeded
@@ -40,8 +43,9 @@ width): `.local/verify/state.json`.
 
 `node $C doctor` is read-only. Drive only when `ok` is true. Checks: the server PID is the one `up` started (same
 start time, cwd in this worktree); every listener on the port is in its process group; the Postgres container runs
-and publishes 5434; `/api/health` reports the database connected with 0 pending migrations; a local sign-in returns
-the seeded user from this worktree's database; `creditCards.list` has **Verify BPI**; the browser and driver, once
+and publishes 5434; `/api/health` reports the database connected with 0 pending migrations; the seeded user's row is
+still in this worktree's database (checked with SQL first, because a local sign-in creates a missing user) and a local
+sign-in returns it; `creditCards.list` has **Verify BPI**; the browser and driver, once
 started, are ours. `head` vs `upHead` tells you when HEAD moved since `up` (next dev serves the working tree, but
 migrations ran at `upHead`: run `down` and `up` after a branch adds one).
 
@@ -64,7 +68,10 @@ node $C db "select label, last4 from credit_cards"   # one read-only query, 50 r
   Any entry is a finding unless the feature's Gotchas expects it.
 - One headless Chromium per worktree stays open between commands, so a dialog opened by one command is still open
   for the next. `--width 375|768|1280` resizes it and stays set.
-- `db` runs inside a read-only transaction with a 10 s timeout; a write or a second statement fails.
+- `db` sends one statement (no multi-statement queries) inside a read-only transaction with a 10 s timeout; a write
+  or a second statement fails.
+- Run one command at a time per worktree: two drive commands started together before a browser is up race to
+  start it.
 - After `login` and after every `open` (a full page load) the app shows **Connect Google** (Google is off locally).
   Late in the month the dashboard also asks **Run SOA for <next month>?** once per browser. Clear each with
   `click button "Not now"`. Moving with the sidebar links (`click link "Credit Cards"`) keeps the page loaded and

@@ -11,6 +11,7 @@ import { stripVTControlCharacters } from "node:util";
 const SELF = fileURLToPath(import.meta.url);
 export const ROOT = path.resolve(path.dirname(SELF), "../../..");
 const WEB = path.join(ROOT, "apps/web");
+const NEXT_BIN = path.join(ROOT, "node_modules/next/dist/bin/next");
 const DIR = path.join(ROOT, ".local/verify");
 const STATE_FILE = path.join(DIR, "state.json");
 const LOCK_FILE = path.join(DIR, "up.lock");
@@ -58,6 +59,18 @@ const UP_TIMEOUT_MS = 360_000;
 const NAV_TIMEOUT_MS = 120_000;
 const DRIVE_TIMEOUT_MS = 600_000;
 const LATE_ERROR_GRACE_MS = 250;
+const HOST_KEYS = [
+  "PATH",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "SHELL",
+  "TMPDIR",
+  "LANG",
+  "LC_ALL",
+  "TZ",
+  "TERM",
+];
 const HIDE_NEXT_DEV_BADGE = "nextjs-portal { display: none !important; }";
 
 const HELP = `verify-kame-finance: drive this worktree's Kame Finance on local seeded data.
@@ -379,13 +392,14 @@ async function ensurePostgres(log) {
   return status.running ? "reused" : "started";
 }
 
-export function appEnv(origin, example) {
-  const env = { ...process.env };
+export function appEnv(origin, example, host = process.env) {
+  const env = {};
+  for (const key of HOST_KEYS)
+    if (host[key] !== undefined) env[key] = host[key];
   for (const [, key] of example.matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm))
     env[key] = "";
-  for (const key of ["NODE_ENV", "LOCAL_DEV_PORT", "__NEXT_PROCESSED_ENV"])
-    delete env[key];
   return Object.assign(env, {
+    __NEXT_PROCESSED_ENV: "true",
     DATABASE_URL,
     DIRECT_URL: DATABASE_URL,
     AUTH_SECRET: randomBytes(32).toString("hex"),
@@ -511,6 +525,17 @@ async function health(origin) {
 }
 
 async function fixtureCheck(state) {
+  const users = await withSql(
+    DATABASE_URL,
+    (sql) =>
+      sql`select id from users where id = ${state.fixture.userId} and email = ${DEV_USER.email}`,
+  );
+  if (users.length !== 1) {
+    fail(
+      `${DEV_USER.email} from up is not in ${DATABASE}`,
+      "run down, then up",
+    );
+  }
   const { jar, userId } = await signInOverHttp(state.origin);
   const cards = userId ? await trpc(state.origin, jar, "creditCards.list") : [];
   const rows = await withSql(
@@ -604,6 +629,12 @@ async function up(_args, flags) {
       ],
     };
   }
+  if (process.versions.bun) {
+    fail(
+      "up needs Node: under bun, next would load .env files",
+      "run it with node, not bun",
+    );
+  }
   const holder = claimLock();
   if (holder) {
     await waitFor(
@@ -639,16 +670,16 @@ async function up(_args, flags) {
       origin,
       fs.readFileSync(path.join(WEB, ".env.example"), "utf8"),
     );
-    log("bun run scripts/migrate-deploy.ts");
-    execFileSync("bun", ["run", "scripts/migrate-deploy.ts"], {
+    log("bun --no-env-file run scripts/migrate-deploy.ts");
+    execFileSync("bun", ["--no-env-file", "run", "scripts/migrate-deploy.ts"], {
       cwd: WEB,
       env,
       stdio: ["ignore", out, out],
     });
     log(`next dev --turbopack -H 127.0.0.1 -p ${port}`);
     const child = spawn(
-      path.join(ROOT, "node_modules/.bin/next"),
-      ["dev", "--turbopack", "-H", "127.0.0.1", "-p", `${port}`],
+      process.execPath,
+      [NEXT_BIN, "dev", "--turbopack", "-H", "127.0.0.1", "-p", `${port}`],
       { cwd: WEB, env, detached: true, stdio: ["ignore", out, out] },
     );
     child.unref();
@@ -801,7 +832,8 @@ async function db(args) {
   const query = readOnlyQuery(args[0]);
   const rows = await withSql(
     DATABASE_URL,
-    (sql) => sql.begin("read only", (tx) => tx.unsafe(query)),
+    (sql) =>
+      sql.begin("read only", (tx) => tx.unsafe(query, [], { simple: false })),
     { connection: { statement_timeout: 10_000 } },
   );
   return { ok: true, database: DATABASE, shown: rows.length, rows: [...rows] };

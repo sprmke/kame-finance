@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -188,20 +189,21 @@ describe("ownsProcess", () => {
 });
 
 describe("appEnv", () => {
-  const saved = { ...process.env };
-  afterEach(() => {
-    for (const key of Object.keys(process.env))
-      if (!(key in saved)) delete process.env[key];
-    Object.assign(process.env, saved);
-  });
+  const host = {
+    PATH: "/usr/bin",
+    HOME: "/home/agent",
+    DATABASE_URL: "postgresql://u:p@db.example.supabase.co:5432/postgres",
+    SUPABASE_URL: "https://example.supabase.co",
+    GMAIL_TOKEN_JSON: "not-a-real-token",
+    NODE_ENV: "production",
+  };
+  const env = appEnv(
+    "http://localhost:3507",
+    read("apps/web/.env.example"),
+    host,
+  );
 
-  test("pins the local database and blanks every other key the app reads", () => {
-    process.env.DATABASE_URL =
-      "postgresql://u:p@db.example.supabase.co:5432/postgres";
-    process.env.SUPABASE_URL = "https://example.supabase.co";
-    process.env.ANTHROPIC_API_KEYS = "not-a-real-key";
-    process.env.NODE_ENV = "production";
-    const env = appEnv("http://localhost:3507", read("apps/web/.env.example"));
+  test("pins the local database and blanks every key in .env.example", () => {
     expect(env.DATABASE_URL).toBe(DATABASE_URL);
     expect(env.DIRECT_URL).toBe(DATABASE_URL);
     expect(new URL(env.DATABASE_URL).hostname).toBe("127.0.0.1");
@@ -210,15 +212,58 @@ describe("appEnv", () => {
     expect(env.ANTHROPIC_API_KEYS).toBe("");
     expect(env.GOOGLE_CLIENT_ID).toBe("");
     expect(env.TELEGRAM_BOT_TOKEN).toBe("");
-    expect(env.NODE_ENV).toBeUndefined();
     expect(env.AUTH_URL).toBe("http://localhost:3507");
     expect(env.AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
     expect(env.ENCRYPTION_KEY.length).toBeGreaterThanOrEqual(32);
   });
+
+  test("passes only allowlisted host keys", () => {
+    expect(env.PATH).toBe("/usr/bin");
+    expect(env.HOME).toBe("/home/agent");
+    expect(env.GMAIL_TOKEN_JSON).toBeUndefined();
+    expect(env.NODE_ENV).toBeUndefined();
+  });
+
+  test("neither next nor bun loads .env files under it", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-env-"));
+    try {
+      fs.writeFileSync(
+        path.join(dir, ".env.local"),
+        "VERIFY_SENTINEL=leaked\n",
+      );
+      fs.writeFileSync(path.join(dir, ".env"), "VERIFY_SENTINEL=leaked\n");
+      const withoutBunNodeShim = process.env.PATH.split(path.delimiter)
+        .filter((dir) => !dir.includes("bun-node-"))
+        .join(path.delimiter);
+      const childEnv = {
+        ...env,
+        PATH: withoutBunNodeShim,
+        NODE_PATH: path.join(ROOT, "node_modules"),
+      };
+      const print = "console.log(String(process.env.VERIFY_SENTINEL))";
+      const next = spawnSync(
+        "node",
+        [
+          "-e",
+          `require("@next/env").loadEnvConfig(process.cwd(), true); ${print}`,
+        ],
+        { cwd: dir, env: childEnv, encoding: "utf8" },
+      );
+      expect(next.stdout.trim()).toBe("undefined");
+      const bun = spawnSync("bun", ["--no-env-file", "-e", print], {
+        cwd: dir,
+        env: childEnv,
+        encoding: "utf8",
+      });
+      expect(bun.stdout.trim()).toBe("undefined");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("readOnlyQuery", () => {
-  test("wraps one query as a subselect, so a second statement is a syntax error", () => {
+  test("wraps one query as a subselect with a row limit", () => {
     expect(readOnlyQuery("select id from users;")).toBe(
       "select * from (select id from users) as result limit 50",
     );
