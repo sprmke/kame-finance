@@ -11,7 +11,10 @@ import {
 } from "bun:test";
 
 import { AiProviderError } from "@/lib/ai/errors";
-import { RECEIPT_BATCH_DEADLINE_MS } from "@/lib/ai/receipt-chain";
+import {
+  RECEIPT_BATCH_DEADLINE_MS,
+  RECEIPT_NOT_CHECKED_FOR_TIME,
+} from "@/lib/ai/receipt-chain";
 import { TRANSPORTS, type TransportRequest } from "@/lib/ai/transports";
 
 process.env.SKIP_ENV_VALIDATION ??= "1";
@@ -24,7 +27,6 @@ const { creditCardService } = await import("./credit-card.service");
 const { storageService } = await import("./storage.service");
 
 const START = new Date("2026-12-21T00:00:00Z").getTime();
-const NOT_CHECKED_FOR_TIME = "Ran out of time to check this receipt";
 const originalGemini = TRANSPORTS.gemini;
 
 let storageReadMs: number;
@@ -91,7 +93,7 @@ describe("analyzeUploadBatch deadline", () => {
     expect(analyzed).toHaveLength(8);
     expect(analyzed.every((item) => item.ai.verdict === "skipped")).toBe(true);
     const outOfTime = analyzed.filter(
-      (item) => item.ai.summary === NOT_CHECKED_FOR_TIME,
+      (item) => item.ai.summary === RECEIPT_NOT_CHECKED_FOR_TIME,
     );
     expect(outOfTime.length).toBeGreaterThan(0);
     expect(reads).toBe(8 - outOfTime.length);

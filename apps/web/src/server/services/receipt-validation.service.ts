@@ -358,7 +358,6 @@ export async function validateCreditCardReceiptImages(
     knownCards?: ReceiptKnownCard[];
     dueContext?: ReceiptDueContext;
     loadUserKeys?: UserKeyLoader;
-    /** Epoch ms the whole batch must end by; the receipt gets what is left of it when its chain starts. */
     deadlineAt?: number;
   } = {},
 ): Promise<CreditCardReceiptAiResult> {

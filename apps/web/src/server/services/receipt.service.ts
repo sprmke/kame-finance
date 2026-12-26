@@ -17,7 +17,10 @@ import {
   isReceiptAiSkippedNoKeys,
   skippedReceiptAi,
 } from "@/lib/receipts/ai-skip";
-import { createReceiptBatchBudget } from "@/lib/ai/receipt-chain";
+import {
+  createReceiptBatchBudget,
+  RECEIPT_NOT_CHECKED_FOR_TIME,
+} from "@/lib/ai/receipt-chain";
 import { creditCardService } from "./credit-card.service";
 import {
   markPaidService,
@@ -1137,10 +1140,7 @@ export const receiptService = {
       if (hasKeys && !batchBudget.hasTimeLeft()) {
         analyzed.push({
           ...item,
-          ai: skippedReceiptAi(
-            "Ran out of time to check this receipt",
-            "unavailable",
-          ),
+          ai: skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "unavailable"),
         });
         continue;
       }

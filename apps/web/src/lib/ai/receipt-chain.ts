@@ -63,23 +63,25 @@ export const RECEIPT_CHAIN: ChainStepConfig[] = [
   RECEIPT_STEPS.groq,
 ];
 
-/** One deadline for one receipt's chain, so failover never stacks timeouts. A single receipt can also run in the 60 second Telegram route. */
+/** One deadline for one receipt's chain, so failover never stacks timeouts. */
 export const RECEIPT_DEADLINE_MS = 55_000;
 
-/** A batch upload runs in the tRPC route (`maxDuration = 300`); it stops starting receipt checks well before that, leaving time to read files, group and save. */
-export const RECEIPT_BATCH_DEADLINE_MS = 270_000;
+const TRPC_MAX_DURATION_MS = 300_000;
+const BATCH_SAVE_MARGIN_MS = 30_000;
+export const RECEIPT_BATCH_DEADLINE_MS =
+  TRPC_MAX_DURATION_MS - BATCH_SAVE_MARGIN_MS;
 
-/** One batch's end time, fixed when the batch starts so reads and image prep count against it. */
+export const RECEIPT_NOT_CHECKED_FOR_TIME =
+  "Ran out of time to check this receipt";
+
 export function createReceiptBatchBudget() {
   const endsAt = Date.now() + RECEIPT_BATCH_DEADLINE_MS;
   return {
     endsAt,
-    /** False once too little time is left to start another receipt. */
     hasTimeLeft: () => endsAt - Date.now() > MIN_ATTEMPT_MS,
   };
 }
 
-/** What one receipt's chain may still use: its own deadline, or what is left until `endsAt`. */
 export function receiptDeadlineMs(endsAt?: number): number {
   return endsAt === undefined
     ? RECEIPT_DEADLINE_MS
