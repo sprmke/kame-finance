@@ -168,7 +168,10 @@ export async function runChain<T>(
         if (failure.kind === "quota" || failure.kind === "auth") {
           const windowMs =
             failure.kind === "quota" ? QUOTA_BREAKER_MS : AUTH_BREAKER_MS;
-          state.breaker.set(fingerprint, now() + windowMs);
+          state.breaker.set(
+            fingerprint,
+            Math.max(state.breaker.get(fingerprint) ?? 0, now() + windowMs),
+          );
         }
         if (!shouldFailOver(failure.kind)) {
           return { ok: false, reason: "stopped", attempts };

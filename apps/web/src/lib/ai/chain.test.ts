@@ -309,6 +309,32 @@ describe("quota breaker", () => {
     expect(recovered).toMatchObject({ ok: true, provider: "anthropic" });
   });
 
+  it("keeps the longer quota window when an auth failure lands after it", async () => {
+    let clock = 0;
+    const now = () => clock;
+    const state = createChainState();
+    const chain = steps({ anthropic: ["a"], openai: ["o"] });
+    const quota = scripted({ "anthropic:a": "quota" });
+
+    const overlapping = async (
+      step: ChainStep,
+      apiKey: string,
+      timeoutMs: number,
+    ) => {
+      if (step.provider === "anthropic") {
+        await run(chain, quota.call, { now }, state);
+        throw new AiProviderError("auth", "auth from anthropic:a", 401);
+      }
+      return { value: `${step.provider}:${apiKey}`, usage: USAGE };
+    };
+    await run(chain, overlapping, { now }, state);
+
+    clock = AUTH_BREAKER_MS + 1;
+    const next = scripted({});
+    await run(chain, next.call, { now }, state);
+    expect(next.seen.map((s) => s.split("@")[0])).toEqual(["openai:o"]);
+  });
+
   it("does not trip on a plain rate limit", async () => {
     const state = createChainState();
     const chain = steps({ anthropic: ["a"], openai: ["o"] });
