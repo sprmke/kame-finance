@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Calendar, Receipt } from "lucide-react";
+import { Calendar, Receipt, SkipForward } from "lucide-react";
 
 import { MissingSoaNotice } from "@/components/shared/MissingSoaBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -20,7 +20,9 @@ import {
   type SoaStatement,
 } from "../lib/soa-utils";
 import type { StatementSettlementStatus } from "@/lib/soa/paid-status";
+import { canSkipDueEntry, canUnskipDueEntry } from "@/lib/due/cycle-status";
 import {
+  resolveDueEntryForStatement,
   shouldOfferStatementPayNow,
   type StatementDueEntryRow,
 } from "@/lib/soa/statement-due-entry";
@@ -35,6 +37,9 @@ type SoaStatementCardProps = {
   dueEntries?: StatementDueEntryRow[];
   onPayNow?: (dueEntryId: string) => void;
   payNowDisabled?: boolean;
+  onSkipMonth?: (dueEntryId: string) => void;
+  onUnskipMonth?: (dueEntryId: string) => void;
+  skipDisabled?: boolean;
   showMissingSoaNudge?: boolean;
   onPreviewSource: () => void;
   onPreviewPayment?: () => void;
@@ -51,6 +56,9 @@ export function SoaStatementCard({
   dueEntries = [],
   onPayNow,
   payNowDisabled,
+  onSkipMonth,
+  onUnskipMonth,
+  skipDisabled,
   showMissingSoaNudge,
   onPreviewSource,
   onPreviewPayment,
@@ -74,6 +82,9 @@ export function SoaStatementCard({
     dueEntries,
     isPaid || !paidReady,
   );
+  const due = resolveDueEntryForStatement(statement, dueEntries);
+  const skippable = Boolean(due && canSkipDueEntry(due) && onSkipMonth);
+  const unskippable = Boolean(due && canUnskipDueEntry(due) && onUnskipMonth);
 
   const urgencyVariant =
     isPaid || days === null
@@ -84,7 +95,11 @@ export function SoaStatementCard({
           ? ("warning" as const)
           : ("default" as const);
 
-  const hasActions = (payNow.show && payNow.dueEntryId && onPayNow) || txCount > 0;
+  const hasActions =
+    (payNow.show && payNow.dueEntryId && onPayNow) ||
+    skippable ||
+    unskippable ||
+    txCount > 0;
 
   return (
     <Card className="group flex flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-sm">
@@ -160,6 +175,29 @@ export function SoaStatementCard({
               onClick={() => onPayNow(payNow.dueEntryId!)}
               disabled={payNowDisabled}
             />
+          ) : null}
+          {skippable && due ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 sm:h-8"
+              disabled={skipDisabled}
+              onClick={() => onSkipMonth?.(due.id)}
+            >
+              <SkipForward />
+              Skip
+            </Button>
+          ) : null}
+          {unskippable && due ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11 sm:h-8"
+              disabled={skipDisabled}
+              onClick={() => onUnskipMonth?.(due.id)}
+            >
+              Unskip
+            </Button>
           ) : null}
           {txCount > 0 && (
             <Button variant="outline" size="sm" className="h-11 sm:h-8" asChild>

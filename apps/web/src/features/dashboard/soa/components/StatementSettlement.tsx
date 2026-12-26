@@ -22,6 +22,7 @@ function settlementVariant(
     case "partial":
       return "warning";
     case "unpaid":
+    case "skipped":
       return "muted";
   }
 }

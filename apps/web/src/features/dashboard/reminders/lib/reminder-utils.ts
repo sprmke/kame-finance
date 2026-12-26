@@ -15,6 +15,7 @@ export type DueEntryListItem = {
   minimumDue: string;
   totalDue: string;
   paidAt: Date | null;
+  skippedAt?: Date | string | null;
   paidAmount?: string | null;
   source?: string;
   /** Expected row whose statement day has already passed with no parsed SOA. */
@@ -75,8 +76,10 @@ export function dueCardGroupKey(entry: DueEntryListItem): string {
 
 function sortDueEntries(items: DueEntryListItem[]): DueEntryListItem[] {
   return [...items].sort((a, b) => {
-    if (Boolean(a.paidAt) !== Boolean(b.paidAt)) {
-      return a.paidAt ? 1 : -1;
+    const aSettled = Boolean(a.paidAt || a.skippedAt);
+    const bSettled = Boolean(b.paidAt || b.skippedAt);
+    if (aSettled !== bSettled) {
+      return aSettled ? 1 : -1;
     }
     return a.dueDateYmd.localeCompare(b.dueDateYmd);
   });

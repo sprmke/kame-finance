@@ -5,6 +5,8 @@ import { inferDueDayFromYmds } from "@/lib/credit-cards/expected-due";
 import {
   inferStatementDayFromStatementDates,
   isCardMissingCurrentSoa,
+  statementMonthForDueYmd,
+  targetStatementMonthForCard,
 } from "@/lib/credit-cards/billing-cycle";
 import { todayYmdLocal } from "@/lib/reminders/reminder-status";
 import { db } from "@/lib/db";
@@ -14,6 +16,7 @@ import {
   CARD_NETWORKS,
   accounts,
   creditCards,
+  dueEntries,
   normalizeCardColor,
   soaStatements,
   soaSubjectForStorage,
@@ -202,7 +205,7 @@ export const creditCardService = {
       if (filledStmt > 0) cards = await loadCards();
     }
 
-    const [defaultGoogleAccountId, googleAccountRows, statements] =
+    const [defaultGoogleAccountId, googleAccountRows, statements, dues] =
       await Promise.all([
         gmailService.getDefaultGoogleAccountId(userId),
         db.query.accounts.findMany({
@@ -222,6 +225,16 @@ export const creditCardService = {
             statementMonth: true,
             soaUnavailable: true,
             dueDateYmd: true,
+          },
+        }),
+        db.query.dueEntries.findMany({
+          where: eq(dueEntries.userId, userId),
+          columns: {
+            creditCardId: true,
+            issuerId: true,
+            cardLast4: true,
+            dueDateYmd: true,
+            skippedAt: true,
           },
         }),
       ]);
@@ -245,7 +258,9 @@ export const creditCardService = {
         googleAccountLabel: resolvedAccountId
           ? (labelByAccountId.get(resolvedAccountId) ?? null)
           : null,
-        soaMissing: isCardMissingCurrentSoa(asOfYmd, card, statements),
+        soaMissing:
+          isCardMissingCurrentSoa(asOfYmd, card, statements) &&
+          !cardMonthIsSkipped(asOfYmd, card, dues),
       };
     });
   }),
@@ -535,3 +550,44 @@ export const creditCardService = {
     }));
   },
 };
+
+function cardMonthIsSkipped(
+  asOfYmd: string,
+  card: {
+    id: string;
+    issuer: string;
+    last4: string;
+    statementDay: number | null;
+    dueDay?: number | null;
+    gmailMonthOffset?: number | null;
+  },
+  dues: Array<{
+    creditCardId: string | null;
+    issuerId: string;
+    cardLast4: string;
+    dueDateYmd: string;
+    skippedAt: Date | null;
+  }>,
+): boolean {
+  const current = targetStatementMonthForCard(
+    asOfYmd,
+    card.gmailMonthOffset ?? 0,
+  );
+  return dues.some((due) => {
+    if (!due.skippedAt) return false;
+    const sameCard =
+      due.creditCardId === card.id ||
+      (due.issuerId.trim().toLowerCase() === card.issuer.trim().toLowerCase() &&
+        normalizeCardLast4(due.cardLast4) === normalizeCardLast4(card.last4));
+    if (!sameCard) return false;
+    try {
+      const month = statementMonthForDueYmd(due.dueDateYmd, {
+        statementDay: card.statementDay,
+        dueDay: card.dueDay ?? null,
+      });
+      return month.year === current.year && month.month === current.month;
+    } catch {
+      return false;
+    }
+  });
+}

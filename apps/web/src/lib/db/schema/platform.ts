@@ -230,6 +230,36 @@ export const receiptUploadProgress = pgTable(
   ],
 );
 
+export const soaManualUploadProgress = pgTable(
+  "soa_manual_upload_progress",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: varchar("status", { length: 16 }).notNull().default("running"),
+    progress: integer("progress").notNull().default(0),
+    steps: jsonb("steps")
+      .$type<
+        import("@/lib/soa-manual-upload-progress").SoaManualUploadStepSnapshot[]
+      >()
+      .notNull(),
+    detail: text("detail"),
+    error: text("error"),
+    itemIndex: integer("item_index").notNull().default(1),
+    itemTotal: integer("item_total").notNull().default(1),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("soa_manual_upload_progress_user_idx").on(table.userId),
+    index("soa_manual_upload_progress_updated_idx").on(table.updatedAt),
+  ],
+);
+
 export const soaRunProgress = pgTable(
   "soa_run_progress",
   {

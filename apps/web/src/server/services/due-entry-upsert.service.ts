@@ -176,9 +176,15 @@ export const dueEntryUpsertService = {
         existing.paidAt ?? (zeroBalance ? new Date() : null);
       const paidAmount =
         existing.paidAmount ?? (zeroBalance ? "0.00" : null);
+      const clearingSkip = Boolean(existing.skippedAt);
 
       // Newly auto-paid zero balances must refresh calendar (paidAt was null).
-      if (existing.dueDateYmd !== ymd || existing.paidAt || newlyPaidZero) {
+      if (
+        existing.dueDateYmd !== ymd ||
+        existing.paidAt ||
+        newlyPaidZero ||
+        clearingSkip
+      ) {
         calendarDirty = true;
       }
 
@@ -188,12 +194,34 @@ export const dueEntryUpsertService = {
           ...values,
           paidAt,
           paidAmount,
+          skippedAt: null,
           // Zero-balance cycles need no payment proof — drop any prior-cycle link.
           receiptId: zeroBalance ? null : existing.receiptId,
         })
         .where(
           and(eq(dueEntries.id, existing.id), eq(dueEntries.userId, userId)),
         );
+
+      if (clearingSkip && !zeroBalance) {
+        const windowDays = await reminderSuppressWindowDays(
+          userId,
+          card?.id ?? existing.creditCardId ?? null,
+        );
+        await reminderLogService.clearForDueEntry(
+          userId,
+          {
+            issuerId,
+            cardLast4,
+            dueDateYmd: ymd,
+          },
+          windowDays,
+        );
+        try {
+          await googleCalendarService.markEventsUnpaid(userId, existing);
+        } catch {
+          // Calendar is optional.
+        }
+      }
       if (card?.id) cardsWithSoaUpsert.add(card.id);
       updated++;
       if (newlyPaidZero) {

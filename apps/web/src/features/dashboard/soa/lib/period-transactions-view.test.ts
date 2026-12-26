@@ -89,6 +89,20 @@ describe("period-transactions-view", () => {
         amount: "600.00",
       }),
       tx({ id: "3", description: "JOLLIBEE", amount: "200.00" }),
+      tx({
+        id: "4",
+        description: "FINANCE CHARGES",
+        amount: "4193.66",
+        categorySlug: "interest_fees",
+        categoryLabel: "Interest & fees",
+      }),
+      tx({
+        id: "5",
+        description: "SHOPEE PH,",
+        amount: "100.00",
+        categorySlug: "interest_fees",
+        categoryLabel: "Interest & fees",
+      }),
     ];
     const filtered = filterPeriodTransactions(rows, {
       search: "",
@@ -96,7 +110,7 @@ describe("period-transactions-view", () => {
       categorySlug: "all",
       kind: "interest_fees",
     });
-    expect(filtered.map((r) => r.id).sort()).toEqual(["1", "2"]);
+    expect(filtered.map((r) => r.id).sort()).toEqual(["1", "2", "4", "5"]);
   });
 
   it("groups by card", () => {

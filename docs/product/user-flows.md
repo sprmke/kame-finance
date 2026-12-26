@@ -36,16 +36,17 @@
 3. Once today is on or after the statement date for that month and no parsed SOA exists, the row is marked **SOA missing**. Before that date the card still appears as pending, and the missing-SOA warning stays hidden.
 4. **SOA missing** shows on the credit cards list, the overview banner and attention list, reminder due cards, the SOA period table and cards, the statement page, and receipt slots (including a receipt that was uploaded before the statement arrived). The card copy is “Statement date passed. SOA not available.”
 5. Dashboard, Telegram/Slack, and Google Calendar flag the missing SOA. Calendar descriptions stay short: waiting for the statement during the billing period, or—after the period ends—check the bank or upload the PDF in Kame Finance.
-6. Expected entries cannot be marked paid because the amount is unknown. They stay on the due list for 45 days after the estimated due date.
-7. A later SOA replaces the expected entry with the bank-provided date and amounts. Calendar events follow that date: the estimate’s events are removed, and the statement due date gets the D-4…D-0 series (marked paid when the due is already paid).
+6. Expected entries cannot be marked paid because the amount is unknown. **Skip** closes that card’s month when nothing is due (unused card, zero balance, no SOA). Skip silences reminders and missing-SOA warnings. **Unskip** reopens the month. They stay on the due list for 45 days after the estimated due date unless skipped.
+7. A later SOA replaces the expected entry with the bank-provided date and amounts and clears a skip. Calendar events follow that date: the estimate’s events are removed, and the statement due date gets the D-4…D-0 series (marked paid when the due is already paid).
 
 ### Manual SOA upload
 
-1. Open a period on **SOA**, open **More** (⋯), and choose **Upload SOA** (PDF or image).
-2. Kame Finance detects bank, card last-4, and statement month; AI fills gaps when parsers/OCR cannot.
-3. If the detected card is not in **Credit cards** yet, it is added automatically (due day from the SOA when available; set the PDF password later in Cards if Gmail unlock is needed).
-4. Multi-month periods attach to the matching month. A mismatch vs the current period asks to attach here or save the detected month.
-5. The statement is stored like a Gmail SOA: totals, transactions, analytics, and due entries.
+1. Open a period on **SOA**, open **More** (⋯), and choose **Upload SOA** (PDF or image). One file or several files can be chosen.
+2. A progress dialog shows upload, reading, card identification, analysis, save, and due-date updates. Files in a batch upload first, then each statement is analyzed. Steps update while the file is processed, on desktop and mobile.
+3. Kame Finance detects bank, card last-4, and statement month; AI fills gaps when parsers/OCR cannot.
+4. If the detected card is not in **Credit cards** yet, it is added automatically (due day from the SOA when available; set the PDF password later in Cards if Gmail unlock is needed).
+5. Multi-month periods attach to the matching month. A mismatch vs the current period asks to attach here or save the detected month.
+6. Success shows the saved card and amount, then the dialog closes. Upload, parse, password, card-detection, and save errors stay in the dialog with **Try again** or **Close**. A batch keeps going after one file fails, shows what saved, and reports which files did not import. Skipping a month mismatch leaves that file unimported.
 
 ### Manual SOA entry
 
@@ -65,7 +66,7 @@
 
 1. Open a period → **Transactions**.
 2. Search, filter by card/category/type, sort, or group by card or category.
-3. Change category in place (same control as statement detail); **Categorize with AI** under the period header **More** (⋯) menu still applies to the period.
+3. Change category in place (same control as statement detail); **Categorize with AI** under the period header **More** (⋯) menu still applies to the period. Choosing **Interest & fees** highlights the row, amount, and type.
 
 ### SOA period analytics
 
@@ -77,7 +78,7 @@
 
 1. Open **Reminders** → **Schedule** first (payment reminders + SOA Gmail check), then **Due dates** (cards in window)
 2. Toggle a job, edit daily time, or run now
-3. Mark paid/unpaid on due cards; upload receipt from mark-paid flow
+3. Mark paid/unpaid on SOA-backed due cards; skip or unskip a card with no statement; upload receipt from mark-paid flow
 4. Every due card shows minimum and total due (`-` until a statement amount exists) and a full-width schedule line for past due or when reminders start. **View payment** sits above **Mark paid** or **Mark unpaid** and stays disabled until a receipt is linked.
 
 ## Automation management

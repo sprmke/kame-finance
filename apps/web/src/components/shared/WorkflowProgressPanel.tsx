@@ -30,8 +30,11 @@ type WorkflowProgressPanelProps = {
   doneTitle?: string;
   failedTitle?: string;
   summaryLines?: string[];
-  /** When set and total > 1, shows which receipt/item is currently processing within a batch. */
+  /** When set and total > 1, shows which item is currently processing within a batch. */
   itemProgress?: { index: number; total: number } | null;
+  itemProgressNoun?: string;
+  /** When false, a failed run keeps completed steps checked. */
+  markFailedStep?: boolean;
 };
 
 function ProgressBar({ value, done }: { value: number; done: boolean }) {
@@ -61,6 +64,8 @@ export function WorkflowProgressPanel({
   failedTitle = "Run failed",
   summaryLines,
   itemProgress,
+  itemProgressNoun = "Receipt",
+  markFailedStep = true,
 }: WorkflowProgressPanelProps) {
   const current = steps[activeStepIndex] ?? steps[0];
   const done = finished && !failed;
@@ -98,7 +103,7 @@ export function WorkflowProgressPanel({
         <div className="min-w-0 flex-1 space-y-1 pt-0.5">
           {showItemProgress ? (
             <p className="num text-xs text-muted-foreground">
-              Receipt {itemProgress!.index} of {itemProgress!.total}
+              {itemProgressNoun} {itemProgress!.index} of {itemProgress!.total}
             </p>
           ) : null}
           <p className="truncate text-title text-foreground" title={title}>
@@ -119,7 +124,7 @@ export function WorkflowProgressPanel({
 
       <ProgressBar value={progress} done={done} />
 
-      {done && summaryLines?.length ? (
+      {(done || failed) && summaryLines?.length ? (
         <ul className="space-y-1 rounded-md border bg-muted px-4 py-3 text-sm text-soft">
           {summaryLines.map((line) => (
             <li key={line}>{line}</li>
@@ -129,8 +134,15 @@ export function WorkflowProgressPanel({
 
       <ol className="relative space-y-0">
         {steps.map((step, index) => {
+          const isFailedStep =
+            failed &&
+            markFailedStep &&
+            (step.status === "active" ||
+              (!steps.some((s) => s.status === "active") &&
+                index === activeStepIndex));
           const isComplete =
-            done || step.status === "done" || index < activeStepIndex;
+            !isFailedStep &&
+            (done || step.status === "done" || index < activeStepIndex);
           const isCurrent = !finished && !failed && index === activeStepIndex;
           const isLast = index === steps.length - 1;
 
@@ -142,20 +154,23 @@ export function WorkflowProgressPanel({
                 isLast && "pb-0",
                 isComplete && "text-soft",
                 isCurrent && "font-medium text-foreground",
-                !isComplete && !isCurrent && "text-quiet",
+                isFailedStep && "font-medium text-destructive",
+                !isComplete && !isCurrent && !isFailedStep && "text-quiet",
               )}
             >
               {!isLast && (
                 <span
                   className={cn(
                     "absolute left-[7px] top-5 h-[calc(100%-1.25rem)] w-px",
-                    isComplete ? "bg-success/40" : "bg-border",
+                    isComplete ? "bg-success/40" : isFailedStep ? "bg-destructive/40" : "bg-border",
                   )}
                   aria-hidden
                 />
               )}
               <span className="relative mt-0.5 flex size-4 shrink-0 items-center justify-center">
-                {isComplete ? (
+                {isFailedStep ? (
+                  <XCircle className="size-4 text-destructive" aria-hidden />
+                ) : isComplete ? (
                   <CheckCircle2 className="size-4 text-success" aria-hidden />
                 ) : isCurrent ? (
                   <Loader2

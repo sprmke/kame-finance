@@ -93,6 +93,7 @@ export function ReminderDueEntriesPanel() {
       dueItems.map((due) => ({
         statementPeriodKey: due.statementPeriodKey,
         paidAt: due.paidAt,
+        skippedAt: due.skippedAt,
         totalDue: due.totalDue,
         minimumDue: due.minimumDue,
       })),
@@ -152,7 +153,9 @@ export function ReminderDueEntriesPanel() {
   const unpaidCount = dueItems.filter(
     (d) => !isDueEntrySettled(d) && d.source !== "expected",
   ).length;
-  const missingSoaCount = dueItems.filter((d) => d.soaMissing).length;
+  const missingSoaCount = dueItems.filter(
+    (d) => d.soaMissing && !d.skippedAt,
+  ).length;
 
   const markPaid = api.reminders.markPaid.useMutation({
     onSuccess: () => {
@@ -168,6 +171,32 @@ export function ReminderDueEntriesPanel() {
       setActionSettled("error");
       toast.error(e.message);
       setIsActionPending(false);
+    },
+  });
+
+  const skipMonth = api.reminders.skipMonth.useMutation({
+    onSuccess: () => {
+      toast.success("Skipped this month");
+      void utils.reminders.listDue.invalidate();
+      void utils.reminders.status.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+    },
+    onError: (e) => {
+      toast.error(e.message);
+    },
+  });
+
+  const unskipMonth = api.reminders.unskipMonth.useMutation({
+    onSuccess: () => {
+      toast.success("Month reopened");
+      void utils.reminders.listDue.invalidate();
+      void utils.reminders.status.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+    },
+    onError: (e) => {
+      toast.error(e.message);
     },
   });
 
@@ -240,6 +269,8 @@ export function ReminderDueEntriesPanel() {
     isActionPending ||
     markPaid.isPending ||
     markUnpaid.isPending ||
+    skipMonth.isPending ||
+    unskipMonth.isPending ||
     receiptUpload.isPending;
 
   return (
@@ -387,6 +418,10 @@ export function ReminderDueEntriesPanel() {
                     disabled={actionPending}
                     onMarkPaid={() => setMarkPaidChoiceEntry(entry)}
                     onMarkUnpaid={() => setConfirmUnpaidEntry(entry)}
+                    onSkip={() => skipMonth.mutate({ dueEntryId: entry.id })}
+                    onUnskip={() =>
+                      unskipMonth.mutate({ dueEntryId: entry.id })
+                    }
                     paymentCount={receiptsByDueId.get(entry.id)?.length ?? 0}
                     onViewPayment={
                       receiptsByDueId.has(entry.id)

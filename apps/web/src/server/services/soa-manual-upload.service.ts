@@ -65,6 +65,7 @@ import {
   soaAiExtractService,
   type SoaAiExtractResult,
 } from "./soa-ai-extract.service";
+import { SoaManualUploadProgressReporter } from "./soa-manual-upload-progress.service";
 import { soaPersistService } from "./soa-persist.service";
 import { storageService } from "./storage.service";
 import { invalidateSoaStatementRows } from "./user-rows.service";
@@ -176,6 +177,9 @@ export type ManualUploadProcessInput = {
   forceMonth?: number;
   forceYear?: number;
   allowOutOfRange?: boolean;
+  processId?: string;
+  itemIndex?: number;
+  itemTotal?: number;
 };
 
 export type ManualUploadProcessResult =
@@ -373,10 +377,61 @@ async function firstPdfPagePng(
   return null;
 }
 
+async function settleManualUploadProgress(
+  reporter: SoaManualUploadProgressReporter | null,
+  result: ManualUploadProcessResult,
+): Promise<void> {
+  if (!reporter) return;
+  if (result.status === "error") {
+    await reporter.fail(result.message);
+    return;
+  }
+  if (result.status === "needs_confirmation") {
+    await reporter.waitForConfirm();
+    return;
+  }
+  const card = result.preview.cardLast4
+    ? `${result.preview.bankLabel} ···· ${result.preview.cardLast4}`
+    : result.fileName;
+  await reporter.complete(
+    result.status === "updated" ? `${card} updated` : `${card} saved`,
+  );
+}
+
 export const soaManualUploadService = {
   async process(
     userId: string,
     input: ManualUploadProcessInput,
+  ): Promise<ManualUploadProcessResult> {
+    const fileName = input.originalFileName || "upload";
+    const reporter = input.processId
+      ? await SoaManualUploadProgressReporter.start(userId, input.processId, {
+          itemIndex: input.itemIndex,
+          itemTotal: input.itemTotal,
+          fileName,
+        })
+      : null;
+
+    try {
+      const result = await soaManualUploadService.processFile(
+        userId,
+        input,
+        reporter,
+      );
+      await settleManualUploadProgress(reporter, result);
+      return result;
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Could not read the file.";
+      await reporter?.fail(message);
+      throw error;
+    }
+  },
+
+  async processFile(
+    userId: string,
+    input: ManualUploadProcessInput,
+    reporter: SoaManualUploadProgressReporter | null,
   ): Promise<ManualUploadProcessResult> {
     const fileName = input.originalFileName || "upload";
 
@@ -421,6 +476,7 @@ export const soaManualUploadService = {
     let printedLast4 = "";
 
     try {
+      await reporter?.activate("read", fileName);
       const localPath = await storageService.resolveLocalPath(
         input.storagePath,
       );
@@ -431,6 +487,7 @@ export const soaManualUploadService = {
       const isPdf = isPdfMime(mime);
 
       if (isImage && !isPdf) {
+        await reporter?.activate("identify", "Analyzing image");
         const ai = await soaAiExtractService.extractFromImage(
           userId,
           bytes,
@@ -446,6 +503,7 @@ export const soaManualUploadService = {
           };
         }
         usedAi = true;
+        await reporter?.activate("identify");
         const identity = resolveManualUploadIdentity({
           text: `${ai.issuerId ?? ""} ${ai.cardLast4 ?? ""} ${ai.statementDate ?? ""}`,
           cards: credentials,
@@ -461,6 +519,7 @@ export const soaManualUploadService = {
           };
         }
         printedLast4 = identity.detectedLast4;
+        await reporter?.activate("analyze", bankLabelForIssuer(identity.issuerId));
         row = rowFromAi(
           ai,
           fileName,
@@ -470,6 +529,11 @@ export const soaManualUploadService = {
         );
       } else if (isPdf) {
         const extracted = await extractPdfText(localPath, credentials);
+        if (extracted.ocrAttempted) {
+          await reporter?.setDetail(
+            extracted.usedOcr ? "Reading scanned pages" : fileName,
+          );
+        }
         unlockPassword = extracted.password;
         const identityText = pickIdentityText(
           extracted.text,
@@ -485,6 +549,7 @@ export const soaManualUploadService = {
           if (ai) usedAi = true;
         }
 
+        await reporter?.activate("identify");
         let identity = resolveManualUploadIdentity({
           text: identityText,
           cards: credentials,
@@ -495,6 +560,7 @@ export const soaManualUploadService = {
 
         if (!identity.issuerId || !identity.last4) {
           if (!ai) {
+            await reporter?.activate("identify", "Identifying card with AI");
             ai = await soaAiExtractService.extractFromText(
               userId,
               extracted.text,
@@ -512,6 +578,7 @@ export const soaManualUploadService = {
         }
 
         if (!identity.issuerId || !identity.last4) {
+          await reporter?.activate("identify", "Reading the first page");
           const page = await firstPdfPagePng(localPath, extracted.password);
           if (page) {
             const vision = await soaAiExtractService.extractFromImage(
@@ -543,6 +610,10 @@ export const soaManualUploadService = {
         }
         printedLast4 = identity.detectedLast4;
 
+        await reporter?.activate(
+          "analyze",
+          bankLabelForIssuer(identity.issuerId),
+        );
         const txnText = await maybeRcbcGeometry(
           localPath,
           extracted.password,
@@ -572,6 +643,7 @@ export const soaManualUploadService = {
         row = mergeAiIntoSoaRow(row, ai);
 
         if (soaRowNeedsAiFill(row) && !ai) {
+          await reporter?.setDetail("Filling in missing fields");
           const fill = await soaAiExtractService.extractFromText(
             userId,
             extracted.text,
@@ -636,6 +708,7 @@ export const soaManualUploadService = {
       };
     }
 
+    await reporter?.activate("save");
     const ensured = await ensureDetectedCard(
       userId,
       row.issuerId,
@@ -688,6 +761,7 @@ export const soaManualUploadService = {
     }
 
     const persistMonth = aligned.month;
+    await reporter?.activate("save");
     const persisted = await soaPersistService.persistRows(
       userId,
       [row],
@@ -711,6 +785,7 @@ export const soaManualUploadService = {
       );
     }
 
+    await reporter?.activate("dues");
     await dueEntryUpsertService.upsertFromSoaRows(userId, [row]);
 
     return {

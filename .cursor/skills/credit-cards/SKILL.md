@@ -36,7 +36,7 @@ Period detail **Add Statement** (More menu) writes a statement without a file. T
 
 ## Manual SOA upload
 
-Period detail **Upload SOA** (More menu) accepts PDF/image when the bank does not email SOA. Detects issuer + last-4 from the file (text/OCR/AI); if that card is not on the user’s list, **auto-creates** it via `creditCardService.ensureForManualUpload`, picks the statement month inside a multi-month period, and prompts when the file is outside the current period. AI (`ai_api_keys`) fills fields parsers cannot read. Persist + due upsert reuse the Gmail pipeline. Uploads are MIME-sniffed; `storagePath` must belong to the user.
+Period detail **Upload SOA** (More menu) accepts PDF/image when the bank does not email SOA. The same progress dialog as receipt analysis shows upload and parse steps; the client polls `soa.getManualUploadProgress` while `processManualUpload` runs. A batch stores every file first, then analyzes each statement. Detects issuer + last-4 from the file (text/OCR/AI); if that card is not on the user’s list, **auto-creates** it via `creditCardService.ensureForManualUpload`, picks the statement month inside a multi-month period, and prompts when the file is outside the current period. AI (`ai_api_keys`) fills fields parsers cannot read. Persist + due upsert reuse the Gmail pipeline. Uploads are MIME-sniffed; `storagePath` must belong to the user. Upload, password, unknown-card, and save errors stay in the progress dialog.
 
 ## Parsing Notes
 
@@ -71,6 +71,8 @@ Period detail **Upload SOA** (More menu) accepts PDF/image when the bank does no
 ## Mark Paid
 
 Native `mark-paid.service.ts` — Postgres + `reminder_logs` + calendar. Text: `(\d{4})\s*[-–—]\s*(.+?)\s*[-–—]\s*paid`.
+
+Expected rows (no SOA) cannot be marked paid. **Skip** / **Unskip** (`reminders.skipMonth` / `unskipMonth`) close or reopen that card’s month when nothing is due.
 
 ## Receipt AI keys
 

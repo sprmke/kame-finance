@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { protectedProcedure, router } from "@/server/trpc";
 import { soaManualEntryService } from "@/server/services/soa-manual-entry.service";
+import { soaManualUploadProgressService } from "@/server/services/soa-manual-upload-progress.service";
 import { soaManualUploadService } from "@/server/services/soa-manual-upload.service";
 import { soaPeriodService } from "@/server/services/soa-period.service";
 import { soaRunProgressService } from "@/server/services/soa-run-progress.service";
@@ -129,9 +130,33 @@ export const soaRouter = router({
         forceMonth: z.number().int().min(1).max(12).optional(),
         forceYear: z.number().int().min(2000).max(2100).optional(),
         allowOutOfRange: z.boolean().optional(),
+        processId: z.string().uuid().optional(),
+        itemIndex: z.number().int().min(1).max(50).optional(),
+        itemTotal: z.number().int().min(1).max(50).optional(),
       }),
     )
     .mutation(({ ctx, input }) =>
       soaManualUploadService.process(ctx.user.id, input),
+    ),
+
+  getManualUploadProgress: protectedProcedure
+    .input(z.object({ processId: z.string().uuid() }))
+    .query(({ ctx, input }) =>
+      soaManualUploadProgressService.getSnapshot(ctx.user.id, input.processId),
+    ),
+
+  failManualUploadProgress: protectedProcedure
+    .input(
+      z.object({
+        processId: z.string().uuid(),
+        message: z.string().min(1).max(500),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      soaManualUploadProgressService.fail(
+        ctx.user.id,
+        input.processId,
+        input.message,
+      ),
     ),
 });

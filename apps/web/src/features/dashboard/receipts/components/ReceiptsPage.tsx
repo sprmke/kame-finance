@@ -119,6 +119,8 @@ export function ReceiptsPage() {
           statementPeriodKey: due.statementPeriodKey,
           statementPeriodLabel: due.statementPeriodLabel,
           paidAt: due.paidAt,
+          skippedAt: due.skippedAt,
+          source: due.source,
           minimumDue: due.minimumDue,
           totalDue: due.totalDue,
           cardDisplayLabel: due.cardDisplayLabel,
@@ -141,6 +143,27 @@ export function ReceiptsPage() {
   const hasBoard = groups.some(
     (group) => group.slots.length > 0 || group.looseReceipts.length > 0,
   );
+
+  const skipMonth = api.reminders.skipMonth.useMutation({
+    onSuccess: () => {
+      toast.success("Skipped this month");
+      void utils.receipts.list.invalidate();
+      void utils.reminders.listDue.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const unskipMonth = api.reminders.unskipMonth.useMutation({
+    onSuccess: () => {
+      toast.success("Month reopened");
+      void utils.receipts.list.invalidate();
+      void utils.reminders.listDue.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
 
   const confirmMarkPaid = api.receipts.confirmMarkPaid.useMutation({
     onSuccess: () => {
@@ -510,6 +533,16 @@ export function ReceiptsPage() {
                           statementDate: null,
                         })
                       }
+                      onSkip={(item) => {
+                        if (item.dueEntryId) {
+                          skipMonth.mutate({ dueEntryId: item.dueEntryId });
+                        }
+                      }}
+                      onUnskip={(item) => {
+                        if (item.dueEntryId) {
+                          unskipMonth.mutate({ dueEntryId: item.dueEntryId });
+                        }
+                      }}
                       uploadDisabled={receiptUpload.isPending}
                     />
                   ),

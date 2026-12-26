@@ -18,6 +18,7 @@ export type DueEntryPaidMatchInput = {
   cardLast4: string;
   dueDateYmd: string;
   paidAt: Date | string | null;
+  skippedAt?: Date | string | null;
   statementPeriodKey?: string | null;
   paidAmount?: string | null;
   totalDue?: string | null;
@@ -28,7 +29,8 @@ export type DueEntryPaidMatchInput = {
 export type StatementSettlementStatus =
   | "fully_paid"
   | "partial"
-  | "unpaid";
+  | "unpaid"
+  | "skipped";
 
 function cardPrefix(issuerId: string, cardLast4: string): string {
   return `${issuerId.toLowerCase()}:${cardLast4}`;
@@ -93,6 +95,7 @@ export function statementSettlementStatus(
 
   const due = resolveDueForSettlement(statement, dues);
   if (!due) return "unpaid";
+  if (due.skippedAt && !due.paidAt) return "skipped";
 
   const paidAmount = parsePhpAmount(due.paidAmount);
   const totalDue = parsePhpAmount(statement.totalDue ?? due.totalDue);
@@ -122,6 +125,8 @@ export function settlementStatusLabel(
       return "Partial";
     case "unpaid":
       return "Unpaid";
+    case "skipped":
+      return "Skipped";
   }
 }
 
@@ -135,7 +140,7 @@ export function isStatementMarkedPaid(
 ): boolean {
   if (isZeroBalanceStatement(statement)) return true;
 
-  const paidDues = dues.filter((due) => due.paidAt);
+  const paidDues = dues.filter((due) => due.paidAt || due.skippedAt);
   if (paidDues.length === 0) return false;
 
   const statementKey = dueEntryKey(

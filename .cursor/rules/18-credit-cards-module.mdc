@@ -63,7 +63,8 @@ Order of operations (`lib/soa/run.ts`):
 
 - Key: `issuerId` + normalized `cardLast4` + `dueDateYmd`
 - Keep latest due date when range runs overlap
-- `paidAt` suppresses reminder fingerprints
+- `paidAt` or `skippedAt` suppresses reminder fingerprints
+- **Skip this month** is for an expected row with no SOA; **Mark paid** stays SOA-backed. A later statement with a balance clears the skip
 - `overviewIsPaidLabel` → `lib/soa/overview-paid-label.ts` (Postgres `due_entries`)
 
 ## Mark Paid

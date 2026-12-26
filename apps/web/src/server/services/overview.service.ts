@@ -68,6 +68,7 @@ export const overviewService = {
           and(
             eq(dueEntries.userId, userId),
             isNull(dueEntries.paidAt),
+            isNull(dueEntries.skippedAt),
             eq(dueEntries.source, "soa"),
           ),
         )
@@ -118,6 +119,7 @@ export const overviewService = {
         minimumDue: row.minimumDue,
         totalDue: row.totalDue,
         paidAt: row.paidAt,
+        skippedAt: row.skippedAt,
         source: row.source,
         soaMissing: row.soaMissing,
         daysAway: daysUntilYmd(row.dueDateYmd, asOf),

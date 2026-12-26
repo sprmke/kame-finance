@@ -73,6 +73,7 @@ const DropdownMenuContent = React.forwardRef<
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
+      data-mobile-floating-sheet=""
       className={cn(
         menuSurface,
         "min-w-[12rem]",

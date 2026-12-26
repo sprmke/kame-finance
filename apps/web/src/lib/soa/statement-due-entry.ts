@@ -2,7 +2,10 @@ import { dueEntryKey } from "@/lib/soa/outstanding";
 import { soaPeriodMonthKey } from "@/lib/soa/period";
 import type { DueEntryPaidMatchInput } from "@/lib/soa/paid-status";
 
-export type StatementDueEntryRow = DueEntryPaidMatchInput & { id: string };
+export type StatementDueEntryRow = DueEntryPaidMatchInput & {
+  id: string;
+  source?: string;
+};
 
 export type StatementDueEntryMatchInput = {
   issuerId: string;
@@ -66,7 +69,7 @@ export function resolveUnpaidDueEntryForStatement(
 ): StatementDueEntryRow | undefined {
   return resolveDueEntryForStatement(
     statement,
-    dues.filter((due) => !due.paidAt),
+    dues.filter((due) => !due.paidAt && !due.skippedAt),
   );
 }
 

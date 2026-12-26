@@ -25,10 +25,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
 import { ROUTES } from '@/config/routes';
+import { toast } from 'sonner';
 import { api } from '@/lib/api/client';
 import type { AppRouter } from '@/server/routers/_app';
 import { isMissingSoaForStatementPeriod } from '@/lib/credit-cards/billing-cycle';
+import { canSkipDueEntry, canUnskipDueEntry } from '@/lib/due/cycle-status';
 import { normalizeCardLast4 } from '@/lib/due/normalize';
+import { resolveDueEntryForStatement } from '@/lib/soa/statement-due-entry';
 import { todayYmdLocal } from '@/lib/reminders/reminder-status';
 import { formatPhpAmount } from '@/lib/utils/format-money';
 import {
@@ -184,7 +187,28 @@ function SoaStatementDetailBody({
   period: { label: string };
   statement: SoaStatementDetail['statement'];
 }) {
+  const utils = api.useUtils();
   const { data: dues } = api.reminders.listDue.useQuery({ unpaidOnly: false });
+  const skipMonth = api.reminders.skipMonth.useMutation({
+    onSuccess: () => {
+      toast.success('Skipped this month');
+      void utils.reminders.listDue.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+      void utils.soa.getStatement.invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const unskipMonth = api.reminders.unskipMonth.useMutation({
+    onSuccess: () => {
+      toast.success('Month reopened');
+      void utils.reminders.listDue.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+      void utils.soa.getStatement.invalidate();
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const { data: receipts } = api.receipts.list.useQuery();
   const { data: cards } = api.creditCards.list.useQuery(undefined, {
     enabled: Boolean(statement.soaUnavailable),
@@ -201,6 +225,8 @@ function SoaStatementDetailBody({
         cardLast4: due.cardLast4,
         dueDateYmd: due.dueDateYmd,
         paidAt: due.paidAt,
+        skippedAt: due.skippedAt,
+        source: due.source,
         statementPeriodKey: due.statementPeriodKey,
         paidAmount: due.paidAmount,
         totalDue: due.totalDue,
@@ -232,7 +258,11 @@ function SoaStatementDetailBody({
   const txStats = useMemo(() => {
     const transactions = statement.transactions ?? [];
     const charges = transactions.reduce((sum, t) => {
-      const kind = classifyTransaction(t.description, t.amount);
+      const kind = classifyTransaction(
+        t.description,
+        t.amount,
+        t.categorySlug,
+      );
       if (kind === 'purchase' || kind === 'interest' || kind === 'fee') {
         return sum + parseTransactionAmount(t.amount);
       }
@@ -257,11 +287,14 @@ function SoaStatementDetailBody({
       normalizeCardLast4(card.last4) ===
         normalizeCardLast4(statement.cardLast4),
   );
-  const missingSoa = isMissingSoaForStatementPeriod(
-    todayYmdLocal(),
-    statement,
-    matchedCard?.statementDay,
-  );
+  const matchedDue = resolveDueEntryForStatement(statement, dueEntries);
+  const missingSoa =
+    !matchedDue?.skippedAt &&
+    isMissingSoaForStatementPeriod(
+      todayYmdLocal(),
+      statement,
+      matchedCard?.statementDay,
+    );
 
   const urgencyVariant =
     paid || days === null
@@ -414,6 +447,25 @@ function SoaStatementDetailBody({
       </Card>
 
       {missingSoa ? <MissingSoaNotice /> : null}
+
+      {matchedDue && canSkipDueEntry(matchedDue) ? (
+        <Button
+          variant="outline"
+          onClick={() => skipMonth.mutate({ dueEntryId: matchedDue.id })}
+          disabled={skipMonth.isPending || unskipMonth.isPending}
+        >
+          Skip
+        </Button>
+      ) : null}
+      {matchedDue && canUnskipDueEntry(matchedDue) ? (
+        <Button
+          variant="outline"
+          onClick={() => unskipMonth.mutate({ dueEntryId: matchedDue.id })}
+          disabled={skipMonth.isPending || unskipMonth.isPending}
+        >
+          Unskip
+        </Button>
+      ) : null}
 
       {txStats.count > 0 && (
         <div className={statGridClassName}>

@@ -14,6 +14,7 @@ type DueRowLike = {
   cardLast4: string;
   dueDateYmd: string;
   paidAt: Date | string | null;
+  skippedAt?: Date | string | null;
 };
 
 /** Paid column for SOA summary PDFs — reads Postgres due entries, not JSON state. */
@@ -32,7 +33,7 @@ export function overviewPaidLabel(row: SoaRowLike, dues: DueRowLike[]): string {
     d.dueDateYmd.trim() === ymd;
 
   const strict = dues.find(sameCardAndDue);
-  if (strict) return strict.paidAt ? "Yes" : "No";
+  if (strict) return strict.paidAt || strict.skippedAt ? "Yes" : "No";
 
   const byLastAndDue = dues.filter(
     (d) =>
@@ -40,13 +41,15 @@ export function overviewPaidLabel(row: SoaRowLike, dues: DueRowLike[]): string {
       d.dueDateYmd.trim() === ymd,
   );
   if (byLastAndDue.length === 1) {
-    return byLastAndDue[0]!.paidAt ? "Yes" : "No";
+    return byLastAndDue[0]!.paidAt || byLastAndDue[0]!.skippedAt ? "Yes" : "No";
   }
   if (byLastAndDue.length > 1) {
     const iss = byLastAndDue.filter(
       (d) => (d.issuerId ?? "").trim().toLowerCase() === rowIss,
     );
-    if (iss.length === 1) return iss[0]!.paidAt ? "Yes" : "No";
+    if (iss.length === 1) {
+      return iss[0]!.paidAt || iss[0]!.skippedAt ? "Yes" : "No";
+    }
     return "—";
   }
 

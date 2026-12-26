@@ -7,6 +7,7 @@ import {
   CreditCard,
   FileText,
   MoreVertical,
+  SkipForward,
   Upload,
 } from "lucide-react";
 
@@ -34,6 +35,8 @@ type ReceiptSlotPlaceholderProps = {
   onViewSoa: (slot: ReceiptSlot) => void;
   onUpload: (slot: ReceiptSlot) => void;
   onCardInfo: (slot: ReceiptSlot) => void;
+  onSkip?: (slot: ReceiptSlot) => void;
+  onUnskip?: (slot: ReceiptSlot) => void;
   uploadDisabled?: boolean;
 };
 
@@ -43,18 +46,24 @@ export function ReceiptSlotPlaceholder({
   onViewSoa,
   onUpload,
   onCardInfo,
+  onSkip,
+  onUnskip,
   uploadDisabled,
 }: ReceiptSlotPlaceholderProps) {
   const dueDate = formatReceiptDueDate(slot.dueDateYmd);
   const heading = emphasizePeriod ? slot.periodLabel : slot.label;
   const hasSoa = Boolean(slot.statementId);
-  const statusLabel = slot.soaMissing
-    ? MISSING_SOA_LABEL
-    : slot.paid
-      ? "Paid"
-      : hasSoa
-        ? "Pending"
-        : "SOA not yet available";
+  const statusLabel = slot.skipped
+    ? "Skipped"
+    : slot.soaMissing
+      ? MISSING_SOA_LABEL
+      : slot.paid
+        ? "Paid"
+        : hasSoa
+          ? "Pending"
+          : "SOA not yet available";
+  const canSkip = Boolean(onSkip && slot.dueEntryId && !slot.paid && !hasSoa);
+  const canUnskip = Boolean(onUnskip && slot.dueEntryId && slot.skipped);
   const amount =
     slot.totalDue && slot.totalDue !== "—" ? slot.totalDue : null;
   const minimum =
@@ -82,6 +91,23 @@ export function ReceiptSlotPlaceholder({
             <CreditCard className="size-4" />
             Card info
           </DropdownMenuItem>
+          {canSkip ? (
+            <DropdownMenuItem
+              className="min-h-11 sm:min-h-0"
+              onSelect={() => onSkip?.(slot)}
+            >
+              <SkipForward className="size-4" />
+              Skip
+            </DropdownMenuItem>
+          ) : null}
+          {canUnskip ? (
+            <DropdownMenuItem
+              className="min-h-11 sm:min-h-0"
+              onSelect={() => onUnskip?.(slot)}
+            >
+              Unskip
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
       <SlotFace
@@ -93,14 +119,16 @@ export function ReceiptSlotPlaceholder({
           <div
             className={cn(
               "flex w-full flex-col items-center justify-center gap-1.5 rounded-sm border px-1 text-center",
-              slot.paid
+              slot.paid && !slot.skipped
                 ? "border-transparent bg-tone-success-bg/70 text-tone-success-fg"
-                : slot.soaMissing
-                  ? "border-transparent bg-tone-orange-bg text-tone-orange-fg"
-                  : "border-dashed border-border-strong bg-muted/50 text-quiet",
+                : slot.skipped
+                  ? "border-transparent bg-muted text-muted-foreground"
+                  : slot.soaMissing
+                    ? "border-transparent bg-tone-orange-bg text-tone-orange-fg"
+                    : "border-dashed border-border-strong bg-muted/50 text-quiet",
             )}
           >
-            {slot.paid ? (
+            {slot.paid && !slot.skipped ? (
               <CheckCircle2 className="size-5" aria-hidden />
             ) : (
               <FileText className="size-5" aria-hidden />

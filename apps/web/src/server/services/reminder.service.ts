@@ -75,6 +75,7 @@ export const reminderService = {
         const [year, month] = row.statementPeriodKey.split("-").map(Number);
         const soaMissing =
           row.source === "expected" &&
+          !row.skippedAt &&
           statementDay != null &&
           year != null &&
           month != null &&
@@ -156,6 +157,7 @@ export const reminderService = {
           dueDate: d.dueDate,
           dueDateYmd: d.dueDateYmd,
           paidAt: d.paidAt,
+          skippedAt: d.skippedAt,
           windowDays,
           asOfYmd: asOf,
           alreadySentToday:

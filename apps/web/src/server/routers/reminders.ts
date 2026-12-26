@@ -47,4 +47,16 @@ export const remindersRouter = router({
         input.processId,
       ),
     ),
+
+  skipMonth: protectedProcedure
+    .input(z.object({ dueEntryId: z.string().uuid() }))
+    .mutation(({ ctx, input }) =>
+      dueEntryService.skipMonth(ctx.user.id, input.dueEntryId),
+    ),
+
+  unskipMonth: protectedProcedure
+    .input(z.object({ dueEntryId: z.string().uuid() }))
+    .mutation(({ ctx, input }) =>
+      dueEntryService.unskipMonth(ctx.user.id, input.dueEntryId),
+    ),
 });

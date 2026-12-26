@@ -636,6 +636,16 @@
   }
 }
 
+/* Popper uses transform + will-change, which become the containing block for
+   position:fixed sheet Content. Clear both under md so menus/selects dock as
+   full-width bottom sheets instead of collapsing to the trigger. */
+@media (max-width: 767px) {
+  [data-radix-popper-content-wrapper]:has([data-mobile-floating-sheet]) {
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
+
 /* Sonner */
 [data-sonner-toaster] {
   --width: 22rem;

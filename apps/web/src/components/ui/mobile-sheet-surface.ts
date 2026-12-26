@@ -32,6 +32,8 @@ export const mobileAlertDialogSheetClassName = [
 /**
  * Floating menus / selects → full-width bottom sheet under `md`.
  * `!` overrides Radix inline top/left/transform from the popper.
+ * The popper *wrapper* still applies `transform` and `will-change: transform`,
+ * which trap `position:fixed`; `globals.css` clears both under `md`.
  */
 export const mobileFloatingSheetClassName = [
   "max-md:!fixed max-md:!inset-x-0 max-md:!bottom-0 max-md:!left-0 max-md:!right-0 max-md:!top-auto",

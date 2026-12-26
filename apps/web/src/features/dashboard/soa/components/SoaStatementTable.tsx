@@ -15,11 +15,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/routes";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { CardBankLabel } from "@/lib/credit-cards/CardBankLabel";
 import { CardChip } from "@/lib/credit-cards/CardVisual";
+import { canSkipDueEntry, canUnskipDueEntry } from "@/lib/due/cycle-status";
+import { resolveDueEntryForStatement } from "@/lib/soa/statement-due-entry";
 
 import {
   daysUntilDue,
@@ -51,6 +54,9 @@ type SoaStatementTableProps = {
   dueEntries?: StatementDueEntryRow[];
   onPayNow?: (dueEntryId: string) => void;
   payNowDisabled?: boolean;
+  onSkipMonth?: (dueEntryId: string) => void;
+  onUnskipMonth?: (dueEntryId: string) => void;
+  skipDisabled?: boolean;
   onPreviewSource: (statement: SoaStatement) => void;
   onPreviewPayment?: (statement: SoaStatement) => void;
   paymentCountFor?: (statement: SoaStatement) => number;
@@ -67,6 +73,9 @@ export function SoaStatementTable({
   dueEntries = [],
   onPayNow,
   payNowDisabled,
+  onSkipMonth,
+  onUnskipMonth,
+  skipDisabled,
   onPreviewSource,
   onPreviewPayment,
   paymentCountFor,
@@ -113,8 +122,14 @@ export function SoaStatementTable({
               dueEntries,
               paid,
             );
+            const due = resolveDueEntryForStatement(statement, dueEntries);
+            const skippable = Boolean(due && canSkipDueEntry(due) && onSkipMonth);
+            const unskippable = Boolean(
+              due && canUnskipDueEntry(due) && onUnskipMonth,
+            );
             const paymentCount = paymentCountFor?.(statement) ?? 0;
-            const missingSoa = isMissingSoa?.(statement) ?? false;
+            const missingSoa =
+              !(due?.skippedAt) && (isMissingSoa?.(statement) ?? false);
 
             const urgencyVariant =
               paid || days === null
@@ -192,6 +207,28 @@ export function SoaStatementTable({
                         onClick={() => onPayNow(payNow.dueEntryId!)}
                         disabled={payNowDisabled}
                       />
+                    ) : null}
+                    {paidReady && skippable && due ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8"
+                        disabled={skipDisabled}
+                        onClick={() => onSkipMonth?.(due.id)}
+                      >
+                        Skip
+                      </Button>
+                    ) : null}
+                    {paidReady && unskippable && due ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8"
+                        disabled={skipDisabled}
+                        onClick={() => onUnskipMonth?.(due.id)}
+                      >
+                        Unskip
+                      </Button>
                     ) : null}
                   </div>
                 </TableCell>

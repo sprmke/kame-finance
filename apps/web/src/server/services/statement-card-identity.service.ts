@@ -166,7 +166,7 @@ async function unpaidDuesForRepairCheck(userId: string) {
   const rows = await db.query.dueEntries.findMany({
     where: eq(dueEntries.userId, userId),
   });
-  const unpaid = rows.filter((row) => !row.paidAt);
+  const unpaid = rows.filter((row) => !row.paidAt && !row.skippedAt);
   return enrichDueEntriesWithSoaPeriod(userId, unpaid);
 }
 
@@ -200,6 +200,8 @@ export async function listDueEntriesWithCorrectIdentity(
     orderBy: (t, { asc }) => [asc(t.dueDateYmd)],
   });
 
-  const filtered = unpaidOnly ? rows.filter((row) => !row.paidAt) : rows;
+  const filtered = unpaidOnly
+    ? rows.filter((row) => !row.paidAt && !row.skippedAt)
+    : rows;
   return enrichDueEntriesWithSoaPeriod(userId, filtered);
 }

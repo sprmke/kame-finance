@@ -39,6 +39,7 @@ export function parseTransactionAmount(raw: string): number {
 export function classifyTransaction(
   description: string,
   amount: string,
+  categorySlug?: string | null,
 ): TransactionKind {
   if (isCreditAmount(amount)) {
     if (/payment|paid|thank you|autopay|auto-pay/i.test(description)) {
@@ -46,16 +47,26 @@ export function classifyTransaction(
     }
     return "credit";
   }
-  if (/interest\s+charge/i.test(description)) return "interest";
-  if (
-    /\b(fee|annual fee|late charge|finance charge|service charge|overlimit)\b/i.test(
+  let kind: TransactionKind = "purchase";
+  if (/interest\s+charges?/i.test(description)) kind = "interest";
+  else if (
+    /\b(fees?|annual fees?|late charges?|finance charges?|service charges?|overlimit)\b/i.test(
       description,
     )
   ) {
+    kind = "fee";
+  } else if (/payment|paid/i.test(description)) {
+    kind = "payment";
+  }
+
+  if (
+    categorySlug === "interest_fees" &&
+    kind !== "payment" &&
+    kind !== "interest"
+  ) {
     return "fee";
   }
-  if (/payment|paid/i.test(description)) return "payment";
-  return "purchase";
+  return kind;
 }
 
 export function isInterestOrFeeKind(kind: TransactionKind): boolean {
@@ -110,7 +121,11 @@ export function sumTransactionsByKind(
   kinds: TransactionKind[],
 ): number {
   return transactions.reduce((sum, t) => {
-    const kind = classifyTransaction(t.description, t.amount);
+    const kind = classifyTransaction(
+      t.description,
+      t.amount,
+      t.categorySlug,
+    );
     if (!kinds.includes(kind)) return sum;
     return sum + parseTransactionAmount(t.amount);
   }, 0);

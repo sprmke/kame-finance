@@ -29,10 +29,15 @@ import { ViewModeLayout } from "@/components/shared/ViewModeLayout";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ROUTES } from "@/config/routes";
+import { toast } from "sonner";
+
 import { api } from "@/lib/api/client";
 import type { AppRouter } from "@/server/routers/_app";
 import { useReceiptUploadFlow } from "@/hooks/use-receipt-upload-flow";
-import { type StatementDueEntryRow } from "@/lib/soa/statement-due-entry";
+import {
+  resolveDueEntryForStatement,
+  type StatementDueEntryRow,
+} from "@/lib/soa/statement-due-entry";
 import { isMissingSoaForStatementPeriod } from "@/lib/credit-cards/billing-cycle";
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { todayYmdLocal } from "@/lib/reminders/reminder-status";
@@ -45,6 +50,7 @@ import {
 } from "./CategorizeWithAiProvider";
 import { ManualSoaEntryDialog } from "./ManualSoaEntryDialog";
 import { ManualSoaMonthConfirmDialog } from "./ManualSoaMonthConfirmDialog";
+import { ManualSoaUploadProgressDialog } from "./ManualSoaUploadProgressDialog";
 import { RunSoaDialog } from "./RunSoaDialog";
 import { SoaPdfPreview } from "./SoaPdfPreview";
 import {
@@ -187,6 +193,28 @@ function SoaPeriodDetailBody({
     api.receipts.list.useQuery();
   const { data: cards, isLoading: cardsLoading } =
     api.creditCards.list.useQuery();
+  const skipMonth = api.reminders.skipMonth.useMutation({
+    onSuccess: () => {
+      toast.success("Skipped this month");
+      void utils.reminders.listDue.invalidate();
+      void utils.reminders.status.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+      void utils.soa.getPeriod.invalidate({ periodId });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const unskipMonth = api.reminders.unskipMonth.useMutation({
+    onSuccess: () => {
+      toast.success("Month reopened");
+      void utils.reminders.listDue.invalidate();
+      void utils.reminders.status.invalidate();
+      void utils.overview.stats.invalidate();
+      void utils.creditCards.list.invalidate();
+      void utils.soa.getPeriod.invalidate({ periodId });
+    },
+    onError: (e) => toast.error(e.message),
+  });
   const { data: integrations } = api.integrations.list.useQuery();
   const categorize = useCategorizeWithAiActions();
 
@@ -249,6 +277,8 @@ function SoaPeriodDetailBody({
       cardLast4: due.cardLast4,
       dueDateYmd: due.dueDateYmd,
       paidAt: due.paidAt,
+      skippedAt: due.skippedAt,
+      source: due.source,
       statementPeriodKey: due.statementPeriodKey,
       paidAmount: due.paidAmount,
       totalDue: due.totalDue,
@@ -281,6 +311,7 @@ function SoaPeriodDetailBody({
         cardLast4: due.cardLast4,
         dueDateYmd: due.dueDateYmd,
         paidAt: due.paidAt,
+        skippedAt: due.skippedAt,
         statementPeriodKey: due.statementPeriodKey,
         paidAmount: due.paidAmount,
         totalDue: due.totalDue,
@@ -297,6 +328,8 @@ function SoaPeriodDetailBody({
         c.issuer.toLowerCase() === statement.issuerId.toLowerCase() &&
         normalizeCardLast4(c.last4) === normalizeCardLast4(statement.cardLast4),
     );
+    const due = resolveDueEntryForStatement(statement, dueEntries);
+    if (due?.skippedAt) return false;
     return isMissingSoaForStatementPeriod(
       asOfYmd,
       statement,
@@ -335,16 +368,14 @@ function SoaPeriodDetailBody({
               },
               {
                 id: "upload-soa",
-                label: manualUpload.progressLabel
-                  ? `Uploading ${manualUpload.progressLabel}`
-                  : "Upload SOA",
+                label: "Upload SOA",
                 icon: manualUpload.isPending ? (
                   <Loader2 className="animate-spin" />
                 ) : (
                   <Upload />
                 ),
                 disabled: manualUpload.isPending || runPipeline.isPending,
-                onSelect: () => manualUpload.fileRef.current?.click(),
+                onSelect: () => manualUpload.triggerFilePicker(),
               },
               ...(periodTransactions.length > 0
                 ? [
@@ -407,6 +438,19 @@ function SoaPeriodDetailBody({
         cardsLoading={cardsLoading}
         open={manualEntryOpen}
         onOpenChange={setManualEntryOpen}
+      />
+      <ManualSoaUploadProgressDialog
+        open={manualUpload.progressOpen}
+        onOpenChange={manualUpload.handleProgressOpenChange}
+        processId={manualUpload.processId}
+        prepProgress={manualUpload.prepProgress}
+        isPending={manualUpload.isPending}
+        settled={manualUpload.settled}
+        errorMessage={manualUpload.errorMessage}
+        summaryLines={manualUpload.summaryLines}
+        itemTotal={manualUpload.itemTotal}
+        onComplete={manualUpload.handleProgressComplete}
+        onRetry={manualUpload.handleRetry}
       />
       <ManualSoaMonthConfirmDialog
         pending={manualUpload.confirmPending}
@@ -547,6 +591,13 @@ function SoaPeriodDetailBody({
                       receiptUpload.triggerFilePicker(dueEntryId)
                     }
                     payNowDisabled={receiptUpload.isPending}
+                    onSkipMonth={(dueEntryId) =>
+                      skipMonth.mutate({ dueEntryId })
+                    }
+                    onUnskipMonth={(dueEntryId) =>
+                      unskipMonth.mutate({ dueEntryId })
+                    }
+                    skipDisabled={skipMonth.isPending || unskipMonth.isPending}
                     onPreviewSource={(s) =>
                       setPdfPreview({
                         kind: "source",
@@ -607,6 +658,15 @@ function SoaPeriodDetailBody({
                               receiptUpload.triggerFilePicker(dueEntryId)
                             }
                             payNowDisabled={receiptUpload.isPending}
+                            onSkipMonth={(dueEntryId) =>
+                              skipMonth.mutate({ dueEntryId })
+                            }
+                            onUnskipMonth={(dueEntryId) =>
+                              unskipMonth.mutate({ dueEntryId })
+                            }
+                            skipDisabled={
+                              skipMonth.isPending || unskipMonth.isPending
+                            }
                             showMissingSoaNudge={showMissingSoaNudge(s)}
                             onPreviewSource={() =>
                               setPdfPreview({

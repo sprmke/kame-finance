@@ -60,7 +60,11 @@ function useTransactionRows(
   return useMemo(
     () =>
       transactions.map((tx) => {
-        const kind = classifyTransaction(tx.description, tx.amount);
+        const kind = classifyTransaction(
+          tx.description,
+          tx.amount,
+          tx.categorySlug,
+        );
         const rowIssuer = resolveIssuerId?.(tx) ?? issuerId;
         return {
           tx,

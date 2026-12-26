@@ -146,6 +146,39 @@ describe("buildReceiptBoard", () => {
     ).toBe(false);
   });
 
+  it("clears the missing-SOA flag when the month is skipped", () => {
+    const groups = buildReceiptBoard({
+      mode: "month",
+      receipts: [],
+      cards: cards.map((card) =>
+        card.last4 === "7015" ? { ...card, statementDay: 5 } : card,
+      ),
+      dues: [
+        {
+          id: "due-rcbc",
+          issuerId: "rcbc",
+          cardLast4: "7015",
+          dueDateYmd: "2026-10-28",
+          statementPeriodKey: "2026-10",
+          statementPeriodLabel: "October 2026",
+          paidAt: null,
+          skippedAt: new Date("2026-10-18T00:00:00Z"),
+          source: "expected",
+          minimumDue: "—",
+          totalDue: "—",
+          cardDisplayLabel: "RCBC Flex Visa",
+          bankLabel: "RCBC",
+        },
+      ],
+      now,
+    });
+
+    const slot = groups[0]?.slots.find((item) => item.cardLast4 === "7015");
+    expect(slot?.skipped).toBe(true);
+    expect(slot?.paid).toBe(true);
+    expect(slot?.soaMissing).toBe(false);
+  });
+
   it("lists unpaid cards before paid cards in a month", () => {
     const groups = buildReceiptBoard({
       mode: "month",

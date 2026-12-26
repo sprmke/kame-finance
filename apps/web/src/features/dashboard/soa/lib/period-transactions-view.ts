@@ -60,7 +60,11 @@ function matchesSearch(tx: PeriodTransaction, query: string): boolean {
 
 function matchesKind(tx: PeriodTransaction, kind: string): boolean {
   if (!kind || kind === "all") return true;
-  const actual = classifyTransaction(tx.description, tx.amount);
+  const actual = classifyTransaction(
+    tx.description,
+    tx.amount,
+    tx.categorySlug,
+  );
   if (kind === "interest_fees") return isInterestOrFeeKind(actual);
   return actual === kind;
 }
@@ -133,7 +137,11 @@ export function sortPeriodTransactions(
 export function sumPositiveSpend(transactions: PeriodTransaction[]): number {
   return transactions.reduce((sum, tx) => {
     const amount = parseTransactionAmount(tx.amount);
-    const kind = classifyTransaction(tx.description, tx.amount);
+    const kind = classifyTransaction(
+      tx.description,
+      tx.amount,
+      tx.categorySlug,
+    );
     if (kind === "credit" || kind === "payment") return sum;
     return amount > 0 ? sum + amount : sum;
   }, 0);

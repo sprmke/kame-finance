@@ -26,6 +26,8 @@ export type ReceiptSlotCard = {
 
 export type ReceiptSlotDue = ReceiptMonthDueContext & {
   paidAt: Date | string | null;
+  skippedAt?: Date | string | null;
+  source?: string;
   minimumDue: string | null;
   totalDue: string | null;
   cardDisplayLabel: string | null;
@@ -57,6 +59,7 @@ export type ReceiptSlot = {
   minimumDue: string | null;
   totalDue: string | null;
   paid: boolean;
+  skipped: boolean;
   statementId: string | null;
   soaMissing: boolean;
   receipts: ReceiptListItem[];
@@ -274,8 +277,10 @@ export function buildReceiptBoard(input: {
     const slotReceipts = receiptsBySlot.get(slotKey) ?? [];
     const statement = statementBySlot.get(slotKey);
     const firstReceipt = slotReceipts[0];
+    const skipped = Boolean(due?.skippedAt);
     const paid =
       Boolean(due?.paidAt) ||
+      skipped ||
       slotReceipts.some((receipt) => receipt.paymentStatus === "marked_paid");
 
     return {
@@ -293,9 +298,11 @@ export function buildReceiptBoard(input: {
       minimumDue: due?.minimumDue ?? firstReceipt?.minimumDue ?? null,
       totalDue: due?.totalDue ?? firstReceipt?.totalDue ?? null,
       paid,
+      skipped,
       statementId:
         statement && statementHasPdf(statement) ? statement.id : null,
-      soaMissing: isReceiptSlotMissingSoa(card, monthKey, statement, now),
+      soaMissing:
+        !skipped && isReceiptSlotMissingSoa(card, monthKey, statement, now),
       receipts: slotReceipts,
     };
   }

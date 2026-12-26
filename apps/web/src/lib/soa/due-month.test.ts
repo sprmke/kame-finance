@@ -35,6 +35,17 @@ describe("isDueEntrySettled", () => {
       }),
     ).toBe(false);
   });
+
+  it("treats skippedAt as settled", () => {
+    expect(
+      isDueEntrySettled({
+        paidAt: null,
+        skippedAt: new Date(),
+        totalDue: "—",
+        minimumDue: "—",
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("dueMonthPaidSummary", () => {

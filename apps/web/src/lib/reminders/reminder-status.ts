@@ -52,6 +52,7 @@ export function buildReminderCardStatus(input: {
   dueDate: string;
   dueDateYmd: string;
   paidAt: Date | null;
+  skippedAt?: Date | string | null;
   windowDays: number;
   asOfYmd?: string;
   alreadySentToday?: boolean;
@@ -65,7 +66,7 @@ export function buildReminderCardStatus(input: {
   const firstReminderYmd = ymdAddDays(input.dueDateYmd, -windowDays);
   const daysUntilFirst = daysUntilYmd(firstReminderYmd, asOf);
 
-  if (input.paidAt) {
+  if (input.paidAt || input.skippedAt) {
     return {
       dueEntryId: input.dueEntryId,
       label,
@@ -79,7 +80,9 @@ export function buildReminderCardStatus(input: {
       firstReminderYmd,
       daysUntilFirstReminder: daysUntilFirst,
       status: "paid",
-      statusLabel: "Paid — no reminders",
+      statusLabel: input.skippedAt
+        ? "Skipped — no reminders"
+        : "Paid — no reminders",
     };
   }
 

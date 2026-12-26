@@ -47,9 +47,9 @@ function systemCategoryFromKind(
   amount: string,
 ): TransactionCategorySlug | null {
   if (isCreditAmount(amount)) return "payment_credit";
-  if (/interest\s+charge/i.test(description)) return "interest_fees";
+  if (/interest\s+charges?/i.test(description)) return "interest_fees";
   if (
-    /\b(fee|annual fee|late charge|finance charge|service charge)\b/i.test(
+    /\b(fees?|annual fees?|late charges?|finance charges?|service charges?)\b/i.test(
       description,
     )
   ) {

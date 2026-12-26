@@ -98,7 +98,9 @@ export const expectedDueEntryService = {
 
       for (const entry of existing) {
         if (!sameCard(entry, card)) continue;
-        if (entry.source !== "expected" || entry.paidAt) continue;
+        if (entry.source !== "expected" || entry.paidAt || entry.skippedAt) {
+          continue;
+        }
         if (
           !isStaleFutureExpectedDue(
             entry.dueDateYmd,

@@ -50,6 +50,20 @@
       "when": 1787995000000,
       "tag": "0006_credit_cards_card_network",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1787996000000,
+      "tag": "0007_due_entries_skipped_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1787997000000,
+      "tag": "0008_soa_manual_upload_progress",
+      "breakpoints": true
     }
   ]
 }

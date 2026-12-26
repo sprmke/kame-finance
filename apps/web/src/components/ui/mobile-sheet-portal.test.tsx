@@ -36,4 +36,18 @@ describe("mobile floating sheet portal overlays", () => {
       );
     }
   });
+
+  test("mobile sheets escape the Radix popper transform containing block", () => {
+    const select = read("select.tsx");
+    const menu = read("dropdown-menu.tsx");
+    const css = readFileSync(join(UI, "../../app/globals.css"), "utf8");
+
+    expect(select).toContain("data-mobile-floating-sheet");
+    expect(menu).toContain("data-mobile-floating-sheet");
+    expect(css).toContain("[data-radix-popper-content-wrapper]:has([data-mobile-floating-sheet])");
+    expect(css).toMatch(
+      /\[data-radix-popper-content-wrapper\]:has\(\[data-mobile-floating-sheet\]\)\s*\{[^}]*transform:\s*none\s*!important;[^}]*will-change:\s*auto\s*!important;/s,
+    );
+    expect(css).toMatch(/@media \(max-width: 767px\)/);
+  });
 });

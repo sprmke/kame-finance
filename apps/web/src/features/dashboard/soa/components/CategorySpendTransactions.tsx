@@ -41,7 +41,11 @@ export function CategorySpendTransactions({
   return (
     <ul className={cn("divide-y", className)}>
       {transactions.map((tx) => {
-        const kind = classifyTransaction(tx.description, tx.amount);
+        const kind = classifyTransaction(
+          tx.description,
+          tx.amount,
+          tx.categorySlug,
+        );
         const meta = TRANSACTION_KIND_META[kind];
         const dates = parseTransactionDate(tx.date, tx.issuerId);
         const dateLabel = dates.posted ?? "—";

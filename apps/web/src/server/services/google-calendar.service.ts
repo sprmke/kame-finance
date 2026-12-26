@@ -186,7 +186,7 @@ export const googleCalendarService = {
 
       let paid = 0;
       for (const entry of dues) {
-        if (!entry.paidAt) continue;
+        if (!entry.paidAt && !entry.skippedAt) continue;
         if (!isDueMonthEligible(entry.dueDateYmd, todayYmd)) continue;
         const result = await markCalendarEventsPaid(
           toCalendarDueEntry(entry),

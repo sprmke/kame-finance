@@ -105,7 +105,7 @@ export const sendDueRemindersService = {
       }> = [];
 
       for (const due of dues) {
-        if (due.paidAt) continue;
+        if (due.paidAt || due.skippedAt) continue;
 
         const settings =
           cardSettings.get(cardKey(due.issuerId, due.cardLast4)) ??

@@ -178,9 +178,53 @@ describe("statementSettlementStatus", () => {
     expect(statementSettlementStatus(novemberStatement, [])).toBe("fully_paid");
   });
 
+  it("treats a skipped due as settled", () => {
+    expect(
+      statementSettlementStatus(
+        {
+          ...statement,
+          totalDue: "—",
+          minimumDue: "—",
+        },
+        [
+          {
+            issuerId: "rcbc",
+            cardLast4: "9001",
+            dueDateYmd: "2026-12-04",
+            paidAt: null,
+            skippedAt: new Date("2026-11-20"),
+            statementPeriodKey: "2026-11",
+            totalDue: "—",
+            minimumDue: "—",
+          },
+        ],
+      ),
+    ).toBe("skipped");
+    expect(
+      isStatementMarkedPaid(
+        {
+          ...statement,
+          totalDue: "—",
+          minimumDue: "—",
+        },
+        [
+          {
+            issuerId: "rcbc",
+            cardLast4: "9001",
+            dueDateYmd: "2026-12-04",
+            paidAt: null,
+            skippedAt: new Date("2026-11-20"),
+            statementPeriodKey: "2026-11",
+          },
+        ],
+      ),
+    ).toBe(true);
+  });
+
   it("labels statuses for the badge", () => {
     expect(settlementStatusLabel("fully_paid")).toBe("Fully paid");
     expect(settlementStatusLabel("partial")).toBe("Partial");
     expect(settlementStatusLabel("unpaid")).toBe("Unpaid");
+    expect(settlementStatusLabel("skipped")).toBe("Skipped");
   });
 });

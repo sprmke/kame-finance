@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RotateCcw, SkipForward } from "lucide-react";
 
 import {
   MISSING_SOA_DETAIL,
@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ViewPaymentReceiptButton } from "@/components/shared/ViewPaymentReceiptButton";
 import { Button } from "@/components/ui/button";
 import { CardChip } from "@/lib/credit-cards/CardVisual";
+import { canSkipDueEntry, canUnskipDueEntry } from "@/lib/due/cycle-status";
 import {
   isZeroBalanceStatement,
   settlementStatusLabel,
@@ -41,6 +42,8 @@ type DueEntryCardProps = {
   };
   onMarkPaid?: () => void;
   onMarkUnpaid?: () => void;
+  onSkip?: () => void;
+  onUnskip?: () => void;
   onViewPayment?: () => void;
   paymentCount?: number;
   disabled?: boolean;
@@ -59,6 +62,8 @@ export function DueEntryCard({
   reminderStatus,
   onMarkPaid,
   onMarkUnpaid,
+  onSkip,
+  onUnskip,
   onViewPayment,
   paymentCount = 0,
   disabled,
@@ -82,6 +87,7 @@ export function DueEntryCard({
         cardLast4: entry.cardLast4,
         dueDateYmd: entry.dueDateYmd,
         paidAt: entry.paidAt,
+        skippedAt: entry.skippedAt,
         statementPeriodKey: entry.statementPeriodKey,
         paidAmount: entry.paidAmount,
         totalDue: entry.totalDue,
@@ -93,17 +99,19 @@ export function DueEntryCard({
     totalDue: entry.totalDue,
     minimumDue: entry.minimumDue,
   });
+  const skipped = canUnskipDueEntry(entry);
   // Zero-balance / fully paid: hide Mark paid (same as paidAt settled).
   const paid =
     settlement === "fully_paid" || Boolean(entry.paidAt) || zeroBalance;
+  const settled = paid || skipped;
   const awaitingStatement = entry.source === "expected";
-  const soaMissing = entry.soaMissing ?? awaitingStatement;
+  const soaMissing = !skipped && (entry.soaMissing ?? awaitingStatement);
   const title = formatDueCardTitle(entry);
   const cardLabel = dueCardLabel(entry);
   const showCardLabel = cardLabel !== title && !title.includes(cardLabel);
   const canViewPayment = paymentCount > 0 && Boolean(onViewPayment);
-  const scheduleLabel = !paid ? reminderStatus?.statusLabel : null;
-  // Zero due has nothing to reverse — don't offer Mark unpaid.
+  const scheduleLabel = !settled ? reminderStatus?.statusLabel : null;
+  const skippable = canSkipDueEntry(entry) && Boolean(onSkip);
 
   return (
     <li
@@ -113,12 +121,15 @@ export function DueEntryCard({
       )}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <CardChip issuerId={entry.issuerId} className={cn(paid && "opacity-60")} />
+        <CardChip
+          issuerId={entry.issuerId}
+          className={cn(settled && "opacity-60")}
+        />
         <div className="min-w-0">
           <p
             className={cn(
               "truncate text-sm font-medium",
-              paid ? "text-muted-foreground" : "text-foreground",
+              settled ? "text-muted-foreground" : "text-foreground",
             )}
             title={title}
           >
@@ -135,20 +146,24 @@ export function DueEntryCard({
         <StatusBadge
           className="shrink-0"
           label={
-            soaMissing
-              ? MISSING_SOA_LABEL
-              : awaitingStatement
-                ? "Pending"
-                : settlementStatusLabel(settlement)
+            skipped
+              ? "Skipped"
+              : soaMissing
+                ? MISSING_SOA_LABEL
+                : awaitingStatement
+                  ? "Pending"
+                  : settlementStatusLabel(settlement)
           }
           variant={
-            settlement === "fully_paid"
-              ? "success"
-              : settlement === "partial"
-                ? "warning"
-                : awaitingStatement && !soaMissing
-                  ? "muted"
-                  : "warning"
+            skipped
+              ? "muted"
+              : settlement === "fully_paid"
+                ? "success"
+                : settlement === "partial"
+                  ? "warning"
+                  : awaitingStatement && !soaMissing
+                    ? "muted"
+                    : "warning"
           }
         />
         {soaMissing ? (
@@ -194,7 +209,18 @@ export function DueEntryCard({
           onClick={canViewPayment ? onViewPayment : undefined}
           className="size-11 shrink-0 text-muted-foreground md:size-8"
         />
-        {paid ? (
+        {skipped ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none md:shrink-0"
+            onClick={onUnskip}
+            disabled={disabled}
+          >
+            <RotateCcw />
+            Unskip
+          </Button>
+        ) : paid ? (
           zeroBalance ? (
             <span
               className="hidden md:inline-block md:h-8 md:w-[7.5rem] md:shrink-0"
@@ -212,6 +238,17 @@ export function DueEntryCard({
               Mark unpaid
             </Button>
           )
+        ) : skippable ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-11 flex-1 md:h-8 md:w-[7.5rem] md:flex-none md:shrink-0"
+            onClick={onSkip}
+            disabled={disabled}
+          >
+            <SkipForward />
+            Skip
+          </Button>
         ) : (
           <Button
             size="sm"

@@ -5,6 +5,7 @@ export type DueMonthPaidStatus = "all_paid" | "partial" | "unpaid";
 export type DueEntryForStatementMonth = {
   statementPeriodKey: string;
   paidAt: Date | null;
+  skippedAt?: Date | string | null;
   totalDue?: string | null;
   minimumDue?: string | null;
 };
@@ -12,10 +13,10 @@ export type DueEntryForStatementMonth = {
 export function isDueEntrySettled(
   entry: Pick<
     DueEntryForStatementMonth,
-    "paidAt" | "totalDue" | "minimumDue"
+    "paidAt" | "skippedAt" | "totalDue" | "minimumDue"
   >,
 ): boolean {
-  if (entry.paidAt) return true;
+  if (entry.paidAt || entry.skippedAt) return true;
   return isZeroBalanceStatement({
     totalDue: entry.totalDue,
     minimumDue: entry.minimumDue,

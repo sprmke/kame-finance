@@ -504,6 +504,8 @@ export const dueEntries = pgTable(
     /** `expected` means this row was generated because no SOA was received. */
     source: varchar("source", { length: 16 }).notNull().default("soa"),
     paidAt: timestamp("paid_at"),
+    /** User closed this card/month with no payment expected (unused, no SOA). */
+    skippedAt: timestamp("skipped_at"),
     paidAmount: varchar("paid_amount", { length: 64 }),
     receiptId: uuid("receipt_id"),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
