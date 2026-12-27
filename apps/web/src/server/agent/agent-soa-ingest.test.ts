@@ -14,9 +14,9 @@ import {
 import { encryptSecret } from "@/lib/utils/encryption";
 import { SECRETS, seedFinanceUser } from "@/test/seed-finance";
 import { statementPdf } from "@/test/statement-pdf";
-import { useTestDatabase } from "@/test/test-db";
+import { setUpTestDatabase } from "@/test/test-db";
 
-const db = await useTestDatabase();
+const db = await setUpTestDatabase();
 const { handleAgentRequest } = await import("./handle");
 const { agentTokenService } =
   await import("@/server/services/agent-token.service");
