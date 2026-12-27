@@ -298,7 +298,7 @@ async function categorizeTransactionRows(
   const customLabels =
     await transactionCategoryService.getCustomLabelMap(userId);
   const customSlugs = new Set(customLabels.keys());
-  let categorySlugs = (
+  const categorySlugs = (
     await transactionCategoryService.listOptions(userId)
   ).map((row) => row.slug);
 
