@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +29,9 @@ describe("44px touch size below lg, 36px from lg up", () => {
 
   test("a caller's own size replaces the desktop default and keeps the phone size", () => {
     const classes = classesOf(
-      renderToStaticMarkup(<Button size="icon" className="size-8" />),
+      renderToStaticMarkup(
+        createElement(Button, { size: "icon", className: "size-8" }),
+      ),
     );
     expect(classes).toContain("size-8");
     expect(classes).not.toContain("size-9");
@@ -36,13 +39,15 @@ describe("44px touch size below lg, 36px from lg up", () => {
   });
 
   test("the default input is h-9 with max-lg:h-11", () => {
-    const classes = classesOf(renderToStaticMarkup(<Input />));
+    const classes = classesOf(renderToStaticMarkup(createElement(Input)));
     expect(classes).toContain("h-9");
     expect(classes).toContain("max-lg:h-11");
   });
 
   test("a caller's own input height replaces the desktop default", () => {
-    const classes = classesOf(renderToStaticMarkup(<Input className="h-8" />));
+    const classes = classesOf(
+      renderToStaticMarkup(createElement(Input, { className: "h-8" })),
+    );
     expect(classes).toContain("h-8");
     expect(classes).not.toContain("h-9");
     expect(classes).toContain("max-lg:h-11");
@@ -51,9 +56,7 @@ describe("44px touch size below lg, 36px from lg up", () => {
   test("the select trigger is h-9 with max-lg:h-11, and a caller's height wins on desktop", () => {
     const plain = classesOf(
       renderToStaticMarkup(
-        <Select>
-          <SelectTrigger />
-        </Select>,
+        createElement(Select, null, createElement(SelectTrigger)),
       ),
     );
     expect(plain).toContain("h-9");
@@ -61,9 +64,11 @@ describe("44px touch size below lg, 36px from lg up", () => {
 
     const custom = classesOf(
       renderToStaticMarkup(
-        <Select>
-          <SelectTrigger className="h-7" />
-        </Select>,
+        createElement(
+          Select,
+          null,
+          createElement(SelectTrigger, { className: "h-7" }),
+        ),
       ),
     );
     expect(custom).toContain("h-7");
