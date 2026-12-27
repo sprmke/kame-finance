@@ -11,7 +11,11 @@ import { isReadOnlyRequest } from "@/server/lib/request-cache";
 
 import { enrichDueEntriesWithSoaPeriod } from "./due-statement-period.service";
 import { ensureDueEntryCardIdentity } from "./statement-card-identity.service";
-import { loadDueEntryRows, loadSoaStatementRows } from "./user-rows.service";
+import {
+  loadDueEntryRows,
+  loadSoaStatementRows,
+  withoutDuplicateStatements,
+} from "./user-rows.service";
 
 import { transactionCategoryService } from "./transaction-category.service";
 import { creditCardService } from "./credit-card.service";
@@ -411,17 +415,19 @@ export const soaPeriodService = {
 
     await soaPersistService.collapseDuplicateStatements(userId);
 
-    const statements = await db.query.soaStatements.findMany({
-      where: statementsInPeriodWhere(
-        userId,
-        period.fromMonth,
-        period.fromYear,
-        period.toMonth,
-        period.toYear,
-      ),
-      orderBy: [desc(soaStatements.createdAt)],
-      with: { transactions: true },
-    });
+    const statements = withoutDuplicateStatements(
+      await db.query.soaStatements.findMany({
+        where: statementsInPeriodWhere(
+          userId,
+          period.fromMonth,
+          period.fromYear,
+          period.toMonth,
+          period.toYear,
+        ),
+        orderBy: [desc(soaStatements.createdAt)],
+        with: { transactions: true },
+      }),
+    );
 
     const stats = await aggregatePeriodStats(userId, period);
     const cardLookup = await loadCardIdentityLookup(userId);
