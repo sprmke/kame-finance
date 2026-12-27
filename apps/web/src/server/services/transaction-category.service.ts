@@ -244,7 +244,7 @@ export const transactionCategoryService = {
     });
     if (existingByLabel) return existingByLabel;
 
-    let baseSlug = slugifyUserCategoryLabel(trimmed);
+    const baseSlug = slugifyUserCategoryLabel(trimmed);
     let slug = baseSlug;
     let attempt = 0;
     while (attempt < 20) {

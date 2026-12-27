@@ -14,9 +14,9 @@ import {
   userTransactionCategories,
 } from "@/lib/db/schema";
 import { SECRETS, seedFinanceUser } from "@/test/seed-finance";
-import { useTestDatabase } from "@/test/test-db";
+import { setUpTestDatabase } from "@/test/test-db";
 
-const db = await useTestDatabase();
+const db = await setUpTestDatabase();
 let requestHeaders = new Headers();
 mock.module("next/headers", () => ({
   headers: async () => requestHeaders,

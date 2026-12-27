@@ -1253,11 +1253,10 @@ export function AiKeysCardSkeleton() {
           <Skeleton className="h-11 w-full rounded-sm lg:h-9" />
           <div className="flex gap-2">
             <Skeleton className="h-11 flex-1 rounded-sm sm:w-28 sm:flex-none lg:h-8" />
-            <Skeleton className="h-11 flex-1 rounded-sm sm:w-16 sm:flex-none lg:h-8" />
+            <Skeleton className="h-11 flex-1 rounded-sm sm:w-32 sm:flex-none lg:h-8" />
           </div>
         </div>
       ))}
-      <Skeleton className="h-3 w-64 xl:col-span-2" />
     </SettingsCard>
   );
 }

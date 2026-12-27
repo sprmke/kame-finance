@@ -117,6 +117,22 @@ export function assignCombinedPayment(
     return items.map((item) => ({ ...item, recordPayment: true }));
   }
 
+  if (items.some((item) => item.ai.verdict === "skipped")) {
+    return items.map((item) => ({
+      ...item,
+      recordPayment: false,
+      ai: {
+        ...item.ai,
+        hasAmount: false,
+        extraction: {
+          ...item.ai.extraction,
+          amount: undefined,
+          amountRaw: undefined,
+        },
+      },
+    }));
+  }
+
   const fallback = distinctPaymentTotal(
     items.map((item) => ({
       amount: item.ai.extraction.amount ?? null,

@@ -22,7 +22,7 @@ const RATE_WINDOW_MS = 60_000;
 export const AGENT_REQUESTS_PER_MINUTE = 120;
 const MAX_ACTIVE_TOKENS = 20;
 /** Long enough to see why an agent stopped working, then the row leaves the list. */
-const EXPIRED_SHOWN_MS = 30 * 86_400_000;
+const EXPIRED_SHOWN_MS = 30 * DAY_MS;
 
 export type AgentCaller = {
   tokenId: string;

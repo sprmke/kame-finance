@@ -30,7 +30,7 @@ const TEST_ENV = {
  * In-process by default, so CI needs no server. Set `TEST_DATABASE_URL` to an
  * empty Postgres database to run the same tests with real parallel connections.
  */
-export async function useTestDatabase(): Promise<typeof AppDb> {
+export async function setUpTestDatabase(): Promise<typeof AppDb> {
   Object.assign(process.env, TEST_ENV);
   mock.module("server-only", () => ({}));
 
