@@ -35,7 +35,10 @@ let april: Buffer;
 
 /** A fresh user, so every test counts its own rows. */
 async function newUser(access: "read" | "read_write" = "read_write") {
-  const seed = await seedFinanceUser(db, `ingest-${run}-${users++}@example.test`);
+  const seed = await seedFinanceUser(
+    db,
+    `ingest-${run}-${users++}@example.test`,
+  );
   const { token } = await agentTokenService.create(seed.userId, {
     name: "Test agent",
     access,
@@ -208,6 +211,45 @@ describe("statement ingest", () => {
     expect((await aprilStatements(user))[0]!.totalDue).toBe("8,450.50");
   });
 
+  test("a mail the app's own run already saved keeps its categories", async () => {
+    const user = await newUser();
+    await ingest(user.token, april);
+    // The Gmail run saves under the same message id and leaves no ingest row.
+    await db
+      .delete(agentSoaIngests)
+      .where(eq(agentSoaIngests.userId, user.userId));
+    const [saved] = await aprilStatements(user);
+    await db
+      .update(soaTransactions)
+      .set({ categorySlug: "groceries", categorySource: "manual" })
+      .where(eq(soaTransactions.id, saved!.transactions[0]!.id));
+    const before = await snapshot(user);
+
+    expect((await ingest(user.token, april)).body.status).toBe("duplicate");
+    const { ingests, ...after } = await snapshot(user);
+    expect(ingests).toHaveLength(1);
+    expect({ ...after, ingests: before.ingests }).toEqual(before);
+  });
+
+  test("two mails for one card and month at once save one statement", async () => {
+    const user = await newUser();
+    const other = await statementPdf({ last4: "1234", total: "1.00" });
+    const upsert = spyOn(dueEntryUpsertService, "upsertFromSoaRows");
+    const answers = await Promise.all([
+      ingest(user.token, april),
+      ingest(user.token, other, { gmail_message_id: "msg-2" }),
+    ]);
+    expect(upsert).toHaveBeenCalledTimes(1);
+    upsert.mockRestore();
+    expect(answers.map(({ body }) => body.status).sort()).toEqual([
+      "duplicate",
+      "saved",
+    ]);
+    const statements = await aprilStatements(user);
+    expect(statements).toHaveLength(1);
+    expect(statements[0]!.transactions).toHaveLength(3);
+  });
+
   test("a card the user does not have needs confirmation and changes nothing", async () => {
     const user = await newUser();
     const before = await snapshot(user);
@@ -256,9 +298,23 @@ describe("statement ingest", () => {
       { issuer: "rcbc" },
     );
     expect(bank.body.reason).toBe("unknown_card");
-    const month = await ingest(user.token, april, { month: "9" });
-    expect(month.body.reason).toBe("month_mismatch");
+    for (const wrong of ["3", "5", "9"]) {
+      const month = await ingest(user.token, april, { month: wrong });
+      expect(month.body.reason).toBe("month_mismatch");
+    }
     expect(await snapshot(user)).toEqual(before);
+  });
+
+  test("a statement dated at the end of a month can arrive in the next", async () => {
+    const user = await newUser();
+    const late = await statementPdf({
+      last4: "1234",
+      statementDate: "APRIL 28, 2026",
+      dueDate: "MAY 18, 2026",
+    });
+    const { body } = await ingest(user.token, late, { month: "5" });
+    expect(body.status).toBe("saved");
+    expect(body.statement.month).toBe("2026-05");
   });
 
   test("a statement without a readable due date needs confirmation", async () => {
@@ -309,8 +365,12 @@ describe("statement ingest", () => {
     expect((await ingest(user.token, april)).http).toBe(500);
     upsert.mockRestore();
 
+    const [half] = await aprilStatements(user);
+    const store = spyOn(storageService, "uploadPrivate");
     expect((await ingest(user.token, april)).body.status).toBe("saved");
-    expect(await aprilStatements(user)).toHaveLength(1);
+    expect(store).not.toHaveBeenCalled();
+    store.mockRestore();
+    expect(await aprilStatements(user)).toEqual([half!]);
     const dues = await db.query.dueEntries.findMany({
       where: and(
         eq(dueEntries.userId, user.userId),
@@ -318,6 +378,42 @@ describe("statement ingest", () => {
       ),
     });
     expect(dues).toHaveLength(1);
+  });
+
+  test("a statement left without its lines is saved again, and its old file goes", async () => {
+    const user = await newUser();
+    await ingest(user.token, april);
+    const [half] = await aprilStatements(user);
+    await db
+      .delete(soaTransactions)
+      .where(eq(soaTransactions.soaStatementId, half!.id));
+    await db
+      .delete(agentSoaIngests)
+      .where(eq(agentSoaIngests.userId, user.userId));
+
+    expect((await ingest(user.token, april)).body.status).toBe("saved");
+    const [whole] = await aprilStatements(user);
+    expect(whole!.id).toBe(half!.id);
+    expect(whole!.transactions).toHaveLength(3);
+    const isStored = async (path: string | null) =>
+      existsSync(await storageService.resolveLocalPath(path!).catch(() => ""));
+    expect(await isStored(whole!.pdfStoragePath)).toBe(true);
+    expect(await isStored(half!.pdfStoragePath)).toBe(false);
+  });
+
+  test("a body over the limit is refused before it is read", async () => {
+    const user = await newUser();
+    const request = new Request("http://localhost:3005/api/agent/soa/ingest", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${user.token}`,
+        "Content-Length": String(17 * 1024 * 1024),
+      },
+      body: new FormData(),
+    });
+    const response = await handleAgentRequest(request);
+    expect(response.status).toBe(413);
+    expect(request.bodyUsed).toBe(false);
   });
 
   test("a claim left by a request that died is taken over", async () => {

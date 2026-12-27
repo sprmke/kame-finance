@@ -8,12 +8,21 @@ import { join } from "node:path";
 import { and, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { agentSoaIngests, type BankIssuer } from "@/lib/db/schema";
+import {
+  agentSoaIngests,
+  dueEntries,
+  soaStatements,
+  type BankIssuer,
+} from "@/lib/db/schema";
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { parseDueDateToYmd } from "@/lib/due/parse-due-date";
-import { MANUAL_SOA_MAX_BYTES, sniffUploadMime } from "@/lib/files/sniff-upload";
 import {
-  calendarMonthFromSoaDates,
+  MANUAL_SOA_MAX_BYTES,
+  sniffUploadMime,
+} from "@/lib/files/sniff-upload";
+import {
+  calendarMonthOrdinal,
+  parseSoaCalendarDate,
   type CalendarMonth,
 } from "@/lib/soa/calendar-month";
 import { banks } from "@/lib/soa/config";
@@ -83,8 +92,35 @@ type NotSaved = {
 };
 export type AgentSoaIngestResult = Saved | NotSaved;
 
-function monthIndex({ month, year }: CalendarMonth): number {
-  return year * 12 + month;
+const inProgress: NotSaved = {
+  status: "error",
+  reason: "in_progress",
+  message: "This file is still being read. Try again in a few minutes.",
+};
+
+/** Banks send the mail within days, so a statement from the end of a month can arrive in the next. */
+const MAIL_DELAY_DAYS = 10;
+/** Used when only the due date is printed. */
+const LONGEST_DAYS_TO_PAY = 31;
+
+/** True when a mail with this statement could arrive in the month, as an ordinal. */
+function fitsMonth(
+  { statementDate, dueDate }: { statementDate: string; dueDate: string },
+  ordinal: number,
+): boolean {
+  const printed = parseSoaCalendarDate(statementDate);
+  const first = printed ?? parseSoaCalendarDate(dueDate);
+  if (!first) return false;
+  const last = new Date(first);
+  if (printed) last.setDate(last.getDate() + MAIL_DELAY_DAYS);
+  else first.setDate(first.getDate() - LONGEST_DAYS_TO_PAY);
+  const [from, to] = [first, last].map((date) =>
+    calendarMonthOrdinal({
+      month: date.getMonth() + 1,
+      year: date.getFullYear(),
+    }),
+  );
+  return from! <= ordinal && ordinal <= to!;
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -123,12 +159,56 @@ async function claim(key: FileKey): Promise<string | null> {
         or(
           // Saved once, and its statement was deleted since.
           isNotNull(agentSoaIngests.savedAt),
-          lt(agentSoaIngests.claimedAt, new Date(now.getTime() - CLAIM_STALE_MS)),
+          lt(
+            agentSoaIngests.claimedAt,
+            new Date(now.getTime() - CLAIM_STALE_MS),
+          ),
         ),
       ),
     })
     .returning({ claimId: agentSoaIngests.claimId });
   return row?.claimId === claimId ? claimId : null;
+}
+
+/** One save at a time for a card and month, as two mails can carry the same statement. */
+async function withCardMonth(
+  userId: string,
+  card: { issuer: string; last4: string },
+  month: CalendarMonth,
+  save: () => Promise<AgentSoaIngestResult>,
+): Promise<AgentSoaIngestResult> {
+  const key: FileKey = {
+    userId,
+    messageId: `${card.issuer}:${card.last4}:${month.year}-${month.month}`,
+    // Never equal to a file's hash, so it cannot meet a mail's own row.
+    hash: "card-month",
+  };
+  const giveUpAt = Date.now() + CLAIM_WAIT_MS;
+  let claimId = await claim(key);
+  while (!claimId) {
+    if (Date.now() > giveUpAt) return inProgress;
+    await sleep(CLAIM_POLL_MS);
+    claimId = await claim(key);
+  }
+  try {
+    return await save();
+  } finally {
+    await db
+      .delete(agentSoaIngests)
+      .where(and(fileWhere(key), eq(agentSoaIngests.claimId, claimId)));
+  }
+}
+
+/** One bank file can hold several cards, so a stored copy goes only when no statement uses it. */
+async function deleteUnusedPdf(userId: string, path: string) {
+  const uses = await db.$count(
+    soaStatements,
+    and(
+      eq(soaStatements.userId, userId),
+      eq(soaStatements.pdfStoragePath, path),
+    ),
+  );
+  if (uses === 0) await storageService.deletePrivate(path);
 }
 
 async function savedStatement(
@@ -142,6 +222,7 @@ async function savedStatement(
       { issuerId: card.issuer, cardLast4: card.last4 },
       month,
     ),
+    with: { transactions: { columns: { id: true } } },
   });
   return pickCanonicalSoaStatements(rows).keep[0] ?? null;
 }
@@ -189,16 +270,15 @@ async function ingestFile(
     );
     if (!card) return unknownCard;
     // Without these there is no reminder, and the month would count as done.
-    if (!parseDueDateToYmd(row.dueDate) || isBlankSoaField(row.totalDue)) {
+    const dueDateYmd = parseDueDateToYmd(row.dueDate);
+    if (!dueDateYmd || isBlankSoaField(row.totalDue)) {
       return {
         status: "needs_confirmation",
         reason: "missing_amounts",
         message: "Could not read the due date or the total in this file.",
       };
     }
-    const printed = calendarMonthFromSoaDates(row.statementDate, row.dueDate);
-    const expected = monthIndex(month) + card.gmailMonthOffset;
-    if (printed && Math.abs(monthIndex(printed) - expected) > 1) {
+    if (!fitsMonth(row, calendarMonthOrdinal(month) + card.gmailMonthOffset)) {
       return {
         status: "needs_confirmation",
         reason: "month_mismatch",
@@ -206,64 +286,79 @@ async function ingestFile(
       };
     }
 
-    // The Gmail run skips a card that has its statement for the month. So does this,
-    // unless the statement is what a failed attempt at this same mail left behind.
-    const existing = await savedStatement(userId, card, month);
-    if (
-      existing &&
-      !existing.soaUnavailable &&
-      statementHasParsedAmounts(existing)
-    ) {
-      const finished =
-        existing.sourceMessageId !== input.gmailMessageId ||
-        (await db.$count(
-          agentSoaIngests,
-          eq(agentSoaIngests.statementId, existing.id),
-        )) > 0;
-      if (finished) {
-        return {
-          status: "duplicate",
-          statementId: existing.id,
-          periodId: await soaPeriodService.ensurePeriodForMonth(userId, month),
-        };
+    return await withCardMonth(userId, card, month, async () => {
+      const existing = await savedStatement(userId, card, month);
+      const done = async (status: Saved["status"], statementId: string) => ({
+        status,
+        statementId,
+        periodId: await soaPeriodService.ensurePeriodForMonth(userId, month),
+      });
+      if (
+        existing &&
+        !existing.soaUnavailable &&
+        statementHasParsedAmounts(existing)
+      ) {
+        // The Gmail run skips a card that has its statement for the month. So does this.
+        if (existing.sourceMessageId !== input.gmailMessageId) {
+          return done("duplicate", existing.id);
+        }
+        // Same mail: finish only what an attempt that failed left out. Lines are
+        // saved together, so a statement that has them keeps them and their categories.
+        if (existing.transactions.length > 0) {
+          const hasDue = await db.$count(
+            dueEntries,
+            and(
+              eq(dueEntries.userId, userId),
+              eq(dueEntries.issuerId, card.issuer),
+              eq(dueEntries.cardLast4, last4),
+              eq(dueEntries.dueDateYmd, dueDateYmd),
+            ),
+          );
+          if (hasDue) return done("duplicate", existing.id);
+          await dueEntryUpsertService.upsertFromSoaRows(userId, [row]);
+          return done("saved", existing.id);
+        }
       }
-    }
 
-    row.pdfFileName = attachmentName;
-    row.pdfStoragePath =
-      (await storeUnlockedPdf(
-        userId,
-        attachmentName,
-        localPath,
-        read.unlockPassword,
-      )) ??
-      (await storageService.uploadPrivate(
-        userId,
-        attachmentName,
-        input.bytes,
-        "application/pdf",
-        "soa",
-      ));
-    try {
-      await soaPersistService.persistRows(userId, [row], month);
-    } catch (error) {
-      await storageService.deletePrivate(row.pdfStoragePath);
-      throw error;
-    }
-    if (read.printedLast4 && read.printedLast4 !== last4) {
-      await dropRemappedDuplicateStatement(
-        userId,
-        issuer,
-        read.printedLast4,
-        last4,
-        month,
-      );
-    }
-    await dueEntryUpsertService.upsertFromSoaRows(userId, [row]);
-    const periodId = await soaPeriodService.ensurePeriodForMonth(userId, month);
-    const saved = await savedStatement(userId, card, month);
-    if (!saved) throw new Error("Statement missing after save");
-    return { status: "saved", statementId: saved.id, periodId };
+      row.pdfFileName = attachmentName;
+      const storedPath =
+        (await storeUnlockedPdf(
+          userId,
+          attachmentName,
+          localPath,
+          read.unlockPassword,
+        )) ??
+        (await storageService.uploadPrivate(
+          userId,
+          attachmentName,
+          input.bytes,
+          "application/pdf",
+          "soa",
+        ));
+      row.pdfStoragePath = storedPath;
+      try {
+        await soaPersistService.persistRows(userId, [row], month);
+      } catch (error) {
+        await deleteUnusedPdf(userId, storedPath);
+        throw error;
+      }
+      if (existing?.pdfStoragePath) {
+        await deleteUnusedPdf(userId, existing.pdfStoragePath);
+      }
+      if (read.printedLast4 && read.printedLast4 !== last4) {
+        await dropRemappedDuplicateStatement(
+          userId,
+          issuer,
+          read.printedLast4,
+          last4,
+          month,
+        );
+      }
+      await dueEntryUpsertService.upsertFromSoaRows(userId, [row]);
+      const saved = await savedStatement(userId, card, month);
+      if (!saved) throw new Error("Statement missing after save");
+      return done("saved", saved.id);
+    });
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
@@ -353,11 +448,7 @@ export const agentSoaIngestService = {
         };
       }
       if (Date.now() > giveUpAt) {
-        return {
-          status: "error",
-          reason: "in_progress",
-          message: "This file is still being read. Try again in a few minutes.",
-        };
+        return inProgress;
       }
       await sleep(CLAIM_POLL_MS);
       claimId = await claim(key);
