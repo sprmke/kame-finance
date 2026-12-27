@@ -4,7 +4,12 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**", "src/server/lib/native/**"],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**",
+        "src/server/lib/native/**"
+      ],
       "env": [
         "DATABASE_URL",
         "DIRECT_URL",
@@ -55,7 +60,11 @@
       "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.agents/skills/verify-kame-finance/**"
+      ]
     },
     "test:e2e": {
       "dependsOn": ["^build"]

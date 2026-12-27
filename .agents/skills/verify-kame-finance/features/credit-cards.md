@@ -32,7 +32,8 @@ Preconditions: [sign-in.md](sign-in.md).
 - While the dialog is open, `click button "Add card"` hits the dialog's submit (the page button is hidden from the
   accessibility tree), so the same command opens and saves.
 - Use a test card number (`4111 1111 1111 1111`), never a real one. The full number is stored encrypted with the
-  `ENCRYPTION_KEY` that `up` made; a new `up` makes a new key and a new empty database.
+  `ENCRYPTION_KEY` that `up` made. `up` on a healthy app reuses it with the cards already added; for the seed
+  state again (one card, new key, empty database), run `node $C down`, then `node $C up`.
 - The view (table or cards) is remembered per browser: a 375 visit switches to cards and 1280 keeps it. Click
   **Table view** to compare rows.
 - **Gmail account** in the form needs Google: leave it unset.

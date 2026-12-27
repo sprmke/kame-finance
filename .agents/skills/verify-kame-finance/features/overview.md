@@ -18,12 +18,12 @@ Sign in, or the logo or **Overview** in the sidebar.
 
 Preconditions: [sign-in.md](sign-in.md).
 
-| Action          | Command                                 | Proof                                                                         |
-| --------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
-| Open            | `node $C click link Overview`           | `"url"` ends in `/dashboard`; `snapshot` has `heading "Overview"`             |
-| Read            | `node $C snapshot`                      | `button "December 2026. Choose month or year"` (this month), `No SOA for ...` |
-| Previous period | `node $C click button "Previous month"` | `"url"` has `grain=month&year=2026&month=11` (the month before)               |
-| Capture         | `node $C screenshot --name overview`    | PNG path in `"file"`                                                          |
+| Action          | Command                                 | Proof                                                                                                                              |
+| --------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Open            | `node $C click link Overview`           | `"url"` ends in `/dashboard`; `snapshot` has `heading "Overview"`                                                                  |
+| Read            | `node $C snapshot`                      | `button "<this month> <year>. Choose month or year"` for the current month in Asia/Manila (e.g. `December 2026`), `No SOA for ...` |
+| Previous period | `node $C click button "Previous month"` | `"url"` has `grain=month&year=<year>&month=<n>` for the month before (e.g. `year=2026&month=11` from December 2026)                |
+| Capture         | `node $C screenshot --name overview`    | PNG path in `"file"`                                                                                                               |
 
 ## Gotchas
 

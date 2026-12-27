@@ -195,7 +195,10 @@ export function parseArgs(argv) {
     const want = min === max ? min : `${min} to ${max}`;
     fail(`${command} takes ${want} argument(s), got ${args.length}`);
   }
-  if (command === "open" && !/^\/(?![/\\])/.test(args[0])) {
+  if (
+    command === "open" &&
+    !(args[0].startsWith("/") && sameOrigin(args[0], "http://localhost"))
+  ) {
     fail(`open takes a path on this origin like /dashboard, got "${args[0]}"`);
   }
   if (command === "login" && args[0] !== "local") {
@@ -569,6 +572,33 @@ async function seed(origin) {
   return { userId, cardId: card.id, card: FIXTURE_CARD.label };
 }
 
+function readLock() {
+  try {
+    return fs.readFileSync(LOCK_FILE, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+function removeStaleLock(raw, mine) {
+  const reaper = `${LOCK_FILE}.reap`;
+  try {
+    fs.linkSync(mine, reaper);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+    const age =
+      Date.now() - fs.statSync(reaper, { throwIfNoEntry: false })?.mtimeMs;
+    if (age > 30_000) fs.rmSync(reaper, { force: true });
+    return;
+  }
+  try {
+    if (readLock() === raw) fs.rmSync(LOCK_FILE, { force: true });
+  } finally {
+    fs.rmSync(reaper, { force: true });
+  }
+}
+
 function claimLock() {
   fs.mkdirSync(DIR, { recursive: true });
   const mine = `${LOCK_FILE}.${process.pid}`;
@@ -577,18 +607,18 @@ function claimLock() {
     JSON.stringify(track(process.pid, { marker: "control.mjs" })),
   );
   try {
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 5; attempt++) {
       try {
         fs.linkSync(mine, LOCK_FILE);
         return null;
       } catch (error) {
         if (error.code !== "EEXIST") throw error;
       }
-      const raw = fs.readFileSync(LOCK_FILE, "utf8");
+      const raw = readLock();
+      if (raw === null) continue;
       const holder = JSON.parse(raw);
       if (owns(holder)) return holder;
-      if (fs.readFileSync(LOCK_FILE, "utf8") === raw)
-        fs.rmSync(LOCK_FILE, { force: true });
+      removeStaleLock(raw, mine);
     }
     fail("could not claim .local/verify/up.lock", "run up again");
   } finally {
@@ -862,6 +892,8 @@ async function startBrowser(state) {
   ];
   const child = spawn(exe, flags, { detached: true, stdio: "ignore" });
   child.unref();
+  state.browser = track(child.pid, { marker: PROFILE });
+  writeState(state);
   const cdpPort = await waitFor(
     () =>
       fs.existsSync(portFile) &&
@@ -869,9 +901,14 @@ async function startBrowser(state) {
     20_000,
     200,
   );
-  if (!cdpPort)
-    fail("headless Chromium did not start", "run down, then try again");
-  state.browser = track(child.pid, { marker: PROFILE, cdpPort });
+  if (!cdpPort) {
+    await stopRecorded({ browser: state.browser });
+    fail(
+      "headless Chromium did not start",
+      "try again; run down if it repeats",
+    );
+  }
+  state.browser.cdpPort = cdpPort;
   writeState(state);
   fs.rmSync(SOCKET, { force: true });
   const driver = spawn(process.execPath, [SELF, "__driver"], {

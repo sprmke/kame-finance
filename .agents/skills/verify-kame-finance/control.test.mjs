@@ -84,6 +84,8 @@ describe("parseArgs", () => {
     [["open", "https://example.com"], /path on this origin/],
     [["open", "//evil.example/x"], /path on this origin/],
     [["open", "/\\evil.example"], /path on this origin/],
+    [["open", "/\t/evil.example/x"], /path on this origin/],
+    [["open", "/\n/evil.example/x"], /path on this origin/],
     [["login", "someone@example.com"], /not a local test user/],
     [["screenshot", "--width"], /needs a value/],
     [["screenshot", "--width", "--full"], /needs a value/],
