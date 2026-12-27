@@ -37,6 +37,7 @@ export type CardUploadJob = {
   errorMessage: string | null;
   warning?: string | null;
   allUnchecked?: boolean;
+  paymentHeld?: boolean;
 };
 
 type ReceiptBatchUploadProgressDialogProps = {
@@ -117,7 +118,10 @@ function CardUploadProgressSection({
       </div>
 
       <WorkflowProgressPanel
-        steps={stepsThatRan(liveSteps, job.allUnchecked)}
+        steps={stepsThatRan(liveSteps, {
+          noneChecked: job.allUnchecked,
+          paymentHeld: job.paymentHeld,
+        })}
         activeStepIndex={activeStepIndex}
         progress={progressFinishedState ? 100 : progress}
         finished={progressFinishedState || progressFinished}

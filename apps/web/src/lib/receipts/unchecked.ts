@@ -27,17 +27,23 @@ export function uncheckedReceipts(
     }));
 }
 
+const NAMED_FILES = 5;
+
 export function uncheckedWarning(
   unchecked: UncheckedReceipt[],
   paymentHeld: boolean,
 ): string | null {
   if (unchecked.length === 0) return null;
   const count = unchecked.length;
-  const reasons = [...new Set(unchecked.map((row) => row.reason))].join(", ");
+  const named = unchecked
+    .slice(0, NAMED_FILES)
+    .map((row) => `${row.fileName} (${row.reason})`)
+    .join(", ");
+  const more = count > NAMED_FILES ? ` and ${count - NAMED_FILES} more` : "";
   const subject = count === 1 ? "1 receipt was" : `${count} receipts were`;
   const held = paymentHeld ? " The payment was not recorded." : "";
   const retry = count === 1 ? "it" : "them";
-  return `${subject} not checked: ${reasons}.${held} Try ${retry} again later.`;
+  return `${subject} not checked: ${named}${more}.${held} Try ${retry} again later.`;
 }
 
 export function isCleanSuccess(job: {
@@ -48,12 +54,17 @@ export function isCleanSuccess(job: {
 }
 
 const STEPS_WITHOUT_AI = new Set(["upload", "prepare", "save"]);
+const PAYMENT_STEPS = new Set(["mark_paid", "reminders", "calendar", "sync"]);
 
 export function stepsThatRan<T extends { id: string }>(
   steps: T[],
-  noneChecked: boolean | undefined,
+  outcome: { noneChecked?: boolean; paymentHeld?: boolean },
 ): T[] {
-  return noneChecked
-    ? steps.filter((step) => STEPS_WITHOUT_AI.has(step.id))
-    : steps;
+  if (outcome.noneChecked) {
+    return steps.filter((step) => STEPS_WITHOUT_AI.has(step.id));
+  }
+  if (outcome.paymentHeld) {
+    return steps.filter((step) => !PAYMENT_STEPS.has(step.id));
+  }
+  return steps;
 }

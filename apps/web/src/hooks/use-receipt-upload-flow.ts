@@ -171,6 +171,7 @@ export function useReceiptUploadFlow(
             allUnchecked:
               (result.groups[index]?.unchecked.length ?? 0) ===
               job.receiptCount,
+            paymentHeld: result.groups[index]?.paymentHeld ?? false,
           };
         }),
       );
