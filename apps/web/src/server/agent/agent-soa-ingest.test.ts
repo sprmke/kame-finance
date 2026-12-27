@@ -25,6 +25,8 @@ const { dueEntryUpsertService } =
 const { gmailService } = await import("@/server/services/gmail.service");
 const { googleCalendarService } =
   await import("@/server/services/google-calendar.service");
+const { soaAiExtractService } =
+  await import("@/server/services/soa-ai-extract.service");
 const { storageService } = await import("@/server/services/storage.service");
 const nativeAssets = await import("@/server/lib/native-assets");
 
@@ -300,6 +302,49 @@ describe("statement ingest", () => {
     await db.delete(creditCards).where(eq(creditCards.id, other!.id));
     const own = await ingest(user.token, file);
     expect(own.body.statement.last4).toBe("1234");
+  });
+
+  test("AI names the card only when the file or the subject has its digits", async () => {
+    const user = await newUser();
+    const file = await statementPdf({});
+    const answer = {
+      issuerId: "bpi" as const,
+      cardLast4: "1234",
+      statementDate: null,
+      dueDate: null,
+      minimumDue: null,
+      totalDue: null,
+      transactions: [],
+    };
+    const text = spyOn(
+      soaAiExtractService,
+      "extractFromText",
+    ).mockResolvedValue(answer);
+    const image = spyOn(
+      soaAiExtractService,
+      "extractFromImage",
+    ).mockResolvedValue(answer);
+    try {
+      const before = await snapshot(user);
+      for (const email_subject of [
+        "BPI Credit Card Electronic Statement Apr 2026",
+        "BPI statement 12345",
+        "BPI statement 1234.50",
+      ]) {
+        const guess = await ingest(user.token, file, { email_subject });
+        expect(guess.body.reason).toBe("unknown_card");
+      }
+      expect(text).toHaveBeenCalled();
+      expect(await snapshot(user)).toEqual(before);
+
+      const named = await ingest(user.token, file, {
+        email_subject: "BPI statement 1234",
+      });
+      expect(named.body.statement.last4).toBe("1234");
+    } finally {
+      text.mockRestore();
+      image.mockRestore();
+    }
   });
 
   test("a paused or deleted card is not switched back on", async () => {

@@ -382,8 +382,9 @@ type StatementReadInput = {
   /** Subject of the mail the file came with. It can name the card. */
   emailSubject?: string;
   /**
-   * Never fall back to the only card at the bank. The text, the subject, AI or a
-   * password that one card alone uses must name it.
+   * Never fall back to the only card at the bank. The text, the subject or a
+   * password that one card alone uses must name it. AI is given the list of cards,
+   * so its last 4 counts only when the text or the subject has those digits.
    */
   needsCardProof?: boolean;
   cards: CardCredential[];
@@ -406,6 +407,11 @@ type StatementReadResult =
       unknownCard?: boolean;
       message: string;
     };
+
+/** The four digits end a number in the text, and are not part of an amount. */
+function textHasLast4(text: string, last4: string): boolean {
+  return new RegExp(`${last4}(?![.,]?\\d)`).test(text);
+}
 
 /** Unlock and parse a statement and work out its card. Saves nothing. */
 export async function readStatementFile(
@@ -489,7 +495,13 @@ export async function readStatementFile(
         input.emailSubject ?? "",
         credentials,
       );
-      const identify = (ai: SoaAiExtractResult | null) => {
+      const identify = (answer: SoaAiExtractResult | null) => {
+        const ai =
+          input.needsCardProof &&
+          answer?.cardLast4 &&
+          !textHasLast4(identityText, answer.cardLast4)
+            ? { ...answer, cardLast4: null }
+            : answer;
         const found = resolveManualUploadIdentity({
           text: identityText,
           cards: credentials,
