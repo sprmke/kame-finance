@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableName } from "drizzle-orm";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -8,6 +8,7 @@ import {
   agentWriteEvents,
   automationJobs,
   automationRuns,
+  creditCards,
   dueEntries,
   receipts,
   soaPeriods,
@@ -336,7 +337,11 @@ describe("reads", () => {
     const statement = (await db.query.soaStatements.findFirst({
       where: eq(soaStatements.id, seed.statementId),
     }))!;
-    // A month without its period, and the same statement saved twice.
+    // A card without its days, a month without its period, and the same statement saved twice.
+    await db
+      .update(creditCards)
+      .set({ dueDay: null, statementDay: null })
+      .where(eq(creditCards.id, seed.cardId));
     await db.insert(soaStatements).values([
       { ...statement, id: crypto.randomUUID(), statementMonth: 2 },
       {
@@ -349,16 +354,26 @@ describe("reads", () => {
     const { token } = await newToken("read", userId);
     const rows = () =>
       Promise.all(
-        [automationJobs, dueEntries, soaPeriods, soaStatements, receipts].map(
-          (table) =>
-            db
-              .select()
-              .from(table)
-              .where(eq(table.userId, userId))
-              .orderBy(table.id),
+        [
+          automationJobs,
+          creditCards,
+          dueEntries,
+          soaPeriods,
+          soaStatements,
+          receipts,
+        ].map((table) =>
+          db
+            .select()
+            .from(table)
+            .where(eq(table.userId, userId))
+            .orderBy(table.id),
         ),
       );
     const before = await rows();
+    // Any other table counts too. The token's own last use is the one write.
+    const writes = (["insert", "update", "delete"] as const).map((kind) =>
+      spyOn(db, kind),
+    );
     for (const operation of AGENT_OPERATIONS) {
       if (operation.access !== "read") continue;
       expect((await call(readUrl(operation.id, seed), { token })).status).toBe(
@@ -366,6 +381,11 @@ describe("reads", () => {
       );
       expect([operation.id, await rows()]).toEqual([operation.id, before]);
     }
+    const written = writes.flatMap((spy) =>
+      spy.mock.calls.map(([table]) => getTableName(table)),
+    );
+    for (const spy of writes) spy.mockRestore();
+    expect(new Set(written)).toEqual(new Set([getTableName(agentTokens)]));
   });
 
   test("a receipt amount is a number, like every other amount", async () => {
