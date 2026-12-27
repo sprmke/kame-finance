@@ -47,7 +47,7 @@ export function AccountMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex items-center gap-2.5 rounded-sm text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
+          "flex items-center gap-2.5 rounded-sm text-left outline-none max-lg:min-h-11 max-lg:min-w-11 transition-colors focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",
           layout === "row"
             ? "w-full px-2 py-1.5 hover:bg-sidebar-accent/70"
             : "p-0.5 hover:opacity-90",

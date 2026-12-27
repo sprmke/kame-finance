@@ -31,6 +31,7 @@ import { api } from "@/lib/api/client";
 import { WORKFLOW_DONE_DISMISS_MS } from "@/lib/constants/workflow-ui";
 import { computeSoaGmailPlan } from "@/lib/credit-cards/soa-gmail-plan";
 import { cn } from "@/lib/utils/cn";
+import { touchHitArea } from "@/lib/utils/touch-target";
 
 import { useRunSoaProgress } from "../hooks/use-run-soa-progress";
 import {
@@ -451,7 +452,10 @@ export function RunSoaDialog({
                         <TooltipTrigger asChild>
                           <button
                             type="button"
-                            className="inline-flex rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+                            className={cn(
+                              touchHitArea,
+                              "inline-flex rounded-sm text-muted-foreground transition-colors hover:text-foreground",
+                            )}
                             aria-label="About Google Calendar"
                           >
                             <HelpCircle className="size-3.5" />

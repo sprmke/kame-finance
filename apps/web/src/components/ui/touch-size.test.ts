@@ -8,6 +8,8 @@ import { describe, expect, test } from "bun:test";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger } from "@/components/ui/select";
+import { segmentedToggleButtonClass } from "@/components/shared/segmented-toggle-styles";
+import { touchHitArea } from "@/lib/utils/touch-target";
 
 function classesOf(markup: string): string[] {
   const match = /class="([^"]*)"/.exec(markup);
@@ -142,6 +144,29 @@ describe("44px touch size below lg, 36px from lg up", () => {
     );
     expect(select).toContain("sm:h-7");
     expect(select).toContain("max-lg:!h-11");
+  });
+
+  test("the segmented toggle, the account menu and the small hit areas reach 44px below lg", () => {
+    for (const active of [true, false]) {
+      const classes = segmentedToggleButtonClass(active).split(/\s+/);
+      expect(classes).toContain("h-8");
+      expect(classes).toContain("max-lg:min-h-11");
+      expect(classes).toContain("max-lg:min-w-11");
+    }
+
+    const hit = touchHitArea.split(/\s+/);
+    expect(hit).toContain("before:size-11");
+    expect(hit).toContain("lg:before:hidden");
+
+    const read = (path: string) =>
+      readFileSync(join(import.meta.dir, "..", "..", path), "utf8");
+    expect(read("components/ui/switch.tsx")).toContain("touchHitArea");
+    expect(read("components/ui/radio-group.tsx")).toContain("touchHitArea");
+    expect(read("features/dashboard/components/AccountMenu.tsx")).toContain(
+      "max-lg:min-h-11",
+    );
+    expect(read("components/ui/sheet.tsx")).toContain("size-11");
+    expect(read("components/ui/dropdown-menu.tsx")).toContain("lg:min-h-0");
   });
 
   test("the dialog close is a 44px box below lg and 28px from lg up", () => {

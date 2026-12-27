@@ -545,7 +545,7 @@ export function CreditCardsPage() {
                             <DropdownMenuTrigger asChild>
                               <button
                                 type="button"
-                                className="-mr-1.5 -mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-sm text-current opacity-80 transition hover:bg-white/15 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                                className="-mr-1.5 -mt-1.5 flex size-8 shrink-0 max-lg:size-11 items-center justify-center rounded-sm text-current opacity-80 transition hover:bg-white/15 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                                 aria-label="Card actions"
                               >
                                 <MoreHorizontal className="size-4" />
