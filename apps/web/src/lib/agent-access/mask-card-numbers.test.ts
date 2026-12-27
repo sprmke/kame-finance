@@ -8,6 +8,7 @@ test("masks a full card number in every common layout", () => {
     ["4111 1111 1111 1234", "•••• 1234"],
     ["4111-1111-1111-1234", "•••• 1234"],
     ["3711 111111 11234", "•••• 1234"],
+    ["3056 930902 1234", "•••• 1234"],
   ] as const) {
     expect(maskCardNumbers(text)).toBe(masked);
   }
