@@ -564,6 +564,45 @@ export const soaPeriodService = {
     return created!;
   },
 
+  /** The period that shows this month, created with the default settings when there is none. */
+  async ensurePeriodForMonth(
+    userId: string,
+    { month, year }: { month: number; year: number },
+  ): Promise<string> {
+    const find = async () => {
+      const periods = await db.query.soaPeriods.findMany({
+        where: eq(soaPeriods.userId, userId),
+        orderBy: [desc(soaPeriods.createdAt)],
+      });
+      const covering = periods.filter((p) =>
+        isMonthInRange(
+          month,
+          year,
+          p.fromMonth,
+          p.fromYear,
+          p.toMonth,
+          p.toYear,
+        ),
+      );
+      return (covering.find((p) => p.mode === "single") ?? covering[0])?.id;
+    };
+
+    const existing = await find();
+    if (existing) return existing;
+    await db
+      .insert(soaPeriods)
+      .values({
+        userId,
+        fromMonth: month,
+        fromYear: year,
+        toMonth: month,
+        toYear: year,
+        lastRunAt: new Date(),
+      })
+      .onConflictDoNothing();
+    return (await find())!;
+  },
+
   async updatePeriod(
     userId: string,
     periodId: string,

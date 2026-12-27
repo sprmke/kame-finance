@@ -27,11 +27,13 @@ const nextConfig: NextConfig = {
   ],
   outputFileTracingIncludes: {
     "/api/trpc/[trpc]": nativeTraceGlobs,
+    "/api/agent/[...path]": nativeTraceGlobs,
     "/api/soa/pdf": nativeTraceGlobs,
     "/api/health/engines": nativeTraceGlobs,
   },
   outputFileTracingExcludes: {
     "/api/trpc/[trpc]": traceExcludeGlobs,
+    "/api/agent/[...path]": traceExcludeGlobs,
     "/api/soa/pdf": traceExcludeGlobs,
     "/api/health/engines": traceExcludeGlobs,
   },

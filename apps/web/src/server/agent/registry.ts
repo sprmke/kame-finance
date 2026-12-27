@@ -9,6 +9,7 @@ import {
   parseAutomationRunResult,
 } from "@/lib/automation-run-summary";
 import { todayYmdInTimezone } from "@/lib/soa/calendar-dates";
+import { BANK_ISSUERS } from "@/lib/db/schema/credit-cards";
 import { soaPeriodMonthKey } from "@/lib/soa/period";
 import { cardIdInput } from "@/server/routers/credit-cards";
 import { overviewStatsInput } from "@/server/routers/overview";
@@ -25,11 +26,13 @@ import { soaPeriodService } from "@/server/services/soa-period.service";
 import { transactionCategoryService } from "@/server/services/transaction-category.service";
 
 import {
+  fileInput,
   NO_INPUT,
   readOperation,
   writeOperation,
   type AgentOperation,
 } from "./operation";
+import { ingestStatement, statementSearches } from "./statements";
 import { agentSummary } from "./summary";
 import {
   cardView,
@@ -40,6 +43,11 @@ import {
   text,
   transactionView,
 } from "./views";
+
+const statementMonthInput = z.object({
+  month: z.number().int().min(1).max(12),
+  year: z.number().int().min(2000).max(2100),
+});
 
 type RunRow = {
   id: string;
@@ -235,6 +243,28 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
         }
       );
     },
+  }),
+  readOperation({
+    id: "soa.searches",
+    title: "Gmail searches that find a month's statements",
+    path: "/api/agent/soa/searches",
+    schema: statementMonthInput,
+    run: statementSearches,
+  }),
+  writeOperation({
+    id: "soa.ingest",
+    title: "Save a statement PDF from an email",
+    path: "/api/agent/soa/ingest",
+    risk: "low",
+    in: "form",
+    schema: statementMonthInput.extend({
+      file: fileInput,
+      gmail_message_id: z.string().trim().min(1).max(128),
+      attachment_name: z.string().trim().min(1).max(255),
+      email_subject: z.string().max(200).optional(),
+      issuer: z.enum(BANK_ISSUERS),
+    }),
+    run: ingestStatement,
   }),
   readOperation({
     id: "categories.list",

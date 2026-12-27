@@ -66,6 +66,7 @@ function readUrl(id: string, seed: Seed): string {
     "overview.stats": "grain=month&year=2026&month=3",
     "statements.list": `periodId=${seed.periodId}`,
     "statements.get": `periodId=${seed.periodId}&statementId=${seed.statementId}`,
+    "soa.searches": "month=3&year=2026",
     "automations.runs": `jobId=${seed.jobId}`,
   };
   const operation = AGENT_OPERATIONS.find((op) => op.id === id)!;
