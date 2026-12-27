@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 
 import { agentTokenFromHeader } from "@/lib/agent-access/token";
+import { MANUAL_SOA_MAX_BYTES } from "@/lib/files/sniff-upload";
 import { runReadOnly } from "@/server/lib/request-cache";
 import {
   agentTokenService,
@@ -13,6 +14,8 @@ import {
 import { describeInput, readInput, type AgentOperation } from "./operation";
 import { AGENT_OPERATIONS } from "./registry";
 
+/** The largest statement file, plus room for the other form fields. */
+const MAX_BODY_BYTES = MANUAL_SOA_MAX_BYTES + 1024 * 1024;
 const MANIFEST_PATH = "/api/agent/manifest";
 
 function json(body: unknown, status = 200, headers: HeadersInit = {}) {
@@ -51,6 +54,9 @@ async function runOperation(
 ): Promise<Response> {
   if (!caller.scopes.includes(operation.access)) {
     return refuse(403, "read_only_token", "This token can only read.");
+  }
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
+    return refuse(413, "too_large", "The request is too large.");
   }
   const input = await readInput(operation, request);
   if (!input.success) {
@@ -123,10 +129,22 @@ export async function handleAgentRequest(request: Request): Promise<Response> {
     return runOperation(operation, caller, request);
   }
 
-  const eventId = await agentTokenService.startWriteEvent(caller, {
-    operation: operation.id,
-    path: operation.path,
-  });
+  const eventId = await agentTokenService
+    .startWriteEvent(caller, { operation: operation.id, path: operation.path })
+    .catch((error: unknown) => {
+      console.error(
+        `[agent] ${operation.id} not recorded, so not run`,
+        error instanceof Error ? error.name : typeof error,
+      );
+      return null;
+    });
+  if (!eventId) {
+    return refuse(
+      500,
+      "internal_error",
+      "Something went wrong. Nothing changed.",
+    );
+  }
   const response = await runOperation(operation, caller, request);
   // The change is made by now, so a failure here must not read as a failed write.
   await agentTokenService

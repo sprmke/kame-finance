@@ -1,4 +1,12 @@
-import { beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
+import {
+  beforeAll,
+  describe,
+  expect,
+  mock,
+  setSystemTime,
+  spyOn,
+  test,
+} from "bun:test";
 import { and, desc, eq, getTableName } from "drizzle-orm";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,6 +25,7 @@ import {
   transactionCategoryRules,
   userTransactionCategories,
 } from "@/lib/db/schema";
+import { encryptSecret } from "@/lib/utils/encryption";
 import { SECRETS, seedFinanceUser } from "@/test/seed-finance";
 import { setUpTestDatabase } from "@/test/test-db";
 
@@ -76,6 +85,7 @@ function readUrl(id: string, seed: Seed): string {
     "overview.stats": "grain=month&year=2026&month=3",
     "statements.list": `periodId=${seed.periodId}`,
     "statements.get": `periodId=${seed.periodId}&statementId=${seed.statementId}`,
+    "soa.searches": "month=3&year=2026",
     "automations.runs": `jobId=${seed.jobId}`,
   };
   const operation = AGENT_OPERATIONS.find((op) => op.id === id)!;
@@ -213,6 +223,26 @@ describe("what a token can reach", () => {
   test("no listed operation touches tokens, secrets or bulk deletes", () => {
     const ids = AGENT_OPERATIONS.map((op) => op.id).join(" ");
     expect(ids).not.toMatch(/token|key|integration|google|clear|delete/i);
+  });
+
+  test("a token lasts 30 to 365 days", async () => {
+    const caller = appRouter.createCaller({
+      session: { user: { id: mine.userId }, expires: "" },
+    });
+    for (const [expiresInDays, allowed] of [
+      [29, false],
+      [30, true],
+      [365, true],
+      [366, false],
+    ] as const) {
+      const made = await caller.agentTokens
+        .create({ name: "Days", access: "read", expiresInDays })
+        .then(
+          () => true,
+          () => false,
+        );
+      expect([expiresInDays, made]).toEqual([expiresInDays, allowed]);
+    }
   });
 
   test("the token does not sign anyone in to tRPC", async () => {
@@ -425,6 +455,66 @@ describe("reads", () => {
     expect((await runs.json()).runs).toEqual([]);
   });
 
+  test("an old duplicate of a statement is not counted twice, and stays stored", async () => {
+    const seed = await seedFinanceUser(db, `twice-${run}@example.test`);
+    const { token } = await newToken("read", seed.userId);
+    const stored = () =>
+      db.query.soaStatements.findMany({
+        where: eq(soaStatements.userId, seed.userId),
+      });
+    const { id: _id, ...first } = (await stored())[0]!;
+    await db.insert(soaStatements).values({
+      ...first,
+      createdAt: new Date(first.createdAt.getTime() - 1000),
+    });
+    const list = await (
+      await call(readUrl("statements.list", seed), { token })
+    ).json();
+    expect(
+      list.statements.map((statement: { id: string }) => statement.id),
+    ).toEqual([seed.statementId]);
+    const { periods } = await (
+      await call("ops/statements.periods", { token })
+    ).json();
+    expect(periods[0]).toMatchObject({ statements: 1, cards: 1 });
+    expect(await stored()).toHaveLength(2);
+  });
+
+  test("a missing statement follows the date in Manila, not the server's", async () => {
+    const seed = await seedFinanceUser(db, `manila-${run}@example.test`);
+    const { token } = await newToken("read", seed.userId);
+    await db.insert(creditCards).values({
+      userId: seed.userId,
+      issuer: "rcbc",
+      last4: "5555",
+      label: "Early card",
+      pdfPasswordEncrypted: encryptSecret("x"),
+      statementDay: 1,
+      dueDay: 20,
+    });
+    await db.insert(soaStatements).values({
+      userId: seed.userId,
+      statementMonth: 4,
+      statementYear: 2026,
+      bankLabel: "RCBC",
+      issuerId: "rcbc",
+      cardLast4: "5555",
+      dueDateYmd: "2026-04-20",
+    });
+    // 00:30 on May 1 in Manila, still April 30 in UTC.
+    setSystemTime(new Date("2026-04-30T16:30:00Z"));
+    try {
+      const body = await (await call("summary", { token })).json();
+      expect(body.missing_statements).toContainEqual({
+        card_label: "Early card",
+        last4: "5555",
+        month: "2026-05",
+      });
+    } finally {
+      setSystemTime();
+    }
+  });
+
   test("the summary has near and overdue dues, and says when Google needs a sign-in", async () => {
     const response = await call("summary", { token: readToken });
     const body = await response.json();
@@ -522,7 +612,38 @@ describe("writes", () => {
     expect(response.status).toBe(200);
   });
 
-  test("mark unpaid clears the payment and keeps its receipt", async () => {
+  test("a write that cannot be recorded first is not made, and says so in JSON", async () => {
+    const start = spyOn(
+      agentTokenService,
+      "startWriteEvent",
+    ).mockRejectedValueOnce(new Error("database went away"));
+    const before = await db.query.dueEntries.findFirst({
+      where: eq(dueEntries.id, mine.overdueId),
+    });
+    const response = await call("ops/dues.mark_unpaid", {
+      token: writeToken,
+      body: { dueEntryId: mine.overdueId },
+    });
+    start.mockRestore();
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ code: "internal_error" });
+    expect(
+      await db.query.dueEntries.findFirst({
+        where: eq(dueEntries.id, mine.overdueId),
+      }),
+    ).toEqual(before);
+  });
+
+  test("mark unpaid clears the payment and keeps its receipt, which no longer counts for it", async () => {
+    const [receipt] = await db
+      .update(receipts)
+      .set({ paymentStatus: "marked_paid" })
+      .where(eq(receipts.userId, mine.userId))
+      .returning();
+    await db
+      .update(dueEntries)
+      .set({ receiptId: receipt!.id })
+      .where(eq(dueEntries.id, mine.overdueId));
     const response = await call("ops/dues.mark_unpaid", {
       token: writeToken,
       body: { dueEntryId: mine.overdueId },
@@ -531,11 +652,13 @@ describe("writes", () => {
     const due = await db.query.dueEntries.findFirst({
       where: eq(dueEntries.id, mine.overdueId),
     });
-    expect(due!.paidAt).toBeNull();
+    expect([due!.paidAt, due!.receiptId]).toEqual([null, null]);
     const kept = await db.query.receipts.findMany({
       where: eq(receipts.userId, mine.userId),
     });
-    expect(kept.map((receipt) => receipt.dueEntryId)).toEqual([mine.overdueId]);
+    expect(
+      kept.map((row) => [row.id, row.dueEntryId, row.paymentStatus]),
+    ).toEqual([[receipt!.id, null, "pending"]]);
   });
 
   test("another user's due entry and transaction are not found, untouched, and recorded", async () => {

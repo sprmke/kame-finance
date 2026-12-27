@@ -5,7 +5,10 @@ import { db } from "@/lib/db";
 import { dueEntries } from "@/lib/db/schema";
 import { DueActionProgressReporter } from "./due-action-progress.service";
 import { markPaidService } from "./mark-paid.service";
-import { deleteReceiptsForDueEntry } from "./receipt-cleanup.service";
+import {
+  deleteReceiptsForDueEntry,
+  releaseReceiptsForDueEntry,
+} from "./receipt-cleanup.service";
 
 export const dueEntryService = {
   async markPaid(userId: string, dueEntryId: string, processId?: string) {
@@ -125,6 +128,7 @@ export const dueEntryService = {
       await reporter?.completeStep("mark");
       await reporter?.activate("receipt", "Removing payment receipt");
 
+      if (keepReceipts) await releaseReceiptsForDueEntry(userId, result.entry);
       const receiptsRemoved = keepReceipts
         ? 0
         : await deleteReceiptsForDueEntry(userId, result.entry);

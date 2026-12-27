@@ -1,3 +1,4 @@
+import { relations } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -5,8 +6,10 @@ import {
   integer,
   timestamp,
   index,
+  unique,
 } from "drizzle-orm/pg-core";
 
+import { soaStatements } from "./credit-cards";
 import { users } from "./users";
 
 /** One user's access tokens for their own AI agent. Only the hash is stored. */
@@ -60,3 +63,47 @@ export const agentWriteEvents = pgTable(
     index("agent_write_events_token_idx").on(table.tokenId),
   ],
 ).enableRLS();
+
+/**
+ * One row per statement file an agent has sent, so the same mail is saved once.
+ * The unique key also settles two requests that arrive together.
+ */
+export const agentSoaIngests = pgTable(
+  "agent_soa_ingests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    gmailMessageId: varchar("gmail_message_id", { length: 128 }).notNull(),
+    /** SHA-256 hex of the file. */
+    contentHash: varchar("content_hash", { length: 64 }).notNull(),
+    /** Changes with every attempt, so only the attempt that holds the row can finish it. */
+    claimId: uuid("claim_id").notNull(),
+    claimedAt: timestamp("claimed_at").notNull().defaultNow(),
+    /** Null while the attempt runs. */
+    savedAt: timestamp("saved_at"),
+    /** Null again when the statement is deleted, and then the file can be sent again. */
+    statementId: uuid("statement_id").references(() => soaStatements.id, {
+      onDelete: "set null",
+    }),
+  },
+  (table) => [
+    unique("agent_soa_ingests_file_unique").on(
+      table.userId,
+      table.gmailMessageId,
+      table.contentHash,
+    ),
+    index("agent_soa_ingests_statement_idx").on(table.statementId),
+  ],
+).enableRLS();
+
+export const agentSoaIngestsRelations = relations(
+  agentSoaIngests,
+  ({ one }) => ({
+    statement: one(soaStatements, {
+      fields: [agentSoaIngests.statementId],
+      references: [soaStatements.id],
+    }),
+  }),
+);

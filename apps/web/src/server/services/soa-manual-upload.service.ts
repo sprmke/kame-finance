@@ -22,6 +22,7 @@ import {
   parseSoaCalendarDate,
   type CalendarMonth,
 } from "@/lib/soa/calendar-month";
+import { last4FromSubjectEndingPattern } from "@/lib/soa/card-last4-from-text";
 import {
   bankLabelForIssuer,
   detectIssuerFromSoaText,
@@ -72,7 +73,7 @@ import { invalidateSoaStatementRows } from "./user-rows.service";
 const CARD_UNKNOWN_MESSAGE =
   "Could not detect which card this statement belongs to.";
 
-function credentialsFromPipeline(
+export function credentialsFromPipeline(
   cards: Awaited<ReturnType<typeof creditCardService.listForSoaPipeline>>,
 ): CardCredential[] {
   return cards.map((c) => ({
@@ -159,7 +160,7 @@ function rowFromAi(
   };
 }
 
-function finalizeRow(row: SoaRow, cards: CardCredential[]): SoaRow {
+export function finalizeRow(row: SoaRow, cards: CardCredential[]): SoaRow {
   const dated = {
     ...row,
     statementDate: normalizeSoaDisplayDate(row.statementDate),
@@ -244,7 +245,7 @@ async function loadPeriodIssuerSlots(
 }
 
 /** Drop a blank/mistaken duplicate row left behind when upload remapped last-4. */
-async function dropRemappedDuplicateStatement(
+export async function dropRemappedDuplicateStatement(
   userId: string,
   issuerId: string,
   orphanLast4: string,
@@ -373,6 +374,295 @@ async function firstPdfPagePng(
   return null;
 }
 
+type StatementReadInput = {
+  storagePath: string;
+  fileName: string;
+  mimeType?: string;
+  messageId: string;
+  /** Subject of the mail the file came with. It can name the card. */
+  emailSubject?: string;
+  /**
+   * Never fall back to the only card at the bank. The text, the subject or a
+   * password that one card alone uses must name it. AI is given the list of cards,
+   * so its last 4 counts only when the text or the subject has those digits.
+   */
+  needsCardProof?: boolean;
+  cards: CardCredential[];
+  periodSlots: PeriodIssuerSlot[];
+};
+
+type StatementReadResult =
+  | {
+      status: "read";
+      row: SoaRow;
+      usedAi: boolean;
+      isPdf: boolean;
+      localPath: string;
+      unlockPassword: string;
+      printedLast4: string;
+    }
+  | {
+      status: "error";
+      fileName: string;
+      unknownCard?: boolean;
+      message: string;
+    };
+
+/** The four digits end a number in the text, and are not part of an amount. */
+function textHasLast4(text: string, last4: string): boolean {
+  return new RegExp(`${last4}(?![.,]?\\d)`).test(text);
+}
+
+/** Unlock and parse a statement and work out its card. Saves nothing. */
+export async function readStatementFile(
+  userId: string,
+  input: StatementReadInput,
+): Promise<StatementReadResult> {
+  const { fileName, messageId, cards: credentials, periodSlots } = input;
+  const knownForAi = credentials.map((c) => ({
+    issuer: c.issuer,
+    last4: c.last4,
+    label: c.label,
+  }));
+  let usedAi = false;
+  let row: SoaRow;
+  let unlockPassword = "";
+  let printedLast4 = "";
+
+  try {
+    const localPath = await storageService.resolveLocalPath(
+      input.storagePath,
+    );
+    const bytes = await readFile(localPath);
+    const mime =
+      resolveAllowedUploadMime(bytes, fileName, input.mimeType) ?? "";
+    const isImage = isImageMime(mime);
+    const isPdf = isPdfMime(mime);
+
+    if (isImage && !isPdf) {
+      const ai = await soaAiExtractService.extractFromImage(
+        userId,
+        bytes,
+        mime,
+        knownForAi,
+      );
+      if (!ai) {
+        return {
+          status: "error",
+          fileName,
+          message:
+            "Could not read this image. Add AI keys in Settings or upload a PDF.",
+        };
+      }
+      usedAi = true;
+      const identity = resolveManualUploadIdentity({
+        text: `${ai.issuerId ?? ""} ${ai.cardLast4 ?? ""} ${ai.statementDate ?? ""}`,
+        cards: credentials,
+        unlockLast4: "",
+        ai,
+        periodSlots,
+      });
+      if (!identity.issuerId || !identity.last4) {
+        return {
+          status: "error",
+          fileName,
+          unknownCard: true,
+          message: CARD_UNKNOWN_MESSAGE,
+        };
+      }
+      printedLast4 = identity.detectedLast4;
+      row = rowFromAi(
+        ai,
+        fileName,
+        messageId,
+        identity.issuerId,
+        identity.last4,
+      );
+    } else if (isPdf) {
+      const extracted = await extractPdfText(localPath, credentials);
+      unlockPassword = extracted.password;
+      const identityText = [
+        pickIdentityText(extracted.text, extracted.rawText),
+        input.emailSubject,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const unlockNamesCard =
+        !input.needsCardProof ||
+        credentials.filter((c) => c.password === extracted.password).length ===
+          1;
+      const subjectLast4 = last4FromSubjectEndingPattern(
+        input.emailSubject ?? "",
+        credentials,
+      );
+      const identify = (answer: SoaAiExtractResult | null) => {
+        const ai =
+          input.needsCardProof &&
+          answer?.cardLast4 &&
+          !textHasLast4(identityText, answer.cardLast4)
+            ? { ...answer, cardLast4: null }
+            : answer;
+        const found = resolveManualUploadIdentity({
+          text: identityText,
+          cards: credentials,
+          unlockLast4:
+            subjectLast4 ?? (unlockNamesCard ? extracted.unlockLast4 : ""),
+          ai,
+          periodSlots,
+        });
+        const guessed = found.last4 !== found.detectedLast4;
+        return input.needsCardProof && guessed
+          ? { ...found, last4: "" }
+          : found;
+      };
+      let ai: SoaAiExtractResult | null = null;
+      if (!assessSoaTextQuality(extracted.text).looksUsable) {
+        ai = await soaAiExtractService.extractFromText(
+          userId,
+          extracted.text,
+          knownForAi,
+        );
+        if (ai) usedAi = true;
+      }
+
+      let identity = identify(ai);
+
+      if (!identity.issuerId || !identity.last4) {
+        if (!ai) {
+          ai = await soaAiExtractService.extractFromText(
+            userId,
+            extracted.text,
+            knownForAi,
+          );
+          if (ai) usedAi = true;
+        }
+        identity = identify(ai);
+      }
+
+      if (!identity.issuerId || !identity.last4) {
+        const page = await firstPdfPagePng(localPath, extracted.password);
+        if (page) {
+          const vision = await soaAiExtractService.extractFromImage(
+            userId,
+            page,
+            "image/png",
+            knownForAi,
+          );
+          if (vision) {
+            usedAi = true;
+            ai = vision;
+            identity = identify(ai);
+          }
+        }
+      }
+
+      if (!identity.issuerId || !identity.last4) {
+        return {
+          status: "error",
+          fileName,
+          unknownCard: true,
+          message: CARD_UNKNOWN_MESSAGE,
+        };
+      }
+      printedLast4 = identity.detectedLast4;
+
+      const txnText = await maybeRcbcGeometry(
+        localPath,
+        extracted.password,
+        identity.issuerId,
+        extracted.text,
+      );
+      row = parseSoaText(
+        bankLabelForIssuer(identity.issuerId),
+        identity.issuerId,
+        identity.last4,
+        input.emailSubject ?? "Manual upload",
+        messageId,
+        fileName,
+        extracted.text,
+        { usedOcr: extracted.usedOcr, ocrAttempted: extracted.ocrAttempted },
+      );
+      row.transactions = extractTransactions(identity.issuerId, txnText);
+      if (extracted.usedOcr) {
+        const rawTxns = extractTransactions(
+          identity.issuerId,
+          extracted.rawText,
+        );
+        if (rawTxns.length > row.transactions.length) {
+          row.transactions = rawTxns;
+        }
+      }
+      row = mergeAiIntoSoaRow(row, ai);
+
+      if (soaRowNeedsAiFill(row) && !ai) {
+        const fill = await soaAiExtractService.extractFromText(
+          userId,
+          extracted.text,
+          knownForAi,
+        );
+        if (fill) {
+          usedAi = true;
+          row = mergeAiIntoSoaRow(row, fill);
+          const filledIdentity = identify(fill);
+          if (filledIdentity.issuerId && filledIdentity.last4) {
+            row.issuerId = filledIdentity.issuerId;
+            row.bankLabel = bankLabelForIssuer(filledIdentity.issuerId);
+            row.cardLast4 = filledIdentity.last4;
+          }
+        }
+      }
+    } else {
+      return {
+        status: "error",
+        fileName,
+        message: "Upload a PDF or image of the statement.",
+      };
+    }
+    return {
+      status: "read",
+      row,
+      usedAi,
+      isPdf,
+      localPath,
+      unlockPassword,
+      printedLast4,
+    };
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    const message =
+      error instanceof Error ? error.message : "Could not read the file.";
+    if (/password/i.test(message)) {
+      return {
+        status: "error",
+        fileName,
+        message: "Could not open this PDF. Check the card PDF password.",
+      };
+    }
+    return { status: "error", fileName, message: "Could not read the file." };
+  }
+}
+
+/** Store the unlocked copy. Null when the file cannot be unlocked or stored. */
+export async function storeUnlockedPdf(
+  userId: string,
+  fileName: string,
+  localPath: string,
+  password: string,
+): Promise<string | null> {
+  try {
+    const unlocked = await decryptPdfFile(localPath, password);
+    return await storageService.uploadPrivate(
+      userId,
+      `unlocked-${fileName.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
+      unlocked,
+      "application/pdf",
+      "soa",
+    );
+  } catch {
+    return null;
+  }
+}
+
 export const soaManualUploadService = {
   async process(
     userId: string,
@@ -405,236 +695,31 @@ export const soaManualUploadService = {
 
     let cards = await creditCardService.listForSoaPipeline(userId);
     let credentials = credentialsFromPipeline(cards);
-    const knownForAi = cards.map((c) => ({
-      issuer: c.issuer,
-      last4: c.last4,
-      label: c.label,
-    }));
     const periodSlots = await loadPeriodIssuerSlots(userId, periodMonths);
 
     const messageId = `manual:${randomUUID()}`;
-    let usedAi = false;
-    let row: SoaRow | null = null;
-    let persistStoragePath = input.storagePath;
-    let unlockPassword = "";
-    let cardCreated = false;
-    let printedLast4 = "";
-
-    try {
-      const localPath = await storageService.resolveLocalPath(
-        input.storagePath,
-      );
-      const bytes = await readFile(localPath);
-      const mime =
-        resolveAllowedUploadMime(bytes, fileName, input.mimeType) ?? "";
-      const isImage = isImageMime(mime);
-      const isPdf = isPdfMime(mime);
-
-      if (isImage && !isPdf) {
-        const ai = await soaAiExtractService.extractFromImage(
+    const read = await readStatementFile(userId, {
+      storagePath: input.storagePath,
+      fileName,
+      mimeType: input.mimeType,
+      messageId,
+      cards: credentials,
+      periodSlots,
+    });
+    if (read.status === "error") {
+      return { status: "error", fileName, message: read.message };
+    }
+    const { usedAi, unlockPassword, printedLast4 } = read;
+    let { row } = read;
+    const persistStoragePath =
+      (read.isPdf &&
+        (await storeUnlockedPdf(
           userId,
-          bytes,
-          mime,
-          knownForAi,
-        );
-        if (!ai) {
-          return {
-            status: "error",
-            fileName,
-            message:
-              "Could not read this image. Add AI keys in Settings or upload a PDF.",
-          };
-        }
-        usedAi = true;
-        const identity = resolveManualUploadIdentity({
-          text: `${ai.issuerId ?? ""} ${ai.cardLast4 ?? ""} ${ai.statementDate ?? ""}`,
-          cards: credentials,
-          unlockLast4: "",
-          ai,
-          periodSlots,
-        });
-        if (!identity.issuerId || !identity.last4) {
-          return {
-            status: "error",
-            fileName,
-            message: CARD_UNKNOWN_MESSAGE,
-          };
-        }
-        printedLast4 = identity.detectedLast4;
-        row = rowFromAi(
-          ai,
           fileName,
-          messageId,
-          identity.issuerId,
-          identity.last4,
-        );
-      } else if (isPdf) {
-        const extracted = await extractPdfText(localPath, credentials);
-        unlockPassword = extracted.password;
-        const identityText = pickIdentityText(
-          extracted.text,
-          extracted.rawText,
-        );
-        let ai: SoaAiExtractResult | null = null;
-        if (!assessSoaTextQuality(extracted.text).looksUsable) {
-          ai = await soaAiExtractService.extractFromText(
-            userId,
-            extracted.text,
-            knownForAi,
-          );
-          if (ai) usedAi = true;
-        }
-
-        let identity = resolveManualUploadIdentity({
-          text: identityText,
-          cards: credentials,
-          unlockLast4: extracted.unlockLast4,
-          ai,
-          periodSlots,
-        });
-
-        if (!identity.issuerId || !identity.last4) {
-          if (!ai) {
-            ai = await soaAiExtractService.extractFromText(
-              userId,
-              extracted.text,
-              knownForAi,
-            );
-            if (ai) usedAi = true;
-          }
-          identity = resolveManualUploadIdentity({
-            text: identityText,
-            cards: credentials,
-            unlockLast4: extracted.unlockLast4,
-            ai,
-            periodSlots,
-          });
-        }
-
-        if (!identity.issuerId || !identity.last4) {
-          const page = await firstPdfPagePng(localPath, extracted.password);
-          if (page) {
-            const vision = await soaAiExtractService.extractFromImage(
-              userId,
-              page,
-              "image/png",
-              knownForAi,
-            );
-            if (vision) {
-              usedAi = true;
-              ai = vision;
-              identity = resolveManualUploadIdentity({
-                text: identityText,
-                cards: credentials,
-                unlockLast4: extracted.unlockLast4,
-                ai,
-                periodSlots,
-              });
-            }
-          }
-        }
-
-        if (!identity.issuerId || !identity.last4) {
-          return {
-            status: "error",
-            fileName,
-            message: CARD_UNKNOWN_MESSAGE,
-          };
-        }
-        printedLast4 = identity.detectedLast4;
-
-        const txnText = await maybeRcbcGeometry(
-          localPath,
-          extracted.password,
-          identity.issuerId,
-          extracted.text,
-        );
-        row = parseSoaText(
-          bankLabelForIssuer(identity.issuerId),
-          identity.issuerId,
-          identity.last4,
-          "Manual upload",
-          messageId,
-          fileName,
-          extracted.text,
-          { usedOcr: extracted.usedOcr, ocrAttempted: extracted.ocrAttempted },
-        );
-        row.transactions = extractTransactions(identity.issuerId, txnText);
-        if (extracted.usedOcr) {
-          const rawTxns = extractTransactions(
-            identity.issuerId,
-            extracted.rawText,
-          );
-          if (rawTxns.length > row.transactions.length) {
-            row.transactions = rawTxns;
-          }
-        }
-        row = mergeAiIntoSoaRow(row, ai);
-
-        if (soaRowNeedsAiFill(row) && !ai) {
-          const fill = await soaAiExtractService.extractFromText(
-            userId,
-            extracted.text,
-            knownForAi,
-          );
-          if (fill) {
-            usedAi = true;
-            row = mergeAiIntoSoaRow(row, fill);
-            const filledIdentity = resolveManualUploadIdentity({
-              text: identityText,
-              cards: credentials,
-              unlockLast4: extracted.unlockLast4,
-              ai: fill,
-              periodSlots,
-            });
-            if (filledIdentity.issuerId && filledIdentity.last4) {
-              row.issuerId = filledIdentity.issuerId;
-              row.bankLabel = bankLabelForIssuer(filledIdentity.issuerId);
-              row.cardLast4 = filledIdentity.last4;
-            }
-          }
-        }
-
-        try {
-          const unlocked = await decryptPdfFile(localPath, extracted.password);
-          persistStoragePath = await storageService.uploadPrivate(
-            userId,
-            `unlocked-${fileName.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
-            unlocked,
-            "application/pdf",
-            "soa",
-          );
-        } catch {
-          persistStoragePath = input.storagePath;
-        }
-      } else {
-        return {
-          status: "error",
-          fileName,
-          message: "Upload a PDF or image of the statement.",
-        };
-      }
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
-      const message =
-        error instanceof Error ? error.message : "Could not read the file.";
-      if (/password/i.test(message)) {
-        return {
-          status: "error",
-          fileName,
-          message: "Could not open this PDF. Check the card PDF password.",
-        };
-      }
-      return { status: "error", fileName, message: "Could not read the file." };
-    }
-
-    if (!row) {
-      return {
-        status: "error",
-        fileName,
-        message: "Could not parse this file.",
-      };
-    }
+          read.localPath,
+          unlockPassword,
+        ))) ||
+      input.storagePath;
 
     const ensured = await ensureDetectedCard(
       userId,
@@ -643,7 +728,7 @@ export const soaManualUploadService = {
       row,
       unlockPassword,
     );
-    cardCreated = ensured.created || ensured.restored;
+    const cardCreated = ensured.created || ensured.restored;
 
     cards = await creditCardService.listForSoaPipeline(userId);
     credentials = credentialsFromPipeline(cards);

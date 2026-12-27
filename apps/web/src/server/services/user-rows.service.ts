@@ -4,9 +4,11 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { creditCards, dueEntries, soaStatements } from "@/lib/db/schema";
+import { pickCanonicalSoaStatements } from "@/lib/soa/statement-identity";
 import {
   cachedPerRequest,
   invalidateRequestCache,
+  isReadOnlyRequest,
 } from "@/server/lib/request-cache";
 
 /**
@@ -36,11 +38,20 @@ export const loadDueEntryRows = cachedPerRequest(
 
 export const loadSoaStatementRows = cachedPerRequest(
   SOA_STATEMENT_ROWS,
-  (userId: string) =>
-    db.query.soaStatements.findMany({
-      where: eq(soaStatements.userId, userId),
-    }),
+  async (userId: string) =>
+    withoutDuplicateStatements(
+      await db.query.soaStatements.findMany({
+        where: eq(soaStatements.userId, userId),
+      }),
+    ),
 );
+
+/** The app deletes old duplicates when it reads; a read-only request leaves them out instead. */
+export function withoutDuplicateStatements<
+  T extends Parameters<typeof pickCanonicalSoaStatements>[0][number],
+>(rows: T[]): T[] {
+  return isReadOnlyRequest() ? pickCanonicalSoaStatements(rows).keep : rows;
+}
 
 export const loadCreditCardRows = cachedPerRequest(
   CREDIT_CARD_ROWS,

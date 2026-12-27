@@ -6,7 +6,7 @@ import {
   inferStatementDayFromStatementDates,
   isCardMissingCurrentSoa,
 } from "@/lib/credit-cards/billing-cycle";
-import { todayYmdLocal } from "@/lib/reminders/reminder-status";
+import { todayYmdInTimezone } from "@/lib/soa/calendar-dates";
 import { db } from "@/lib/db";
 import {
   BANK_ISSUERS,
@@ -239,7 +239,7 @@ export const creditCardService = {
       ]),
     );
 
-    const asOfYmd = todayYmdLocal();
+    const asOfYmd = todayYmdInTimezone("Asia/Manila");
     return cards.map((card) => {
       const stripped = stripEncryptedPassword(card);
       const resolvedAccountId =

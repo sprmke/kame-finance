@@ -71,6 +71,7 @@
 | `POST /api/receipts/upload`          | Receipt file upload (Supabase or local)                                                                                                                                                                                                      | Implemented |
 | `GET /api/receipts/file`             | Stream receipt image/PDF for authenticated user (`receiptId`)                                                                                                                                                                                | Implemented |
 | `/api/agent/*` | Agent access (`Authorization: Bearer kame_agt_...`). `GET /api/agent/manifest` lists what the token may call; `GET /api/agent/summary`; everything else is `/api/agent/ops/<operation id>` from `server/agent/registry.ts`. Not in the registry means 403 | Implemented |
+| `GET /api/agent/soa/searches`, `POST /api/agent/soa/ingest` | Agent access: the Gmail searches for a month, and saving one statement PDF from a mail (multipart). In the same registry as the rest of `/api/agent/*` | Implemented |
 
 ## Database (Drizzle)
 
@@ -91,6 +92,7 @@
 | `activity_logs`                      | Audit trail                                                                                                                                                                                                                                                                                                                                                      |
 | `agent_tokens` | Agent access tokens: SHA-256 hash and display prefix only, scopes `read` or `read write`, expiry, revoke time, per-minute request count |
 | `agent_write_events` | One row per write made with an agent token: token, operation, path, status, time. Never the request body |
+| `agent_soa_ingests` | One row per statement file sent by an agent, unique on user, Gmail message id and file hash, so a mail is saved once |
 
 ## Services (server)
 
@@ -119,6 +121,7 @@
 | `migration-status.service.ts`   | Compares the bundled migrations journal with applied rows for `/api/health`                                                                                                                                                                   |
 | `user-rows.service.ts`          | Per-request loaders for the user-scoped row sets most reads share (`due_entries`, `soa_statements`, `credit_cards`) plus their invalidate helpers                                                                                             |
 | `agent-token.service.ts` | Create, list, revoke and check agent tokens, count requests per minute, record writes |
+| `agent-soa-ingest.service.ts` | Gmail searches for a month (`lib/soa/gmail-searches.ts`, shared with the SOA run) and one-time saving of a statement PDF for a known card |
 
 SOA pipeline lives in **`src/lib/soa/`** (Gmail fetch, bank parsers, summary PDF, `calendar-sync-rows.ts` + `google-calendar.ts`). Each active card resolves a `googleAccountId` (explicit or default); `runSoaSingleMonth` switches Gmail clients per issuer search config. Mark-paid, reminders, and due sync are native in `server/services/`. Workdir: `/tmp/kame-finance-{userId}/`. See `docs/temp/pay-credit-cards-migration.md`.
 

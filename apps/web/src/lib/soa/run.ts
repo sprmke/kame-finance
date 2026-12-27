@@ -4,12 +4,14 @@ import path from "node:path";
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import {
   banks,
-  buildGmailQuery,
-  buildGmailQueryWithSubject,
   ensureDirs,
   loadCardCredentials,
 } from "@/lib/soa/config";
 import { dedupeDownloadedPdfs } from "@/lib/soa/dedupe-downloaded-pdfs";
+import {
+  gmailSearchConfigsForIssuer,
+  gmailSearchQuery,
+} from "@/lib/soa/gmail-searches";
 import { mayaStatementSubjectMatches } from "@/lib/soa/maya-statement-subject";
 import {
   getGmailClient,
@@ -127,30 +129,6 @@ function enrichSoaRowFromCredentials(
   if (c.label?.trim()) row.cardDisplayLabel = c.label.trim();
   if (c.fullPan?.trim()) row.fullPan = c.fullPan.trim();
   if (c.contactLine?.trim()) row.contactLine = c.contactLine.trim();
-}
-
-/** Distinct Gmail search configs for this issuer (offset + optional subject). */
-function gmailSearchConfigsForIssuer(
-  issuerId: string,
-  cards: CardCredential[],
-): { offset: number; soaSubject?: string; googleAccountId?: string }[] {
-  const map = new Map<
-    string,
-    { offset: number; soaSubject?: string; googleAccountId?: string }
-  >();
-  for (const c of cards) {
-    if (c.issuer.toLowerCase() !== issuerId.toLowerCase()) continue;
-    const offset =
-      typeof c.gmailMonthOffset === "number" ? c.gmailMonthOffset : 0;
-    const subject = c.soaSubject?.trim() || undefined;
-    const googleAccountId = c.googleAccountId?.trim() || undefined;
-    const key = `${googleAccountId ?? ""}\0${offset}\0${subject ?? ""}`;
-    if (!map.has(key)) {
-      map.set(key, { offset, soaSubject: subject, googleAccountId });
-    }
-  }
-  if (map.size === 0) map.set("\x00\x00", { offset: 0 });
-  return [...map.values()].sort((a, b) => a.offset - b.offset);
 }
 
 function unavailableRow(
@@ -360,9 +338,7 @@ export async function runSoaSingleMonth(options: {
         config.googleAccountId ?? null,
       );
       const gctx = shiftMonthContext(ctx, config.offset);
-      const q = config.soaSubject
-        ? buildGmailQueryWithSubject(bank, gctx, config.soaSubject)
-        : buildGmailQuery(bank, gctx);
+      const q = gmailSearchQuery(bank, ctx, config);
       if (config.offset !== 0) {
         log.detail(
           `Gmail window ${gctx.monthLong} ${gctx.year} (gmailMonthOffset ${config.offset}; run period ${ctx.monthLong} ${ctx.year})`,

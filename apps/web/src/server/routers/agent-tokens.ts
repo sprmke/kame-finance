@@ -4,6 +4,7 @@ import {
   AGENT_ACCESS_LEVELS,
   AGENT_TOKEN_DEFAULT_DAYS,
   AGENT_TOKEN_MAX_DAYS,
+  AGENT_TOKEN_MIN_DAYS,
 } from "@/lib/agent-access/access";
 import { protectedProcedure, router } from "@/server/trpc";
 import { agentTokenService } from "@/server/services/agent-token.service";
@@ -21,7 +22,7 @@ export const agentTokensRouter = router({
         expiresInDays: z
           .number()
           .int()
-          .min(1)
+          .min(AGENT_TOKEN_MIN_DAYS)
           .max(AGENT_TOKEN_MAX_DAYS)
           .default(AGENT_TOKEN_DEFAULT_DAYS),
       }),

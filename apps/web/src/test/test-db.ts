@@ -13,7 +13,7 @@ import * as schema from "@/lib/db/schema";
 
 const migrationsFolder = join(import.meta.dir, "../../drizzle/migrations");
 
-/** Blank values keep a developer's own Google and Supabase settings out of the tests. */
+/** Blank values keep a developer's own Google, Supabase and AI settings out of the tests. */
 const TEST_ENV = {
   DATABASE_URL: "postgresql://test:test@127.0.0.1:1/test",
   AUTH_SECRET: "test-only-auth-secret-at-least-32-characters",
@@ -23,6 +23,14 @@ const TEST_ENV = {
   GOOGLE_CLIENT_SECRET: "",
   SUPABASE_URL: "",
   SUPABASE_SERVICE_ROLE_KEY: "",
+  ANTHROPIC_API_KEY: "",
+  ANTHROPIC_API_KEYS: "",
+  OPENAI_API_KEY: "",
+  OPENAI_API_KEYS: "",
+  GEMINI_API_KEY: "",
+  GEMINI_API_KEYS: "",
+  GROQ_API_KEY: "",
+  GROQ_API_KEYS: "",
 };
 
 /**

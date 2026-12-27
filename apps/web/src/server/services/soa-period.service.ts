@@ -11,7 +11,11 @@ import { isReadOnlyRequest } from "@/server/lib/request-cache";
 
 import { enrichDueEntriesWithSoaPeriod } from "./due-statement-period.service";
 import { ensureDueEntryCardIdentity } from "./statement-card-identity.service";
-import { loadDueEntryRows, loadSoaStatementRows } from "./user-rows.service";
+import {
+  loadDueEntryRows,
+  loadSoaStatementRows,
+  withoutDuplicateStatements,
+} from "./user-rows.service";
 
 import { transactionCategoryService } from "./transaction-category.service";
 import { creditCardService } from "./credit-card.service";
@@ -411,17 +415,19 @@ export const soaPeriodService = {
 
     await soaPersistService.collapseDuplicateStatements(userId);
 
-    const statements = await db.query.soaStatements.findMany({
-      where: statementsInPeriodWhere(
-        userId,
-        period.fromMonth,
-        period.fromYear,
-        period.toMonth,
-        period.toYear,
-      ),
-      orderBy: [desc(soaStatements.createdAt)],
-      with: { transactions: true },
-    });
+    const statements = withoutDuplicateStatements(
+      await db.query.soaStatements.findMany({
+        where: statementsInPeriodWhere(
+          userId,
+          period.fromMonth,
+          period.fromYear,
+          period.toMonth,
+          period.toYear,
+        ),
+        orderBy: [desc(soaStatements.createdAt)],
+        with: { transactions: true },
+      }),
+    );
 
     const stats = await aggregatePeriodStats(userId, period);
     const cardLookup = await loadCardIdentityLookup(userId);
@@ -564,6 +570,45 @@ export const soaPeriodService = {
       .returning();
 
     return created!;
+  },
+
+  /** The period that shows this month, created with the default settings when there is none. */
+  async ensurePeriodForMonth(
+    userId: string,
+    { month, year }: { month: number; year: number },
+  ): Promise<string> {
+    const find = async () => {
+      const periods = await db.query.soaPeriods.findMany({
+        where: eq(soaPeriods.userId, userId),
+        orderBy: [desc(soaPeriods.createdAt)],
+      });
+      const covering = periods.filter((p) =>
+        isMonthInRange(
+          month,
+          year,
+          p.fromMonth,
+          p.fromYear,
+          p.toMonth,
+          p.toYear,
+        ),
+      );
+      return (covering.find((p) => p.mode === "single") ?? covering[0])?.id;
+    };
+
+    const existing = await find();
+    if (existing) return existing;
+    await db
+      .insert(soaPeriods)
+      .values({
+        userId,
+        fromMonth: month,
+        fromYear: year,
+        toMonth: month,
+        toYear: year,
+        lastRunAt: new Date(),
+      })
+      .onConflictDoNothing();
+    return (await find())!;
   },
 
   async updatePeriod(

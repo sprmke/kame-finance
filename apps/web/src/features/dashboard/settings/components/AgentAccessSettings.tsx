@@ -287,7 +287,8 @@ function CreateTokenDialog({
               <DialogTitle>New token</DialogTitle>
               <DialogDescription>
                 Never shows full card numbers or passwords. Read and write can
-                also mark dues paid or unpaid and set categories.
+                also mark dues paid or unpaid, set categories and add
+                statements.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
