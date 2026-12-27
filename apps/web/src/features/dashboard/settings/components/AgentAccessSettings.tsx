@@ -45,7 +45,12 @@ type TokenToRevoke = { id: string; name: string };
 
 export function AgentAccessSettings() {
   const utils = api.useUtils();
-  const { data: tokens, isLoading } = api.agentTokens.list.useQuery();
+  const {
+    data: tokens,
+    isLoading,
+    isError,
+    refetch,
+  } = api.agentTokens.list.useQuery();
   const [createOpen, setCreateOpen] = useState(false);
   const [toRevoke, setToRevoke] = useState<TokenToRevoke | null>(null);
 
@@ -68,6 +73,7 @@ export function AgentAccessSettings() {
           <Button
             variant="outline"
             className="min-h-11 w-full sm:min-h-0 sm:w-auto"
+            disabled={!tokens}
             onClick={() => setCreateOpen(true)}
           >
             <Plus />
@@ -81,6 +87,20 @@ export function AgentAccessSettings() {
         </p>
         {isLoading ? (
           <AgentTokensContentSkeleton />
+        ) : isError && !tokens ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"
+          >
+            <p>Could not load your tokens.</p>
+            <Button
+              variant="outline"
+              className="min-h-11 sm:min-h-0"
+              onClick={() => void refetch()}
+            >
+              Try again
+            </Button>
+          </div>
         ) : !tokens?.length ? (
           <p className="rounded-md border border-dashed border-border-strong bg-muted/50 px-3 py-6 text-center text-sm text-muted-foreground">
             No tokens yet.
@@ -223,9 +243,14 @@ function CreateTokenDialog({
                 Copy it now. You will not see it again.
               </DialogDescription>
             </DialogHeader>
-            <code className="select-all break-all rounded-md border bg-muted/50 px-3 py-2.5 font-mono text-xs text-foreground">
-              {token}
-            </code>
+            <textarea
+              readOnly
+              rows={2}
+              aria-label="Token"
+              value={token}
+              onFocus={(e) => e.target.select()}
+              className="resize-none break-all rounded-md border bg-muted/50 px-3 py-2.5 font-mono text-xs text-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]"
+            />
             <DialogFooter>
               <Button
                 variant="outline"
@@ -272,17 +297,23 @@ function CreateTokenDialog({
                   placeholder="My assistant"
                   maxLength={64}
                   autoComplete="off"
+                  disabled={create.isPending}
+                  className="h-11 sm:h-9"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="agent-token-access">Access</Label>
                 <Select
                   value={access}
+                  disabled={create.isPending}
                   onValueChange={(value) =>
                     setAccess(value === "read_write" ? "read_write" : "read")
                   }
                 >
-                  <SelectTrigger id="agent-token-access">
+                  <SelectTrigger
+                    id="agent-token-access"
+                    className="h-11 sm:h-9"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -295,8 +326,15 @@ function CreateTokenDialog({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="agent-token-expiry">Expires in</Label>
-                <Select value={days} onValueChange={setDays}>
-                  <SelectTrigger id="agent-token-expiry">
+                <Select
+                  value={days}
+                  disabled={create.isPending}
+                  onValueChange={setDays}
+                >
+                  <SelectTrigger
+                    id="agent-token-expiry"
+                    className="h-11 sm:h-9"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

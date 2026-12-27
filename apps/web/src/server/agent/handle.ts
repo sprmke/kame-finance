@@ -134,6 +134,9 @@ export async function handleAgentRequest(request: Request): Promise<Response> {
     path: operation.path,
   });
   const response = await runOperation(operation, caller, request);
-  await agentTokenService.finishWriteEvent(eventId, response.status);
+  // The change is made by now, so a failure here must not read as a failed write.
+  await agentTokenService
+    .finishWriteEvent(eventId, response.status)
+    .catch(() => console.error(`[agent] ${operation.id} status not recorded`));
   return response;
 }

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, mock, test } from "bun:test";
+import { beforeAll, describe, expect, mock, spyOn, test } from "bun:test";
 import { and, desc, eq } from "drizzle-orm";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -437,6 +437,19 @@ describe("writes", () => {
       status: 200,
       userId: mine.userId,
     });
+  });
+
+  test("a write that worked says so when its record cannot be finished", async () => {
+    const finish = spyOn(
+      agentTokenService,
+      "finishWriteEvent",
+    ).mockRejectedValueOnce(new Error("database went away"));
+    const response = await call("ops/dues.mark_paid", {
+      token: writeToken,
+      body: { dueEntryId: mine.overdueId },
+    });
+    finish.mockRestore();
+    expect(response.status).toBe(200);
   });
 
   test("mark unpaid clears the payment and keeps its receipt", async () => {
