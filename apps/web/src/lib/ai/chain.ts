@@ -25,7 +25,7 @@ export type ChainStep = ChainStepConfig & { keys: string[] };
 export type ChainState = {
   /** Next key index per scope and provider, so keys take turns. */
   rotation: Map<string, number>;
-  /** Key fingerprint to the time its credit or quota error clears. */
+  /** Key fingerprint to the time its credit, quota or auth error clears. */
   breaker: Map<string, number>;
 };
 
@@ -38,8 +38,10 @@ const sharedChainState = createChainState();
 /** A key that hit a quota or credit error is skipped for this long (per server instance). */
 export const QUOTA_BREAKER_MS = 10 * 60_000;
 
+export const AUTH_BREAKER_MS = 2 * 60_000;
+
 /** Below this much remaining time a new attempt cannot finish, so the chain stops. */
-const MIN_ATTEMPT_MS = 3_000;
+export const MIN_ATTEMPT_MS = 3_000;
 
 export function buildChain(
   configs: ChainStepConfig[],
@@ -163,8 +165,13 @@ export async function runChain<T>(
         console.warn(
           `[${opts.logTag}] ${step.provider} ${failure.kind}${failure.status ? ` (${failure.status})` : ""}: ${failure.message}`,
         );
-        if (failure.kind === "quota") {
-          state.breaker.set(fingerprint, now() + QUOTA_BREAKER_MS);
+        if (failure.kind === "quota" || failure.kind === "auth") {
+          const windowMs =
+            failure.kind === "quota" ? QUOTA_BREAKER_MS : AUTH_BREAKER_MS;
+          state.breaker.set(
+            fingerprint,
+            Math.max(state.breaker.get(fingerprint) ?? 0, now() + windowMs),
+          );
         }
         if (!shouldFailOver(failure.kind)) {
           return { ok: false, reason: "stopped", attempts };

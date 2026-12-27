@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AUTH_BREAKER_MS,
   QUOTA_BREAKER_MS,
   buildChain,
   createChainState,
@@ -281,6 +282,57 @@ describe("quota breaker", () => {
     const third = scripted({});
     const recovered = await run(chain, third.call, { now }, state);
     expect(recovered).toMatchObject({ ok: true, provider: "anthropic" });
+  });
+
+  it("skips a revoked or invalid key for a shorter window than quota", async () => {
+    expect(AUTH_BREAKER_MS).toBeLessThan(QUOTA_BREAKER_MS);
+
+    let clock = 0;
+    const now = () => clock;
+    const state = createChainState();
+    const chain = steps({ anthropic: ["a"], openai: ["o"] });
+
+    const first = scripted({ "anthropic:a": "auth" });
+    await run(chain, first.call, { now }, state);
+    expect(first.seen).toHaveLength(2);
+
+    clock = AUTH_BREAKER_MS - 1;
+    const second = scripted({});
+    const skipped = await run(chain, second.call, { now }, state);
+    expect(skipped).toMatchObject({ ok: true, provider: "openai" });
+    expect(second.seen.map((s) => s.split("@")[0])).toEqual(["openai:o"]);
+    expect(skipped.attempts[0]?.kind).toBe("breaker_open");
+
+    clock = AUTH_BREAKER_MS + 1;
+    const third = scripted({});
+    const recovered = await run(chain, third.call, { now }, state);
+    expect(recovered).toMatchObject({ ok: true, provider: "anthropic" });
+  });
+
+  it("keeps the longer quota window when an auth failure lands after it", async () => {
+    let clock = 0;
+    const now = () => clock;
+    const state = createChainState();
+    const chain = steps({ anthropic: ["a"], openai: ["o"] });
+    const quota = scripted({ "anthropic:a": "quota" });
+
+    const overlapping = async (
+      step: ChainStep,
+      apiKey: string,
+      timeoutMs: number,
+    ) => {
+      if (step.provider === "anthropic") {
+        await run(chain, quota.call, { now }, state);
+        throw new AiProviderError("auth", "auth from anthropic:a", 401);
+      }
+      return { value: `${step.provider}:${apiKey}`, usage: USAGE };
+    };
+    await run(chain, overlapping, { now }, state);
+
+    clock = AUTH_BREAKER_MS + 1;
+    const next = scripted({});
+    await run(chain, next.call, { now }, state);
+    expect(next.seen.map((s) => s.split("@")[0])).toEqual(["openai:o"]);
   });
 
   it("does not trip on a plain rate limit", async () => {
