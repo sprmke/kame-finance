@@ -90,7 +90,7 @@ export function ReceiptCard({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            className="min-h-11 sm:min-h-0"
+            className="min-h-11 lg:min-h-0"
             onClick={() => onView(receipt)}
           >
             <Eye className="size-4" />
@@ -98,7 +98,7 @@ export function ReceiptCard({
           </DropdownMenuItem>
           {onCardInfo ? (
             <DropdownMenuItem
-              className="min-h-11 sm:min-h-0"
+              className="min-h-11 lg:min-h-0"
               onSelect={() => onCardInfo(receipt)}
             >
               <CreditCard className="size-4" />
@@ -107,7 +107,7 @@ export function ReceiptCard({
           ) : null}
           {onAddReceipt ? (
             <DropdownMenuItem
-              className="min-h-11 sm:min-h-0"
+              className="min-h-11 lg:min-h-0"
               disabled={addReceiptDisabled}
               onSelect={() => onAddReceipt(receipt)}
             >
@@ -116,7 +116,7 @@ export function ReceiptCard({
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem
-            className="min-h-11 sm:min-h-0"
+            className="min-h-11 lg:min-h-0"
             disabled={isRevalidatePending}
             onClick={() => onRevalidate(receipt)}
           >
@@ -125,7 +125,7 @@ export function ReceiptCard({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            className="min-h-11 text-destructive focus:text-destructive sm:min-h-0"
+            className="min-h-11 text-destructive focus:text-destructive lg:min-h-0"
             onClick={() => onDelete(receipt)}
           >
             <Trash2 className="size-4" />

@@ -156,7 +156,7 @@ export function SoaStatementCard({
           {payNow.show && payNow.dueEntryId && onPayNow ? (
             <StatementPayNowButton
               fullWidth={txCount === 0}
-              className={cn(txCount === 0 && "min-h-11 sm:min-h-9")}
+              className={cn(txCount === 0 && "min-h-11 lg:min-h-9")}
               onClick={() => onPayNow(payNow.dueEntryId!)}
               disabled={payNowDisabled}
             />

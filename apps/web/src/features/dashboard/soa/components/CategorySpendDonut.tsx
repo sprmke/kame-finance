@@ -290,7 +290,7 @@ export function CategorySpendLegend({
                   type="button"
                   onClick={() => onSelectCategory?.(slice.slug)}
                   aria-pressed={selectedSlug === slice.slug}
-                  className="flex min-h-11 w-full items-center gap-3 px-1 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] sm:min-h-10"
+                  className="flex min-h-11 w-full items-center gap-3 px-1 transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] lg:min-h-10"
                 >
                   {body}
                 </button>
@@ -330,7 +330,7 @@ export function CategorySpendLegend({
                 onClick={() => onSelectCategory?.(slice.slug)}
                 aria-pressed={isSelected}
                 className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-xs sm:min-h-8",
+                  "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm px-2 text-xs lg:min-h-8",
                   "text-muted-foreground transition-colors duration-150",
                   "hover:bg-muted hover:text-foreground",
                   "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))]",

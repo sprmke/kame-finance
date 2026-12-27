@@ -135,7 +135,7 @@ export function ReceiptValidationChecklist({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         className={cn(
-          "flex w-full items-center justify-between gap-2 text-left transition-colors hover:bg-muted/60",
+          "flex w-full items-center justify-between gap-2 text-left transition-colors hover:bg-muted/60 max-lg:min-h-11",
           compact ? "px-2 py-1.5" : "px-3 py-2",
         )}
       >

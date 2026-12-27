@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, test } from "bun:test";
@@ -167,6 +167,24 @@ describe("44px touch size below lg, 36px from lg up", () => {
     );
     expect(read("components/ui/sheet.tsx")).toContain("size-11");
     expect(read("components/ui/dropdown-menu.tsx")).toContain("lg:min-h-0");
+  });
+
+  test("no control keeps a min-h-11 phone size and then drops it at sm: or md:", () => {
+    const root = join(import.meta.dir, "..", "..");
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (path.endsWith(".tsx") && !path.endsWith(".test.tsx")) {
+          const text = readFileSync(path, "utf8");
+          if (/min-h-11[^"`']*\b(sm|md):min-h-/.test(text))
+            offenders.push(path);
+        }
+      }
+    };
+    walk(root);
+    expect(offenders).toEqual([]);
   });
 
   test("the dialog close is a 44px box below lg and 28px from lg up", () => {

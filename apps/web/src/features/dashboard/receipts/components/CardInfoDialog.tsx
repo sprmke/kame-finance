@@ -101,7 +101,7 @@ export function CardInfoDialog({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 sm:min-h-0"
+            className="min-h-11 lg:min-h-0"
             onClick={() => onOpenChange(false)}
           >
             Close
