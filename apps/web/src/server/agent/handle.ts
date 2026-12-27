@@ -131,7 +131,13 @@ export async function handleAgentRequest(request: Request): Promise<Response> {
 
   const eventId = await agentTokenService
     .startWriteEvent(caller, { operation: operation.id, path: operation.path })
-    .catch(() => null);
+    .catch((error: unknown) => {
+      console.error(
+        `[agent] ${operation.id} not recorded, so not run`,
+        error instanceof Error ? error.name : typeof error,
+      );
+      return null;
+    });
   if (!eventId) {
     return refuse(
       500,

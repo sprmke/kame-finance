@@ -262,7 +262,7 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
     id: "soa.ingest",
     title: "Save a statement PDF from an email",
     path: "/api/agent/soa/ingest",
-    risk: "low",
+    risk: "high",
     in: "form",
     schema: statementMonthInput.extend({
       file: fileInput,
