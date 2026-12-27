@@ -76,11 +76,11 @@ describe("44px touch size below lg, 36px from lg up", () => {
     expect(custom).toContain("max-lg:h-11");
   });
 
-  test("the dialog close is a 44px box on phones and 28px from md up", () => {
+  test("the dialog close is a 44px box below lg and 28px from lg up", () => {
     const dialog = readFileSync(join(import.meta.dir, "dialog.tsx"), "utf8");
     const close = /<DialogPrimitive\.Close\s+className="([^"]*)"/.exec(dialog);
     const classes = (close?.[1] ?? "").split(/\s+/);
     expect(classes).toContain("size-11");
-    expect(classes).toContain("md:size-7");
+    expect(classes).toContain("lg:size-7");
   });
 });
