@@ -119,3 +119,7 @@ User-friendly errors, loading/empty states, WCAG 2.1 AA, light/dark theme via CS
 
 - Primary currency: PHP (Philippine Peso)
 - Default timezone: Asia/Manila
+
+## Verify changes
+
+Prove UI and flow changes on the real app with skill `verify-kame-finance` (`.agents/skills/verify-kame-finance/SKILL.md`).
