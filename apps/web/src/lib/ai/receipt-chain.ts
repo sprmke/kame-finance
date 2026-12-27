@@ -1,4 +1,4 @@
-import type { ChainStepConfig } from "./chain";
+import { MIN_ATTEMPT_MS, type ChainStepConfig } from "./chain";
 import type { AiKeyProvider } from "./types";
 import type { JsonSchemaSpec } from "./transports";
 
@@ -63,8 +63,52 @@ export const RECEIPT_CHAIN: ChainStepConfig[] = [
   RECEIPT_STEPS.groq,
 ];
 
-/** One deadline for the whole chain; a Vercel upload route is capped at 60s. */
+/** One deadline for one receipt's chain, so failover never stacks timeouts. */
 export const RECEIPT_DEADLINE_MS = 55_000;
+
+const TRPC_MAX_DURATION_MS = 300_000;
+const BATCH_SAVE_MARGIN_MS = 30_000;
+export const RECEIPT_BATCH_DEADLINE_MS =
+  TRPC_MAX_DURATION_MS - BATCH_SAVE_MARGIN_MS;
+
+export const RECEIPT_NOT_CHECKED_FOR_TIME =
+  "Ran out of time to check this receipt";
+
+export function createReceiptBatchBudget() {
+  const endsAt = Date.now() + RECEIPT_BATCH_DEADLINE_MS;
+  return {
+    endsAt,
+    hasTimeLeft: () => endsAt - Date.now() > MIN_ATTEMPT_MS,
+  };
+}
+
+export async function withinBatchTime<T>(
+  work: Promise<T>,
+  endsAt: number,
+): Promise<{ timedOut: false; value: T } | { timedOut: true }> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<{ timedOut: true }>((resolve) => {
+    timer = setTimeout(
+      () => resolve({ timedOut: true }),
+      Math.max(0, endsAt - Date.now()),
+    );
+  });
+  work.catch(() => undefined);
+  try {
+    return await Promise.race([
+      work.then((value) => ({ timedOut: false as const, value })),
+      limit,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function receiptDeadlineMs(endsAt?: number): number {
+  return endsAt === undefined
+    ? RECEIPT_DEADLINE_MS
+    : Math.min(RECEIPT_DEADLINE_MS, endsAt - Date.now());
+}
 
 const nullable = (type: string) => ({ anyOf: [{ type }, { type: "null" }] });
 

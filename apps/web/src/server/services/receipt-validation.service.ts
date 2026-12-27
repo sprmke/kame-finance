@@ -6,9 +6,9 @@ import { AiProviderError, toAiProviderError } from "@/lib/ai/errors";
 import { mergeProviderKeys, readPlatformKeys } from "@/lib/ai/platform-keys";
 import {
   RECEIPT_CHAIN,
-  RECEIPT_DEADLINE_MS,
   RECEIPT_STEPS,
   RECEIPT_JSON_SCHEMA,
+  receiptDeadlineMs,
 } from "@/lib/ai/receipt-chain";
 import {
   TRANSPORTS,
@@ -266,6 +266,7 @@ async function callVisionProviders(
   images: ReceiptVisionImage[],
   logTag: string,
   loadUserKeys: UserKeyLoader,
+  deadlineAt: number | undefined,
 ): Promise<CreditCardReceiptAiResult> {
   const chain = buildChain(
     RECEIPT_CHAIN,
@@ -304,7 +305,7 @@ async function callVisionProviders(
     steps,
     scope: userId,
     logTag,
-    deadlineMs: RECEIPT_DEADLINE_MS,
+    deadlineMs: receiptDeadlineMs(deadlineAt),
     call: (step, apiKey, timeoutMs) =>
       callReceiptStep(step, apiKey, timeoutMs, prompt, prepared),
   });
@@ -357,6 +358,7 @@ export async function validateCreditCardReceiptImages(
     knownCards?: ReceiptKnownCard[];
     dueContext?: ReceiptDueContext;
     loadUserKeys?: UserKeyLoader;
+    deadlineAt?: number;
   } = {},
 ): Promise<CreditCardReceiptAiResult> {
   const prompt = buildCreditCardReceiptPrompt(
@@ -370,6 +372,7 @@ export async function validateCreditCardReceiptImages(
     images,
     "cc-receipt-validation",
     opts.loadUserKeys ?? loadSavedUserKeys,
+    opts.deadlineAt,
   );
 }
 
@@ -380,6 +383,7 @@ export async function validateCreditCardReceiptImage(
   opts: {
     knownCards?: ReceiptKnownCard[];
     dueContext?: ReceiptDueContext;
+    deadlineAt?: number;
   } = {},
 ): Promise<CreditCardReceiptAiResult> {
   return validateCreditCardReceiptImages(

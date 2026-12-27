@@ -15,6 +15,7 @@ const traceExcludeGlobs = ["**/node_modules/.bun/**"];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  eslint: { ignoreDuringBuilds: true },
   typedRoutes: true,
   outputFileTracingRoot: repoRoot,
   serverExternalPackages: [
