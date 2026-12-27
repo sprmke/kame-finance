@@ -15,16 +15,16 @@ function classesOf(markup: string): string[] {
 }
 
 describe("44px touch size below lg, 36px from lg up", () => {
-  test("the default button is h-9 with max-lg:h-11", () => {
+  test("the default button is h-9 with max-lg:!h-11", () => {
     const classes = buttonVariants().split(/\s+/);
     expect(classes).toContain("h-9");
-    expect(classes).toContain("max-lg:h-11");
+    expect(classes).toContain("max-lg:!h-11");
   });
 
-  test("the default icon button is size-9 with max-lg:size-11", () => {
+  test("the default icon button is size-9 with max-lg:!size-11", () => {
     const classes = buttonVariants({ size: "icon" }).split(/\s+/);
     expect(classes).toContain("size-9");
-    expect(classes).toContain("max-lg:size-11");
+    expect(classes).toContain("max-lg:!size-11");
   });
 
   test("a caller's own size replaces the desktop default and keeps the phone size", () => {
@@ -35,13 +35,13 @@ describe("44px touch size below lg, 36px from lg up", () => {
     );
     expect(classes).toContain("size-8");
     expect(classes).not.toContain("size-9");
-    expect(classes).toContain("max-lg:size-11");
+    expect(classes).toContain("max-lg:!size-11");
   });
 
-  test("the default input is h-9 with max-lg:h-11", () => {
+  test("the default input is h-9 with max-lg:!h-11", () => {
     const classes = classesOf(renderToStaticMarkup(createElement(Input)));
     expect(classes).toContain("h-9");
-    expect(classes).toContain("max-lg:h-11");
+    expect(classes).toContain("max-lg:!h-11");
   });
 
   test("a caller's own input height replaces the desktop default", () => {
@@ -50,17 +50,17 @@ describe("44px touch size below lg, 36px from lg up", () => {
     );
     expect(classes).toContain("h-8");
     expect(classes).not.toContain("h-9");
-    expect(classes).toContain("max-lg:h-11");
+    expect(classes).toContain("max-lg:!h-11");
   });
 
-  test("the select trigger is h-9 with max-lg:h-11, and a caller's height wins on desktop", () => {
+  test("the select trigger is h-9 with max-lg:!h-11, and a caller's height wins on desktop", () => {
     const plain = classesOf(
       renderToStaticMarkup(
         createElement(Select, null, createElement(SelectTrigger)),
       ),
     );
     expect(plain).toContain("h-9");
-    expect(plain).toContain("max-lg:h-11");
+    expect(plain).toContain("max-lg:!h-11");
 
     const custom = classesOf(
       renderToStaticMarkup(
@@ -73,7 +73,7 @@ describe("44px touch size below lg, 36px from lg up", () => {
     );
     expect(custom).toContain("h-7");
     expect(custom).not.toContain("h-9");
-    expect(custom).toContain("max-lg:h-11");
+    expect(custom).toContain("max-lg:!h-11");
   });
 
   test("every button size is 44px below lg and keeps its desktop size", () => {
@@ -93,7 +93,7 @@ describe("44px touch size below lg, 36px from lg up", () => {
       expect(classes).toContain(own);
       if (size === "xl") continue;
       expect(classes).toContain(
-        size.startsWith("icon") ? "max-lg:size-11" : "max-lg:h-11",
+        size.startsWith("icon") ? "max-lg:!size-11" : "max-lg:!h-11",
       );
     }
   });
@@ -109,8 +109,39 @@ describe("44px touch size below lg, 36px from lg up", () => {
         ),
       );
       expect(classes).toContain(own);
-      expect(classes).toContain("max-lg:h-11");
+      expect(classes).toContain("max-lg:!h-11");
     }
+  });
+
+  test("the phone size is important, so a caller's sm: or md: size cannot shrink it below lg", () => {
+    const button = classesOf(
+      renderToStaticMarkup(
+        createElement(Button, { size: "icon", className: "size-8 sm:size-7" }),
+      ),
+    );
+    expect(button).toContain("sm:size-7");
+    expect(button).toContain("max-lg:!size-11");
+
+    const input = classesOf(
+      renderToStaticMarkup(
+        createElement(Input, { className: "h-10 sm:h-7 md:h-6" }),
+      ),
+    );
+    expect(input).toContain("sm:h-7");
+    expect(input).toContain("md:h-6");
+    expect(input).toContain("max-lg:!h-11");
+
+    const select = classesOf(
+      renderToStaticMarkup(
+        createElement(
+          Select,
+          null,
+          createElement(SelectTrigger, { className: "h-10 sm:h-7" }),
+        ),
+      ),
+    );
+    expect(select).toContain("sm:h-7");
+    expect(select).toContain("max-lg:!h-11");
   });
 
   test("the dialog close is a 44px box below lg and 28px from lg up", () => {
