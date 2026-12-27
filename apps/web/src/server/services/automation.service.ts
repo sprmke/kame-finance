@@ -168,6 +168,18 @@ export const automationService = {
     }));
   },
 
+  async listRuns(userId: string, input: { jobId?: string; limit: number }) {
+    return db.query.automationRuns.findMany({
+      where: and(
+        eq(automationRuns.userId, userId),
+        input.jobId ? eq(automationRuns.jobId, input.jobId) : undefined,
+      ),
+      orderBy: [desc(automationRuns.startedAt)],
+      limit: input.limit,
+      with: { job: { columns: { name: true, jobType: true } } },
+    });
+  },
+
   async create(userId: string, input: z.infer<typeof jobSchema>) {
     const data = jobSchema.parse(input);
     if (isManagedAutomationJobType(data.jobType)) {

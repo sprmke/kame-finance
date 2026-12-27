@@ -8,6 +8,12 @@ import { transactionCategoryService } from "@/server/services/transaction-catego
 const categorySlugInput = z.string().min(1).max(32);
 const processIdInput = z.string().uuid().optional();
 
+export const updateTransactionCategoryInput = z.object({
+  transactionId: z.string().uuid(),
+  categorySlug: categorySlugInput,
+  learn: z.boolean().optional(),
+});
+
 export const transactionCategoriesRouter = router({
   listOptions: protectedProcedure.query(({ ctx }) =>
     transactionCategoryService.listOptions(ctx.user.id),
@@ -69,13 +75,7 @@ export const transactionCategoriesRouter = router({
     ),
 
   updateTransactionCategory: protectedProcedure
-    .input(
-      z.object({
-        transactionId: z.string().uuid(),
-        categorySlug: categorySlugInput,
-        learn: z.boolean().optional(),
-      }),
-    )
+    .input(updateTransactionCategoryInput)
     .mutation(({ ctx, input }) =>
       transactionCategoryService.updateTransactionCategory(
         ctx.user.id,

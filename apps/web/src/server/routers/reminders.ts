@@ -5,6 +5,11 @@ import { dueActionProgressService } from "@/server/services/due-action-progress.
 import { dueEntryService } from "@/server/services/due-entry.service";
 import { reminderService } from "@/server/services/reminder.service";
 
+export const dueActionInput = z.object({
+  dueEntryId: z.string().uuid(),
+  processId: z.string().uuid().optional(),
+});
+
 export const remindersRouter = router({
   listDue: protectedProcedure
     .input(z.object({ unpaidOnly: z.boolean().optional() }).optional())
@@ -23,28 +28,16 @@ export const remindersRouter = router({
     ),
 
   markPaid: protectedProcedure
-    .input(
-      z.object({
-        dueEntryId: z.string().uuid(),
-        processId: z.string().uuid().optional(),
-      }),
-    )
+    .input(dueActionInput)
     .mutation(({ ctx, input }) =>
       dueEntryService.markPaid(ctx.user.id, input.dueEntryId, input.processId),
     ),
 
   markUnpaid: protectedProcedure
-    .input(
-      z.object({
-        dueEntryId: z.string().uuid(),
-        processId: z.string().uuid().optional(),
-      }),
-    )
+    .input(dueActionInput)
     .mutation(({ ctx, input }) =>
-      dueEntryService.markUnpaid(
-        ctx.user.id,
-        input.dueEntryId,
-        input.processId,
-      ),
+      dueEntryService.markUnpaid(ctx.user.id, input.dueEntryId, {
+        processId: input.processId,
+      }),
     ),
 });

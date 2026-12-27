@@ -1,5 +1,6 @@
 import { router } from "@/server/trpc";
 
+import { agentTokensRouter } from "./agent-tokens";
 import { aiKeysRouter } from "./ai-keys";
 import { automationsRouter } from "./automations";
 import { creditCardsRouter } from "./credit-cards";
@@ -22,6 +23,7 @@ export const appRouter = router({
   automations: automationsRouter,
   receipts: receiptsRouter,
   settings: settingsRouter,
+  agentTokens: agentTokensRouter,
 });
 
 export type AppRouter = typeof appRouter;

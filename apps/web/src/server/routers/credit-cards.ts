@@ -15,13 +15,15 @@ const reminderFieldsSchema = {
   notes: z.string().optional(),
 };
 
+export const cardIdInput = z.object({ id: z.string().uuid() });
+
 export const creditCardsRouter = router({
   list: protectedProcedure.query(({ ctx }) =>
     creditCardService.list(ctx.user.id),
   ),
 
   get: protectedProcedure
-    .input(z.object({ id: z.string().uuid() }))
+    .input(cardIdInput)
     .query(async ({ ctx, input }) => {
       const card = await creditCardService.getForEdit(ctx.user.id, input.id);
       if (!card) {
