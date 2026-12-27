@@ -153,7 +153,7 @@ const SUBJECT_STOP_WORDS = new Set([
 ]);
 
 /** Unionbank subjects: "… Credit Card ending in 6607 e-Statement" */
-function last4FromSubjectEndingPattern(
+export function last4FromSubjectEndingPattern(
   subject: string,
   cards: KnownCardForLast4[],
 ): string | null {

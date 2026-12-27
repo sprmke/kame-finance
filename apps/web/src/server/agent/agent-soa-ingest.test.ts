@@ -269,6 +269,39 @@ describe("statement ingest", () => {
     expect(await snapshot(user)).toEqual(before);
   });
 
+  test("a file that names no card is not given to the only card at that bank", async () => {
+    const user = await newUser();
+    const before = await snapshot(user);
+    const { body } = await ingest(user.token, await statementPdf({}));
+    expect(body.reason).toBe("unknown_card");
+    expect(await snapshot(user)).toEqual(before);
+
+    const named = await ingest(user.token, await statementPdf({}), {
+      email_subject: "Your Credit Card ending in 1234 e-Statement",
+    });
+    expect(named.body.status).toBe("saved");
+  });
+
+  test("a password names the card only when one card uses it", async () => {
+    const user = await newUser();
+    const file = await statementPdf({ password: SECRETS.pdfPassword });
+    const [other] = await db
+      .insert(creditCards)
+      .values({
+        userId: user.userId,
+        issuer: "bpi",
+        last4: "7777",
+        pdfPasswordEncrypted: encryptSecret(SECRETS.pdfPassword),
+      })
+      .returning();
+    const shared = await ingest(user.token, file);
+    expect(shared.body.reason).toBe("unknown_card");
+
+    await db.delete(creditCards).where(eq(creditCards.id, other!.id));
+    const own = await ingest(user.token, file);
+    expect(own.body.statement.last4).toBe("1234");
+  });
+
   test("a paused or deleted card is not switched back on", async () => {
     for (const patch of [{ isActive: false }, { deletedAt: new Date() }]) {
       const user = await newUser();
@@ -555,7 +588,11 @@ describe("statement searches", () => {
     expect(maya.subject_any).toHaveLength(2);
     expect(maya.subject_none).toEqual(["security deposit"]);
 
-    await db.delete(creditCards).where(eq(creditCards.last4, "7777"));
+    await db
+      .delete(creditCards)
+      .where(
+        and(eq(creditCards.userId, user.userId), eq(creditCards.last4, "7777")),
+      );
     const after = await searches(user.token, "month=3&year=2026");
     expect(
       after.body.searches.find((s: { last4s: string[] }) =>

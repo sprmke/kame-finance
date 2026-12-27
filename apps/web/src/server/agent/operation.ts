@@ -74,8 +74,11 @@ function unwrap(field: z.ZodTypeAny): z.ZodTypeAny {
 
 function fieldSpec(field: z.ZodTypeAny): AgentFieldSpec {
   const base = unwrap(field);
-  if (base instanceof z.ZodAny) return { type: "file", required: true };
   const required = !field.isOptional();
+  // `z.instanceof` is ZodAny inside, which accepts undefined. Only `.optional()` makes a file optional.
+  if (base instanceof z.ZodAny) {
+    return { type: "file", required: !(field instanceof z.ZodOptional) };
+  }
   if (base instanceof z.ZodEnum) {
     return { type: "string", required, values: base.options };
   }
@@ -115,7 +118,10 @@ function fromText(
   );
 }
 
-async function rawInput({ in: place, schema }: AgentOperation, request: Request) {
+async function rawInput(
+  { in: place, schema }: AgentOperation,
+  request: Request,
+) {
   if (place === "query") {
     return fromText(schema, new URL(request.url).searchParams);
   }

@@ -254,7 +254,8 @@ async function ingestFile(
       messageId: input.gmailMessageId,
       emailSubject: input.emailSubject,
       cards: credentials,
-      // A person picks the bank slot on screen. Here the file itself must name the card.
+      // A person picks the bank slot on screen. Here the mail itself must name the card.
+      needsCardProof: true,
       periodSlots: [],
     });
     if (read.status === "error") {

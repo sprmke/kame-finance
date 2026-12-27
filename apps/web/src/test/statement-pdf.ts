@@ -2,7 +2,8 @@ import PDFDocument from "pdfkit";
 
 /** A made-up BPI statement, locked like the real ones when a password is given. */
 export async function statementPdf(options: {
-  last4: string;
+  /** Left out, the file names no card. */
+  last4?: string;
   password?: string;
   statementDate?: string;
   dueDate?: string;
@@ -24,7 +25,7 @@ export async function statementPdf(options: {
   for (const line of [
     "BPI Credit Card Electronic Statement of Account",
     "SYNTHETIC STATEMENT FOR TESTS",
-    `Card Number 4111 1111 1111 ${last4}`,
+    ...(last4 ? [`Card Number 4111 1111 1111 ${last4}`] : []),
     `Statement Date: ${statementDate}`,
     `Payment Due Date: ${dueDate}`,
     `TOTAL AMOUNT DUE PHP ${total}`,

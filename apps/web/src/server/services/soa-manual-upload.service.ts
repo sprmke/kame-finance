@@ -22,6 +22,7 @@ import {
   parseSoaCalendarDate,
   type CalendarMonth,
 } from "@/lib/soa/calendar-month";
+import { last4FromSubjectEndingPattern } from "@/lib/soa/card-last4-from-text";
 import {
   bankLabelForIssuer,
   detectIssuerFromSoaText,
@@ -380,6 +381,11 @@ type StatementReadInput = {
   messageId: string;
   /** Subject of the mail the file came with. It can name the card. */
   emailSubject?: string;
+  /**
+   * Never fall back to the only card at the bank. The text, the subject, AI or a
+   * password that one card alone uses must name it.
+   */
+  needsCardProof?: boolean;
   cards: CardCredential[];
   periodSlots: PeriodIssuerSlot[];
 };
@@ -475,6 +481,28 @@ export async function readStatementFile(
       ]
         .filter(Boolean)
         .join("\n");
+      const unlockNamesCard =
+        !input.needsCardProof ||
+        credentials.filter((c) => c.password === extracted.password).length ===
+          1;
+      const subjectLast4 = last4FromSubjectEndingPattern(
+        input.emailSubject ?? "",
+        credentials,
+      );
+      const identify = (ai: SoaAiExtractResult | null) => {
+        const found = resolveManualUploadIdentity({
+          text: identityText,
+          cards: credentials,
+          unlockLast4:
+            subjectLast4 ?? (unlockNamesCard ? extracted.unlockLast4 : ""),
+          ai,
+          periodSlots,
+        });
+        const guessed = found.last4 !== found.detectedLast4;
+        return input.needsCardProof && guessed
+          ? { ...found, last4: "" }
+          : found;
+      };
       let ai: SoaAiExtractResult | null = null;
       if (!assessSoaTextQuality(extracted.text).looksUsable) {
         ai = await soaAiExtractService.extractFromText(
@@ -485,13 +513,7 @@ export async function readStatementFile(
         if (ai) usedAi = true;
       }
 
-      let identity = resolveManualUploadIdentity({
-        text: identityText,
-        cards: credentials,
-        unlockLast4: extracted.unlockLast4,
-        ai,
-        periodSlots,
-      });
+      let identity = identify(ai);
 
       if (!identity.issuerId || !identity.last4) {
         if (!ai) {
@@ -502,13 +524,7 @@ export async function readStatementFile(
           );
           if (ai) usedAi = true;
         }
-        identity = resolveManualUploadIdentity({
-          text: identityText,
-          cards: credentials,
-          unlockLast4: extracted.unlockLast4,
-          ai,
-          periodSlots,
-        });
+        identity = identify(ai);
       }
 
       if (!identity.issuerId || !identity.last4) {
@@ -523,13 +539,7 @@ export async function readStatementFile(
           if (vision) {
             usedAi = true;
             ai = vision;
-            identity = resolveManualUploadIdentity({
-              text: identityText,
-              cards: credentials,
-              unlockLast4: extracted.unlockLast4,
-              ai,
-              periodSlots,
-            });
+            identity = identify(ai);
           }
         }
       }
@@ -581,13 +591,7 @@ export async function readStatementFile(
         if (fill) {
           usedAi = true;
           row = mergeAiIntoSoaRow(row, fill);
-          const filledIdentity = resolveManualUploadIdentity({
-            text: identityText,
-            cards: credentials,
-            unlockLast4: extracted.unlockLast4,
-            ai: fill,
-            periodSlots,
-          });
+          const filledIdentity = identify(fill);
           if (filledIdentity.issuerId && filledIdentity.last4) {
             row.issuerId = filledIdentity.issuerId;
             row.bankLabel = bankLabelForIssuer(filledIdentity.issuerId);
