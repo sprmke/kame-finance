@@ -284,7 +284,7 @@ For full guidance, see [Mobile Readiness Plan](./mobile-readiness.md).
   - Edge functions
   - Built-in analytics
   - Preview deployments
-- **Release path (CI/CD)**: GitHub Actions owns production. Pushes to `main` run `.github/workflows/cd.yml`: quality (type-check, `bun test`, build) → `db:migrate:deploy` against production → Vercel API deploy → `/api/health` + `/login` smoke → `cd-failure` issue on failure. `apps/web/vercel.json` sets `git.deploymentEnabled.main = false`, so Vercel only builds previews from Git. Re-run a release with Actions → CD → Run workflow.
+- **Release path (CI/CD)**: GitHub Actions owns production. Pushes to `main` run `.github/workflows/cd.yml`: quality (type-check, `bun test`, build) → `db:migrate:deploy` against production → Vercel API deploy → `/api/health` + `/login` smoke → `cd-failure` issue on failure. `apps/web/vercel.json` sets `git.deploymentEnabled.main = false`, so Vercel only builds previews from Git. Re-run a release with Actions → CD → Run workflow on `main`; a run from any other branch skips migrate and deploy.
 - **CD secrets** (GitHub Environment `production`): `DATABASE_URL` (Supabase session pooler, port 5432), `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; optional `PRODUCTION_URL`.
 - **Schema migrations**: new migrations after `0001` must stay idempotent (`IF NOT EXISTS`, guarded constraints) because push-bootstrapped databases are baselined at `0001`.
 
