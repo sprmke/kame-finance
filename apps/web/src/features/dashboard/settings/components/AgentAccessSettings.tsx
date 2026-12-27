@@ -240,7 +240,8 @@ function CreateTokenDialog({
             <DialogHeader>
               <DialogTitle>Token created</DialogTitle>
               <DialogDescription>
-                Copy it now. You will not see it again.
+                Copy it now. You will not see it again. Keep it private, like a
+                password: anyone who has it can use this access.
               </DialogDescription>
             </DialogHeader>
             <textarea
