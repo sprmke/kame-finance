@@ -6,7 +6,10 @@ import { join } from "node:path";
 import {
   agentTokens,
   agentWriteEvents,
+  automationJobs,
+  automationRuns,
   dueEntries,
+  receipts,
   soaTransactions,
 } from "@/lib/db/schema";
 import { SECRETS, seedFinanceUser } from "@/test/seed-finance";
@@ -23,6 +26,8 @@ const { handleAgentRequest } = await import("./handle");
 const { AGENT_OPERATIONS } = await import("./registry");
 const { agentTokenService, AGENT_REQUESTS_PER_MINUTE } =
   await import("@/server/services/agent-token.service");
+const { automationService } =
+  await import("@/server/services/automation.service");
 const { appRouter } = await import("@/server/routers/_app");
 
 type Seed = Awaited<ReturnType<typeof seedFinanceUser>>;
@@ -259,6 +264,65 @@ describe("reads", () => {
     }
   });
 
+  test("a run says what happened in our words, never the text a service sent back", async () => {
+    const raw = "encryption key fingerprint ab12cd34";
+    for (const [jobType, result, summary] of [
+      ["run_soa_pipeline", { ok: false, message: raw }, null],
+      [
+        "run_soa_pipeline",
+        { ok: true, message: raw, warning: raw, statementCount: 2 },
+        "Parsed 2 statements from Gmail.",
+      ],
+      ["send_due_reminders", { message: raw }, null],
+      [
+        "send_due_reminders",
+        { sent: 1 },
+        "Sent 1 reminder via Telegram or Slack.",
+      ],
+    ] as const) {
+      await automationService.list(mine.userId);
+      const job = await db.query.automationJobs.findFirst({
+        where: and(
+          eq(automationJobs.userId, mine.userId),
+          eq(automationJobs.jobType, jobType),
+        ),
+      });
+      const [added] = await db
+        .insert(automationRuns)
+        .values({
+          jobId: job!.id,
+          userId: mine.userId,
+          status: "completed",
+          startedAt: new Date(),
+          resultSummary: JSON.stringify(result),
+        })
+        .returning();
+      const response = await call(`ops/automations.runs?jobId=${job!.id}`, {
+        token: readToken,
+      });
+      const run = (await response.json()).runs.find(
+        (row: { id: string }) => row.id === added!.id,
+      );
+      expect(run.summary).toBe(summary);
+      await db.delete(automationRuns).where(eq(automationRuns.id, added!.id));
+    }
+  });
+
+  test("reading automations adds none", async () => {
+    const count = () =>
+      db.$count(automationJobs, eq(automationJobs.userId, theirs.userId));
+    const before = await count();
+    const { token } = await newToken("read", theirs.userId);
+    const response = await call("ops/automations.list", { token });
+    expect((await response.json()).automations).toHaveLength(before);
+    expect(await count()).toBe(before);
+  });
+
+  test("a receipt amount is a number, like every other amount", async () => {
+    const response = await call("ops/receipts.list", { token: readToken });
+    expect((await response.json()).receipts[0].amount).toBe(500);
+  });
+
   test("a card is exactly the allowed fields", async () => {
     const response = await call(readUrl("cards.get", mine), {
       token: readToken,
@@ -375,6 +439,22 @@ describe("writes", () => {
     });
   });
 
+  test("mark unpaid clears the payment and keeps its receipt", async () => {
+    const response = await call("ops/dues.mark_unpaid", {
+      token: writeToken,
+      body: { dueEntryId: mine.overdueId },
+    });
+    expect(response.status).toBe(200);
+    const due = await db.query.dueEntries.findFirst({
+      where: eq(dueEntries.id, mine.overdueId),
+    });
+    expect(due!.paidAt).toBeNull();
+    const kept = await db.query.receipts.findMany({
+      where: eq(receipts.userId, mine.userId),
+    });
+    expect(kept.map((receipt) => receipt.dueEntryId)).toEqual([mine.overdueId]);
+  });
+
   test("another user's due entry and transaction are not found, untouched, and recorded", async () => {
     for (const [path, body] of [
       ["ops/dues.mark_paid", { dueEntryId: theirs.overdueId }],
@@ -415,6 +495,24 @@ describe("writes", () => {
 });
 
 describe("token management", () => {
+  test("a token that expired long ago leaves the list", async () => {
+    const day = 86_400_000;
+    const recent = await newToken("read");
+    const old = await newToken("read");
+    for (const [id, daysAgo] of [
+      [recent.id, 5],
+      [old.id, 45],
+    ] as const) {
+      await db
+        .update(agentTokens)
+        .set({ expiresAt: new Date(Date.now() - daysAgo * day) })
+        .where(eq(agentTokens.id, id));
+    }
+    const ids = (await agentTokenService.list(mine.userId)).map((t) => t.id);
+    expect(ids).toContain(recent.id);
+    expect(ids).not.toContain(old.id);
+  });
+
   test("a person cannot revoke another person's token", async () => {
     const { id, token } = await newToken("read", theirs.userId);
     const error = await agentTokenService.revoke(mine.userId, id).then(

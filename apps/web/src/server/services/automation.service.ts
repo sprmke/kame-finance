@@ -151,8 +151,8 @@ async function executeJob(
 export const automationService = {
   ensureDefaultAutomationJobs,
 
-  async list(userId: string) {
-    await ensureDefaultAutomationJobs(userId);
+  async list(userId: string, { addDefaults = true } = {}) {
+    if (addDefaults) await ensureDefaultAutomationJobs(userId);
 
     const jobs = await db.query.automationJobs.findMany({
       where: eq(automationJobs.userId, userId),

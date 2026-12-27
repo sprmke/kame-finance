@@ -36,10 +36,8 @@ export const remindersRouter = router({
   markUnpaid: protectedProcedure
     .input(dueActionInput)
     .mutation(({ ctx, input }) =>
-      dueEntryService.markUnpaid(
-        ctx.user.id,
-        input.dueEntryId,
-        input.processId,
-      ),
+      dueEntryService.markUnpaid(ctx.user.id, input.dueEntryId, {
+        processId: input.processId,
+      }),
     ),
 });

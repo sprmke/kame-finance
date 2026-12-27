@@ -75,7 +75,14 @@ export const dueEntryService = {
     }
   },
 
-  async markUnpaid(userId: string, dueEntryId: string, processId?: string) {
+  async markUnpaid(
+    userId: string,
+    dueEntryId: string,
+    {
+      processId,
+      keepReceipts,
+    }: { processId?: string; keepReceipts?: boolean } = {},
+  ) {
     let reporter: DueActionProgressReporter | null = null;
     if (processId) {
       reporter = await DueActionProgressReporter.create(
@@ -118,10 +125,9 @@ export const dueEntryService = {
       await reporter?.completeStep("mark");
       await reporter?.activate("receipt", "Removing payment receipt");
 
-      const receiptsRemoved = await deleteReceiptsForDueEntry(
-        userId,
-        result.entry,
-      );
+      const receiptsRemoved = keepReceipts
+        ? 0
+        : await deleteReceiptsForDueEntry(userId, result.entry);
 
       await reporter?.completeStep("receipt");
       await reporter?.activate(

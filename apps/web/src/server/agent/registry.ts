@@ -58,19 +58,24 @@ type RunRow = {
   errorMessage: string | null;
 };
 
-/** Raw errors and results can quote a mailbox or a bot URL, so only a kind and a set phrase go out. */
+/** A result's own message can quote a mailbox, a bot URL or a parser error, so only our count phrases go out. */
+function runSummary(run: RunRow, jobType: string): string | null {
+  const result = parseAutomationRunResult(jobType, run.resultSummary);
+  if (typeof result !== "object" || result === null) return null;
+  const isOwnWords =
+    jobType === "run_soa_pipeline"
+      ? !("ok" in result && result.ok === false)
+      : !("message" in result && result.message);
+  return isOwnWords ? formatAutomationRunSummary(jobType, result) : null;
+}
+
 function runView(run: RunRow, jobType: string) {
   return {
     id: run.id,
     status: run.status,
     started_at: run.startedAt,
     completed_at: run.completedAt,
-    summary: text(
-      formatAutomationRunSummary(
-        jobType,
-        parseAutomationRunResult(jobType, run.resultSummary),
-      ),
-    ),
+    summary: runSummary(run, jobType),
     error: !run.errorMessage
       ? null
       : isGoogleReconnectRequiredMessage(run.errorMessage)
@@ -183,11 +188,13 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
   }),
   writeOperation({
     id: "dues.mark_unpaid",
-    title: "Mark a due date as unpaid. Deletes its payment receipts",
+    title: "Mark a due date as unpaid. Its payment receipts stay",
     risk: "high",
     schema: dueActionInput.pick({ dueEntryId: true }),
     run: async (userId, { dueEntryId }) => {
-      await dueEntryService.markUnpaid(userId, dueEntryId);
+      await dueEntryService.markUnpaid(userId, dueEntryId, {
+        keepReceipts: true,
+      });
       return { ok: true };
     },
   }),
@@ -337,7 +344,9 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
     title: "Automations with their last run",
     schema: NO_INPUT,
     run: async (userId) => ({
-      automations: (await automationService.list(userId)).map((job) => ({
+      automations: (
+        await automationService.list(userId, { addDefaults: false })
+      ).map((job) => ({
         id: job.id,
         name: text(job.name),
         type: job.jobType,
