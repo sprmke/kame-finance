@@ -20,7 +20,12 @@ import {
 import {
   createReceiptBatchBudget,
   RECEIPT_NOT_CHECKED_FOR_TIME,
+  withinBatchTime,
 } from "@/lib/ai/receipt-chain";
+import {
+  uncheckedReceipts,
+  type UncheckedReceipt,
+} from "@/lib/receipts/unchecked";
 import { creditCardService } from "./credit-card.service";
 import {
   markPaidService,
@@ -1140,12 +1145,23 @@ export const receiptService = {
       if (hasKeys && !batchBudget.hasTimeLeft()) {
         analyzed.push({
           ...item,
-          ai: skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "unavailable"),
+          ai: skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "out_of_time"),
         });
         continue;
       }
 
-      const buffer = await storageService.readPrivate(item.storagePath);
+      const read = await withinBatchTime(
+        storageService.readPrivate(item.storagePath),
+        batchBudget.endsAt,
+      );
+      if (read.timedOut) {
+        analyzed.push({
+          ...item,
+          ai: skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "out_of_time"),
+        });
+        continue;
+      }
+      const buffer = read.value;
       if (!buffer?.length) {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -1203,7 +1219,10 @@ export const receiptService = {
             const stored = imageByPath.get(item.storagePath);
             return stored ? [stored] : [];
           });
-          if (images.length >= 2 && batchBudget.hasTimeLeft()) {
+          const allChecked = group.items.every(
+            (item) => !isReceiptAiSkipped(item.ai),
+          );
+          if (allChecked && images.length >= 2 && batchBudget.hasTimeLeft()) {
             const read = await validateCreditCardReceiptImages(userId, images, {
               knownCards,
               dueContext,
@@ -1243,6 +1262,8 @@ export const receiptService = {
       cardLabel: string;
       receiptCount: number;
       receipts: ReceiptProcessResult[];
+      unchecked: UncheckedReceipt[];
+      paymentHeld: boolean;
     }> = [];
 
     for (const group of input.groups) {
@@ -1284,11 +1305,17 @@ export const receiptService = {
         groupResults.push(result);
       }
 
+      const unchecked = uncheckedReceipts(group.items);
       results.push({
         processId: group.processId,
         cardLabel: group.cardLabel,
         receiptCount: group.items.length,
         receipts: groupResults,
+        unchecked,
+        paymentHeld:
+          unchecked.length > 0 &&
+          group.items.length > 1 &&
+          group.items.every((item) => item.recordPayment === false),
       });
     }
 

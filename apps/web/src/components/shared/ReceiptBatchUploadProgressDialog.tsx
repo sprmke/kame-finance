@@ -34,6 +34,7 @@ export type CardUploadJob = {
   receiptCount: number;
   settled: ReceiptUploadSettled;
   errorMessage: string | null;
+  warning?: string | null;
 };
 
 type ReceiptBatchUploadProgressDialogProps = {
@@ -122,10 +123,19 @@ function CardUploadProgressSection({
         errorMessage={job.errorMessage}
         detail={detail}
         icon={Receipt}
-        doneTitle="Receipts saved"
+        doneTitle={job.warning ? "Saved, not all checked" : "Receipts saved"}
         failedTitle="Upload failed"
         itemProgress={itemProgress}
       />
+
+      {job.warning && !isPending ? (
+        <p
+          role="status"
+          className="rounded-md border bg-tone-warning-bg/60 px-3 py-2 text-sm text-tone-warning-fg"
+        >
+          {job.warning}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -156,7 +166,11 @@ export function ReceiptBatchUploadProgressDialog({
   onComplete,
 }: ReceiptBatchUploadProgressDialogProps) {
   const allSucceeded =
-    jobs.length > 0 && jobs.every((job) => job.settled === "success");
+    jobs.length > 0 &&
+    jobs.every((job) => job.settled === "success" && !job.warning);
+  const needsClose =
+    !isPending &&
+    jobs.some((job) => job.settled === "error" || Boolean(job.warning));
   const anyRunning = isPending || jobs.some((job) => job.settled === null);
   const showPrepPanel =
     batchProgress != null &&
@@ -212,7 +226,7 @@ export function ReceiptBatchUploadProgressDialog({
             : null}
         </div>
 
-        {jobs.some((job) => job.settled === "error") && !isPending ? (
+        {needsClose ? (
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Close

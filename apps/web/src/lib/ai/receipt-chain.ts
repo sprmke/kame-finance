@@ -82,6 +82,28 @@ export function createReceiptBatchBudget() {
   };
 }
 
+export async function withinBatchTime<T>(
+  work: Promise<T>,
+  endsAt: number,
+): Promise<{ timedOut: false; value: T } | { timedOut: true }> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<{ timedOut: true }>((resolve) => {
+    timer = setTimeout(
+      () => resolve({ timedOut: true }),
+      Math.max(0, endsAt - Date.now()),
+    );
+  });
+  work.catch(() => undefined);
+  try {
+    return await Promise.race([
+      work.then((value) => ({ timedOut: false as const, value })),
+      limit,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function receiptDeadlineMs(endsAt?: number): number {
   return endsAt === undefined
     ? RECEIPT_DEADLINE_MS

@@ -11,6 +11,7 @@ import type { ReceiptBatchPrepProgress } from "@/lib/receipt-upload-progress";
 import type { ReceiptBatchTransactionMode } from "@/lib/receipts/batch-transaction-mode";
 import { api } from "@/lib/api/client";
 import { AI_SKIP_NO_KEYS_MESSAGE } from "@/lib/receipts/ai-skip";
+import { uncheckedWarning } from "@/lib/receipts/unchecked";
 
 function isSoftPaymentCode(code: string | undefined): boolean {
   return (
@@ -163,14 +164,20 @@ export function useReceiptUploadFlow(
             ...job,
             settled: summary.settled,
             errorMessage: summary.errorMessage,
+            warning: uncheckedWarning(
+              result.groups[index]?.unchecked ?? [],
+              result.groups[index]?.paymentHeld ?? false,
+            ),
           };
         }),
       );
 
-      const successGroups = result.groups.filter((group) =>
-        group.receipts.every(
-          (row) => row.payment.ok || isSoftPaymentCode(row.payment.code),
-        ),
+      const successGroups = result.groups.filter(
+        (group) =>
+          group.unchecked.length === 0 &&
+          group.receipts.every(
+            (row) => row.payment.ok || isSoftPaymentCode(row.payment.code),
+          ),
       );
 
       if (successGroups.length === 1 && total === 1) {
@@ -183,12 +190,6 @@ export function useReceiptUploadFlow(
           toast.success(
             `Partial payment ${payment.paymentSequenceLabel ?? ""} saved`.trim(),
           );
-        } else if (
-          payment &&
-          !payment.ok &&
-          payment.code === "ai_skipped_no_keys"
-        ) {
-          toast.error(AI_SKIP_NO_KEYS_MESSAGE);
         }
       } else if (successGroups.length > 0) {
         toast.success(
@@ -196,6 +197,16 @@ export function useReceiptUploadFlow(
             ? `${successGroups[0]!.cardLabel} — ${successGroups[0]!.receiptCount} receipt(s) processed`
             : `${successGroups.length} cards processed`,
         );
+      }
+
+      const onlyPayment =
+        total === 1 ? result.groups[0]?.receipts[0]?.payment : null;
+      if (
+        onlyPayment &&
+        !onlyPayment.ok &&
+        onlyPayment.code === "ai_skipped_no_keys"
+      ) {
+        toast.error(AI_SKIP_NO_KEYS_MESSAGE);
       }
 
       const failed = result.groups.find((group) =>

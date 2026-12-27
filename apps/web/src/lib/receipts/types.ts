@@ -1,6 +1,6 @@
 import type { AiKeyProvider } from "@/lib/ai/types";
 
-export type ReceiptAiSkipReason = "no_keys" | "unavailable" | "no_image";
+export type ReceiptAiSkipReason = "no_keys" | "unavailable" | "no_image" | "out_of_time";
 
 export const AI_SKIP_NO_KEYS_MESSAGE = "No AI keys configured";
 

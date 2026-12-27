@@ -131,4 +131,30 @@ describe("analyzeUploadBatch deadline", () => {
     expect(reads).toBe(2);
     expect(keySnapshot).toHaveBeenCalledTimes(3);
   });
+
+  test("stops waiting on a storage read that outlasts the batch", async () => {
+    spyOn(storageService, "readPrivate").mockImplementation(() => {
+      queueMicrotask(() =>
+        jest.advanceTimersByTime(RECEIPT_BATCH_DEADLINE_MS + 1),
+      );
+      return new Promise(() => {});
+    });
+
+    const analyzed = await analyze(1);
+
+    expect(analyzed).toHaveLength(1);
+    expect(analyzed[0]?.ai.skipReason).toBe("out_of_time");
+    expect(analyzed[0]?.ai.summary).toBe(RECEIPT_NOT_CHECKED_FOR_TIME);
+  });
+
+  test("marks receipts skipped for time with the out of time reason", async () => {
+    const analyzed = await analyze(8);
+    const outOfTime = analyzed.filter(
+      (item) => item.ai.summary === RECEIPT_NOT_CHECKED_FOR_TIME,
+    );
+    expect(outOfTime.length).toBeGreaterThan(0);
+    expect(
+      outOfTime.every((item) => item.ai.skipReason === "out_of_time"),
+    ).toBe(true);
+  });
 });

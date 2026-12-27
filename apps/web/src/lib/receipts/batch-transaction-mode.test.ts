@@ -6,6 +6,7 @@ import {
   planBatchGroups,
 } from "./batch-transaction-mode";
 import type { AnalyzedBatchGroup } from "./receipt-card-group";
+import { skippedReceiptAi } from "./ai-skip";
 import type { CreditCardReceiptAiResult } from "./types";
 
 function ai(
@@ -132,6 +133,36 @@ describe("assignCombinedPayment", () => {
     expect(assigned[0]?.ai.extraction.amount).toBe(5000);
     expect(assigned[1]?.recordPayment).toBe(false);
     expect(assigned[1]?.ai.extraction.amount).toBeUndefined();
+  });
+
+  test("keeps the whole group pending when any receipt was not checked", () => {
+    const items = [
+      { storagePath: "a", ai: ai(2000, "A") },
+      {
+        storagePath: "b",
+        ai: skippedReceiptAi("Ran out of time", "out_of_time"),
+      },
+    ];
+    const assigned = assignCombinedPayment(items, null);
+    expect(assigned.map((item) => item.recordPayment)).toEqual([false, false]);
+    expect(assigned.map((item) => item.ai.extraction.amount)).toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(assigned[0]?.ai.hasAmount).toBe(false);
+  });
+
+  test("ignores a grouped read when a member was not checked", () => {
+    const items = [
+      { storagePath: "a", ai: ai(2000, "A") },
+      {
+        storagePath: "b",
+        ai: skippedReceiptAi("AI validation unavailable", "unavailable"),
+      },
+    ];
+    const assigned = assignCombinedPayment(items, ai(2000, "A"));
+    expect(assigned.every((item) => item.recordPayment === false)).toBe(true);
+    expect(assigned[0]?.ai.extraction.amount).toBeUndefined();
   });
 
   test("a single file always records a payment", () => {
