@@ -114,7 +114,7 @@ describe("analyzeUploadBatch deadline", () => {
     }
   });
 
-  test("skips the combined payment read when the budget ran out", async () => {
+  test("skips the combined payment read when a receipt was not checked", async () => {
     const keySnapshot = spyOn(aiApiKeyService, "getUserKeysSnapshot");
     spyOn(storageService, "readPrivate").mockImplementation(async () => {
       reads += 1;
@@ -129,7 +129,7 @@ describe("analyzeUploadBatch deadline", () => {
 
     expect(groups.flatMap((group) => group.items)).toHaveLength(2);
     expect(reads).toBe(2);
-    expect(keySnapshot).toHaveBeenCalledTimes(3);
+    expect(keySnapshot).toHaveBeenCalledTimes(2);
   });
 
   test("stops waiting on a storage read that outlasts the batch", async () => {
@@ -156,5 +156,34 @@ describe("analyzeUploadBatch deadline", () => {
     expect(
       outOfTime.every((item) => item.ai.skipReason === "out_of_time"),
     ).toBe(true);
+  });
+
+  test("labels a receipt out of time when the read used up the batch", async () => {
+    storageReadMs = RECEIPT_BATCH_DEADLINE_MS - 1_000;
+
+    const analyzed = await analyze(1);
+
+    expect(analyzed[0]?.ai.skipReason).toBe("out_of_time");
+    expect(analyzed[0]?.ai.summary).toBe(RECEIPT_NOT_CHECKED_FOR_TIME);
+    expect(transportCalls).toHaveLength(0);
+  });
+
+  test("keeps the no keys reason when a read outlasts the batch without keys", async () => {
+    spyOn(aiApiKeyService, "getUserKeysSnapshot").mockResolvedValue({
+      anthropic: [],
+      openai: [],
+      gemini: [],
+      groq: [],
+    });
+    spyOn(storageService, "readPrivate").mockImplementation(() => {
+      queueMicrotask(() =>
+        jest.advanceTimersByTime(RECEIPT_BATCH_DEADLINE_MS + 1),
+      );
+      return new Promise(() => {});
+    });
+
+    const analyzed = await analyze(1);
+
+    expect(analyzed[0]?.ai.skipReason).toBe("no_keys");
   });
 });

@@ -39,3 +39,21 @@ export function uncheckedWarning(
   const retry = count === 1 ? "it" : "them";
   return `${subject} not checked: ${reasons}.${held} Try ${retry} again later.`;
 }
+
+export function isCleanSuccess(job: {
+  settled: "success" | "error" | null;
+  warning?: string | null;
+}): boolean {
+  return job.settled === "success" && !job.warning;
+}
+
+const STEPS_WITHOUT_AI = new Set(["upload", "prepare", "save"]);
+
+export function stepsThatRan<T extends { id: string }>(
+  steps: T[],
+  noneChecked: boolean | undefined,
+): T[] {
+  return noneChecked
+    ? steps.filter((step) => STEPS_WITHOUT_AI.has(step.id))
+    : steps;
+}

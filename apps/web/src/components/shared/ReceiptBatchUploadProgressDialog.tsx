@@ -24,6 +24,7 @@ import {
 } from "@/lib/receipt-upload-progress";
 import { useReceiptUploadProgress } from "@/hooks/use-receipt-upload-progress";
 import type { ReceiptUploadSettled } from "@/hooks/use-receipt-upload-progress";
+import { isCleanSuccess, stepsThatRan } from "@/lib/receipts/unchecked";
 
 export type ReceiptUploadOptions = ReceiptUploadStepPlanInput;
 export type { ReceiptUploadSettled, ReceiptBatchPrepProgress };
@@ -35,6 +36,7 @@ export type CardUploadJob = {
   settled: ReceiptUploadSettled;
   errorMessage: string | null;
   warning?: string | null;
+  allUnchecked?: boolean;
 };
 
 type ReceiptBatchUploadProgressDialogProps = {
@@ -115,7 +117,7 @@ function CardUploadProgressSection({
       </div>
 
       <WorkflowProgressPanel
-        steps={liveSteps}
+        steps={stepsThatRan(liveSteps, job.allUnchecked)}
         activeStepIndex={activeStepIndex}
         progress={progressFinishedState ? 100 : progress}
         finished={progressFinishedState || progressFinished}
@@ -165,9 +167,7 @@ export function ReceiptBatchUploadProgressDialog({
   batchProgress,
   onComplete,
 }: ReceiptBatchUploadProgressDialogProps) {
-  const allSucceeded =
-    jobs.length > 0 &&
-    jobs.every((job) => job.settled === "success" && !job.warning);
+  const allSucceeded = jobs.length > 0 && jobs.every(isCleanSuccess);
   const needsClose =
     !isPending &&
     jobs.some((job) => job.settled === "error" || Boolean(job.warning));
@@ -228,7 +228,11 @@ export function ReceiptBatchUploadProgressDialog({
 
         {needsClose ? (
           <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              variant="outline"
+              className="max-sm:min-h-11"
+              onClick={() => onOpenChange(false)}
+            >
               Close
             </Button>
           </DialogFooter>

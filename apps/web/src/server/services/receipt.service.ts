@@ -1157,7 +1157,9 @@ export const receiptService = {
       if (read.timedOut) {
         analyzed.push({
           ...item,
-          ai: skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "out_of_time"),
+          ai: hasKeys
+            ? skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "out_of_time")
+            : skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys"),
         });
         continue;
       }
@@ -1180,6 +1182,14 @@ export const receiptService = {
         analyzed.push({
           ...item,
           ai: skippedReceiptAi(AI_SKIP_NO_KEYS_MESSAGE, "no_keys"),
+        });
+        continue;
+      }
+
+      if (!batchBudget.hasTimeLeft()) {
+        analyzed.push({
+          ...item,
+          ai: skippedReceiptAi(RECEIPT_NOT_CHECKED_FOR_TIME, "out_of_time"),
         });
         continue;
       }

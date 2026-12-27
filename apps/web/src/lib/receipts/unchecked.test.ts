@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { skippedReceiptAi } from "./ai-skip";
 import {
+  isCleanSuccess,
+  stepsThatRan,
   uncheckedReceipts,
   uncheckedWarning,
   type UncheckedReceipt,
@@ -74,5 +76,45 @@ describe("uncheckedWarning", () => {
     expect(uncheckedWarning(one, true)).toBe(
       "1 receipt was not checked: ran out of time. The payment was not recorded. Try it again later.",
     );
+  });
+});
+
+describe("isCleanSuccess", () => {
+  test("a warned job is not a clean success, so its dialog can be closed", () => {
+    expect(isCleanSuccess({ settled: "success", warning: null })).toBe(true);
+    expect(isCleanSuccess({ settled: "success" })).toBe(true);
+    expect(
+      isCleanSuccess({
+        settled: "success",
+        warning: "1 receipt was not checked",
+      }),
+    ).toBe(false);
+    expect(isCleanSuccess({ settled: "error", warning: null })).toBe(false);
+    expect(isCleanSuccess({ settled: null })).toBe(false);
+  });
+});
+
+describe("stepsThatRan", () => {
+  const steps = [
+    "upload",
+    "prepare",
+    "validate",
+    "save",
+    "mark_paid",
+    "reminders",
+    "sync",
+  ].map((id) => ({ id }));
+
+  test("keeps every step when something was checked", () => {
+    expect(stepsThatRan(steps, false)).toHaveLength(7);
+    expect(stepsThatRan(steps, undefined)).toHaveLength(7);
+  });
+
+  test("drops the steps that need a check when nothing was checked", () => {
+    expect(stepsThatRan(steps, true).map((step) => step.id)).toEqual([
+      "upload",
+      "prepare",
+      "save",
+    ]);
   });
 });

@@ -11,7 +11,7 @@ import type { ReceiptBatchPrepProgress } from "@/lib/receipt-upload-progress";
 import type { ReceiptBatchTransactionMode } from "@/lib/receipts/batch-transaction-mode";
 import { api } from "@/lib/api/client";
 import { AI_SKIP_NO_KEYS_MESSAGE } from "@/lib/receipts/ai-skip";
-import { uncheckedWarning } from "@/lib/receipts/unchecked";
+import { isCleanSuccess, uncheckedWarning } from "@/lib/receipts/unchecked";
 
 function isSoftPaymentCode(code: string | undefined): boolean {
   return (
@@ -168,6 +168,9 @@ export function useReceiptUploadFlow(
               result.groups[index]?.unchecked ?? [],
               result.groups[index]?.paymentHeld ?? false,
             ),
+            allUnchecked:
+              (result.groups[index]?.unchecked.length ?? 0) ===
+              job.receiptCount,
           };
         }),
       );
@@ -221,7 +224,7 @@ export function useReceiptUploadFlow(
             ? reason.payment.reason
             : "Some receipts failed",
         );
-      } else if (successGroups.length > 0) {
+      } else {
         options?.onBatchSuccess?.();
       }
 
@@ -295,7 +298,7 @@ export function useReceiptUploadFlow(
       analyzeUploadBatch.isPending ||
       processUploadBatch.isPending;
     const allSucceeded =
-      cardJobs.length > 0 && cardJobs.every((job) => job.settled === "success");
+      cardJobs.length > 0 && cardJobs.every(isCleanSuccess);
 
     if (!open && isPending) return;
     if (!open && allSucceeded && progressOpen) return;
