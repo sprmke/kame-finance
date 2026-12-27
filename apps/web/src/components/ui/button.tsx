@@ -37,12 +37,12 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-9 px-4 max-lg:h-11",
-        sm: "h-8 px-3 text-[13px] [&_svg]:size-3.5",
-        lg: "h-10 px-5",
+        sm: "h-8 px-3 text-[13px] max-lg:h-11 [&_svg]:size-3.5",
+        lg: "h-10 px-5 max-lg:h-11",
         xl: "h-12 px-6 text-base",
         icon: "size-9 max-lg:size-11",
-        "icon-sm": "size-8 [&_svg]:size-3.5",
-        "icon-lg": "size-10",
+        "icon-sm": "size-8 max-lg:size-11 [&_svg]:size-3.5",
+        "icon-lg": "size-10 max-lg:size-11",
       },
     },
     defaultVariants: {

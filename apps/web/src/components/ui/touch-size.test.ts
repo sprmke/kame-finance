@@ -76,6 +76,43 @@ describe("44px touch size below lg, 36px from lg up", () => {
     expect(custom).toContain("max-lg:h-11");
   });
 
+  test("every button size is 44px below lg and keeps its desktop size", () => {
+    const desktop = {
+      default: "h-9",
+      sm: "h-8",
+      lg: "h-10",
+      xl: "h-12",
+      icon: "size-9",
+      "icon-sm": "size-8",
+      "icon-lg": "size-10",
+    } as const;
+    for (const [size, own] of Object.entries(desktop)) {
+      const classes = buttonVariants({
+        size: size as keyof typeof desktop,
+      }).split(/\s+/);
+      expect(classes).toContain(own);
+      if (size === "xl") continue;
+      expect(classes).toContain(
+        size.startsWith("icon") ? "max-lg:size-11" : "max-lg:h-11",
+      );
+    }
+  });
+
+  test("every input size is 44px below lg and keeps its desktop size", () => {
+    const desktop = { default: "h-9", sm: "h-8", lg: "h-10" } as const;
+    for (const [inputSize, own] of Object.entries(desktop)) {
+      const classes = classesOf(
+        renderToStaticMarkup(
+          createElement(Input, {
+            inputSize: inputSize as keyof typeof desktop,
+          }),
+        ),
+      );
+      expect(classes).toContain(own);
+      expect(classes).toContain("max-lg:h-11");
+    }
+  });
+
   test("the dialog close is a 44px box below lg and 28px from lg up", () => {
     const dialog = readFileSync(join(import.meta.dir, "dialog.tsx"), "utf8");
     const close = /<DialogPrimitive\.Close\s+className="([^"]*)"/.exec(dialog);
