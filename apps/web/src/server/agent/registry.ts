@@ -129,7 +129,7 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
           interest_and_fees: period.interestFeesTotal,
           categories: period.analyzedCategoryRows.map((row) => ({
             category: row.slug,
-            label: row.label,
+            label: text(row.label),
             total: row.total,
             count: row.count,
           })),

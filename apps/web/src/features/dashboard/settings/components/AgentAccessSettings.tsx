@@ -41,6 +41,9 @@ const ACCESS_LABELS: Record<AgentAccessLevel, string> = {
 
 const EXPIRY_DAYS = [30, 90, AGENT_TOKEN_DEFAULT_DAYS, 365];
 
+/** The shared option shrinks at 768px; these keep a full touch target on tablets. */
+const OPTION_CLASS = "md:min-h-11 lg:min-h-0";
+
 type TokenToRevoke = { id: string; name: string };
 
 export function AgentAccessSettings() {
@@ -49,6 +52,7 @@ export function AgentAccessSettings() {
     data: tokens,
     isLoading,
     isError,
+    isFetching,
     refetch,
   } = api.agentTokens.list.useQuery();
   const [createOpen, setCreateOpen] = useState(false);
@@ -72,7 +76,7 @@ export function AgentAccessSettings() {
         footer={
           <Button
             variant="outline"
-            className="min-h-11 w-full sm:min-h-0 sm:w-auto"
+            className="min-h-11 w-full sm:w-auto lg:min-h-0"
             disabled={!tokens}
             onClick={() => setCreateOpen(true)}
           >
@@ -81,10 +85,6 @@ export function AgentAccessSettings() {
           </Button>
         }
       >
-        <p className="text-sm text-muted-foreground">
-          Let an assistant use your cards, dues and statements. It never sees
-          full card numbers or passwords.
-        </p>
         {isLoading ? (
           <AgentTokensContentSkeleton />
         ) : isError && !tokens ? (
@@ -95,7 +95,8 @@ export function AgentAccessSettings() {
             <p>Could not load your tokens.</p>
             <Button
               variant="outline"
-              className="min-h-11 sm:min-h-0"
+              className="min-h-11 lg:min-h-0"
+              loading={isFetching}
               onClick={() => void refetch()}
             >
               Try again
@@ -147,7 +148,7 @@ export function AgentAccessSettings() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-11 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                    className="size-11 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive lg:size-8"
                     aria-label={`Revoke ${token.name}`}
                     onClick={() =>
                       setToRevoke({ id: token.id, name: token.name })
@@ -228,6 +229,7 @@ function CreateTokenDialog({
     >
       <DialogContent
         className="max-w-md"
+        showCloseButton={!create.isPending}
         onInteractOutside={(e) => {
           if (token) e.preventDefault();
         }}
@@ -255,13 +257,13 @@ function CreateTokenDialog({
             <DialogFooter>
               <Button
                 variant="outline"
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 lg:min-h-0"
                 onClick={close}
               >
                 Done
               </Button>
               <Button
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 lg:min-h-0"
                 onClick={() => void copyToken(token)}
               >
                 {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
@@ -284,8 +286,9 @@ function CreateTokenDialog({
             <DialogHeader>
               <DialogTitle>New token</DialogTitle>
               <DialogDescription>
-                Read and write can mark dues paid or unpaid, set categories and
-                add statements.
+                Never shows full card numbers or passwords. Read and write can
+                also mark dues paid or unpaid, set categories and add
+                statements.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
@@ -299,7 +302,7 @@ function CreateTokenDialog({
                   maxLength={64}
                   autoComplete="off"
                   disabled={create.isPending}
-                  className="h-11 sm:h-9"
+                  className="h-11 lg:h-9"
                 />
               </div>
               <div className="space-y-1.5">
@@ -313,13 +316,15 @@ function CreateTokenDialog({
                 >
                   <SelectTrigger
                     id="agent-token-access"
-                    className="h-11 sm:h-9"
+                    className="h-11 lg:h-9"
                   >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="read">{ACCESS_LABELS.read}</SelectItem>
-                    <SelectItem value="read_write">
+                    <SelectItem value="read" className={OPTION_CLASS}>
+                      {ACCESS_LABELS.read}
+                    </SelectItem>
+                    <SelectItem value="read_write" className={OPTION_CLASS}>
                       {ACCESS_LABELS.read_write}
                     </SelectItem>
                   </SelectContent>
@@ -334,13 +339,17 @@ function CreateTokenDialog({
                 >
                   <SelectTrigger
                     id="agent-token-expiry"
-                    className="h-11 sm:h-9"
+                    className="h-11 lg:h-9"
                   >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {EXPIRY_DAYS.map((d) => (
-                      <SelectItem key={d} value={String(d)}>
+                      <SelectItem
+                        key={d}
+                        value={String(d)}
+                        className={OPTION_CLASS}
+                      >
                         {d} days
                       </SelectItem>
                     ))}
@@ -352,7 +361,7 @@ function CreateTokenDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 lg:min-h-0"
                 disabled={create.isPending}
                 onClick={close}
               >
@@ -360,7 +369,7 @@ function CreateTokenDialog({
               </Button>
               <Button
                 type="submit"
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 lg:min-h-0"
                 disabled={!name.trim()}
                 loading={create.isPending}
               >
