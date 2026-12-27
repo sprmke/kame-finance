@@ -10,7 +10,10 @@ import {
   automationRuns,
   dueEntries,
   receipts,
+  soaPeriods,
+  soaStatements,
   soaTransactions,
+  transactionCategoryRules,
   userTransactionCategories,
 } from "@/lib/db/schema";
 import { SECRETS, seedFinanceUser } from "@/test/seed-finance";
@@ -328,14 +331,42 @@ describe("reads", () => {
     }
   });
 
-  test("reading automations adds none", async () => {
-    const count = () =>
-      db.$count(automationJobs, eq(automationJobs.userId, theirs.userId));
-    const before = await count();
-    const { token } = await newToken("read", theirs.userId);
-    const response = await call("ops/automations.list", { token });
-    expect((await response.json()).automations).toHaveLength(before);
-    expect(await count()).toBe(before);
+  test("no read writes anything, also when the app has upkeep to do", async () => {
+    const seed = await seedFinanceUser(db, `upkeep-${run}@example.test`);
+    const { userId } = seed;
+    const statement = (await db.query.soaStatements.findFirst({
+      where: eq(soaStatements.id, seed.statementId),
+    }))!;
+    // A month without its period, and the same statement saved twice.
+    await db.insert(soaStatements).values([
+      { ...statement, id: crypto.randomUUID(), statementMonth: 2 },
+      {
+        ...statement,
+        id: crypto.randomUUID(),
+        creditCardId: null,
+        issuerId: "BPI",
+      },
+    ]);
+    const { token } = await newToken("read", userId);
+    const rows = () =>
+      Promise.all(
+        [automationJobs, dueEntries, soaPeriods, soaStatements, receipts].map(
+          (table) =>
+            db
+              .select()
+              .from(table)
+              .where(eq(table.userId, userId))
+              .orderBy(table.id),
+        ),
+      );
+    const before = await rows();
+    for (const operation of AGENT_OPERATIONS) {
+      if (operation.access !== "read") continue;
+      expect((await call(readUrl(operation.id, seed), { token })).status).toBe(
+        200,
+      );
+      expect([operation.id, await rows()]).toEqual([operation.id, before]);
+    }
   });
 
   test("a receipt amount is a number, like every other amount", async () => {
@@ -535,10 +566,16 @@ describe("writes", () => {
       body: {
         transactionId: mine.transactionId,
         categorySlug: "store_shopping",
-        learn: false,
       },
     });
     expect(response.status).toBe(200);
+    // The app also learns a rule here. An agent has to ask for that.
+    expect(
+      await db.$count(
+        transactionCategoryRules,
+        eq(transactionCategoryRules.userId, mine.userId),
+      ),
+    ).toBe(0);
     const row = await db.query.soaTransactions.findFirst({
       where: eq(soaTransactions.id, mine.transactionId),
     });

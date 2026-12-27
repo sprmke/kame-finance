@@ -11,6 +11,8 @@ import {
   indexStatementsByDueAmount,
 } from "@/lib/soa/due-statement-match";
 
+import { isReadOnlyRequest } from "@/server/lib/request-cache";
+
 import { creditCardService } from "./credit-card.service";
 import { enrichDueEntriesWithSoaPeriod } from "./due-statement-period.service";
 
@@ -177,6 +179,7 @@ async function unpaidDuesForRepairCheck(userId: string) {
 export async function ensureDueEntryCardIdentity(
   userId: string,
 ): Promise<void> {
+  if (isReadOnlyRequest()) return;
   let checkRows = await unpaidDuesForRepairCheck(userId);
   if (!needsCardIdentityRepair(checkRows)) return;
 

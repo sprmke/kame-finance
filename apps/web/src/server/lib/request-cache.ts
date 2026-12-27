@@ -18,6 +18,21 @@ export function runWithRequestCache<T>(fn: () => Promise<T>): Promise<T> {
   return storage.run(new Map(), fn);
 }
 
+const readOnly = new AsyncLocalStorage<boolean>();
+
+/**
+ * For a caller that may only read, such as an agent token. The app repairs and
+ * fills in rows on some of its read paths; those steps are skipped here.
+ */
+export function runReadOnly<T>(fn: () => Promise<T>): Promise<T> {
+  return readOnly.run(true, () => runWithRequestCache(fn));
+}
+
+/** Upkeep on a read path asks this first, and writes nothing when it is true. */
+export function isReadOnlyRequest(): boolean {
+  return readOnly.getStore() ?? false;
+}
+
 /**
  * Wrap a read function so repeat calls with the same arguments within a request
  * share one result. Outside a request scope it passes straight through.

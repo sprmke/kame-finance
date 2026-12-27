@@ -8,6 +8,7 @@ import {
   formatAutomationRunSummary,
   parseAutomationRunResult,
 } from "@/lib/automation-run-summary";
+import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { todayYmdInTimezone } from "@/lib/soa/calendar-dates";
 import { BANK_ISSUERS } from "@/lib/db/schema/credit-cards";
 import { soaPeriodMonthKey } from "@/lib/soa/period";
@@ -306,9 +307,11 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
   writeOperation({
     id: "transactions.set_category",
     title:
-      "Set a transaction's category. Also learns a rule unless learn is false",
+      "Set a transaction's category. Also saves a rule for that shop when learn is true",
     risk: "low",
-    schema: updateTransactionCategoryInput,
+    schema: updateTransactionCategoryInput.extend({
+      learn: z.boolean().default(false),
+    }),
     run: async (userId, input) => {
       const transaction =
         await transactionCategoryService.updateTransactionCategory(
@@ -328,7 +331,9 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
         id: receipt.id,
         due_id: receipt.dueEntryId,
         card_label: text(receipt.cardDisplayLabel) ?? text(receipt.bankLabel),
-        last4: receipt.parsedCardLast4,
+        last4:
+          receipt.parsedCardLast4 &&
+          normalizeCardLast4(receipt.parsedCardLast4),
         amount: receipt.parsedAmount,
         due_date: receipt.dueDateYmd,
         minimum_due: money(receipt.minimumDue),
@@ -344,9 +349,7 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
     title: "Automations with their last run",
     schema: NO_INPUT,
     run: async (userId) => ({
-      automations: (
-        await automationService.list(userId, { addDefaults: false })
-      ).map((job) => ({
+      automations: (await automationService.list(userId)).map((job) => ({
         id: job.id,
         name: text(job.name),
         type: job.jobType,

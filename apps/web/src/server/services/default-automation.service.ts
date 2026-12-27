@@ -15,7 +15,10 @@ import {
 } from "@/lib/automations/schedule";
 import { db } from "@/lib/db";
 import { automationJobs, users } from "@/lib/db/schema";
-import { cachedPerRequest } from "@/server/lib/request-cache";
+import {
+  cachedPerRequest,
+  isReadOnlyRequest,
+} from "@/server/lib/request-cache";
 
 type AutomationJobRow = typeof automationJobs.$inferSelect;
 
@@ -147,6 +150,7 @@ export async function ensureDefaultSoaPipelineJob(userId: string) {
 export const ensureDefaultAutomationJobs = cachedPerRequest(
   "automations.ensureDefaults",
   async (userId: string) => {
+    if (isReadOnlyRequest()) return;
     await Promise.all([
       ensureDefaultRemindersJob(userId),
       ensureDefaultSoaPipelineJob(userId),

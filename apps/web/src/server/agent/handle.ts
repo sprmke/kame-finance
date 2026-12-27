@@ -5,7 +5,7 @@ import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 
 import { agentTokenFromHeader } from "@/lib/agent-access/token";
 import { MANUAL_SOA_MAX_BYTES } from "@/lib/files/sniff-upload";
-import { runWithRequestCache } from "@/server/lib/request-cache";
+import { runReadOnly } from "@/server/lib/request-cache";
 import {
   agentTokenService,
   type AgentCaller,
@@ -70,7 +70,7 @@ async function runOperation(
   try {
     const run = () => operation.run(caller.userId, input.data as never);
     const result = await (operation.access === "read"
-      ? runWithRequestCache(run)
+      ? runReadOnly(run)
       : run());
     if (result == null) return refuse(404, "not_found", "Not found.");
     return json(result);
