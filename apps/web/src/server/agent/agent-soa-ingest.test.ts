@@ -26,6 +26,7 @@ const { gmailService } = await import("@/server/services/gmail.service");
 const { googleCalendarService } =
   await import("@/server/services/google-calendar.service");
 const { storageService } = await import("@/server/services/storage.service");
+const nativeAssets = await import("@/server/lib/native-assets");
 
 type Seed = Awaited<ReturnType<typeof seedFinanceUser>>;
 const run = crypto.randomUUID().slice(0, 8);
@@ -400,8 +401,13 @@ describe("statement ingest", () => {
   });
 
   test("the stored copy opens without a password", async () => {
+    // The file the build copies into place. Tests also run before a build.
+    const asset = spyOn(nativeAssets, "resolveNativeAsset").mockReturnValue(
+      require.resolve("@neslinesli93/qpdf-wasm/dist/qpdf.wasm"),
+    );
     const user = await newUser();
     await ingest(user.token, april);
+    asset.mockRestore();
     const [saved] = await aprilStatements(user);
     const path = await storageService.resolveLocalPath(saved!.pdfStoragePath!);
     expect(existsSync(path)).toBe(true);
