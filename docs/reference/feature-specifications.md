@@ -68,4 +68,9 @@ See `docs/temp/pay-credit-cards-migration.md` and `.cursor/rules/18-credit-cards
 
 - Reminders: generic engine with `relatedEntityType` / `relatedEntityId`
 - Automations: Supabase Cron + `automation_runs` logging
+- Agent access: Settings, Agent access creates a token for an assistant (read only, or read and write; 30 to 365 days, 180 by default). It is shown once and can be revoked. A token works only on `/api/agent/*`, never on tRPC, uploads or pages.
+  - **Default deny:** `server/agent/registry.ts` is the allowlist. Each entry calls the same service and input schema as the screen. A new feature stays closed until someone adds it there.
+  - **Never listed:** token management, integrations, AI keys, card create, edit or delete, and every bulk clear or delete. Card reads return named fields only, and card numbers inside free text are masked to the last 4.
+  - **Requests:** reads are `GET` with a query string, writes are `POST` with a JSON body. The manifest gives each operation's `input` as `{ "query": fields }` or `{ "body": fields }`. Errors are `{ error, code }`.
+  - **Limits:** 120 requests a minute per token. Every write is recorded in `agent_write_events` without its body.
 - Integrations: per-user OAuth and webhook config. Google login requests offline Gmail/Calendar access without forcing consent on every visit; Settings reconnect / add-account uses `prompt=consent` so Google issues a refresh token. Access-token refresh is written back to `accounts` so cron (SOA check, payment reminders) does not depend on a browser session. **Run SOA** loads those tokens from `accounts` into the Gmail client (`prepareSoaWorkdir` + per-mailbox switcher) before searching mail — reconnecting Google is enough; a second login is not required for each run.

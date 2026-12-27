@@ -367,6 +367,7 @@ For full guidance, see [Mobile Readiness Plan](./mobile-readiness.md).
 
 - `bun run test` → `bun test src`; runs both `bun:test` and `vitest`-style files
 - Compatible with Jest APIs
+- `useTestDatabase()` (`src/test/test-db.ts`) runs the real migrations on an in-process Postgres (PGlite), or on `TEST_DATABASE_URL` when set
 
 **Playwright (E2E Tests)**
 
