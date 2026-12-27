@@ -7,6 +7,7 @@ import {
   computeTotalPaid,
   type DuePaymentLookupRow,
 } from "@/lib/soa/outstanding";
+import { isReadOnlyRequest } from "@/server/lib/request-cache";
 
 import { enrichDueEntriesWithSoaPeriod } from "./due-statement-period.service";
 import { ensureDueEntryCardIdentity } from "./statement-card-identity.service";
@@ -275,6 +276,7 @@ export const soaPeriodService = {
   },
 
   async ensureBackfillFromStatements(userId: string) {
+    if (isReadOnlyRequest()) return;
     const [statements, existing] = await Promise.all([
       loadSoaStatementRows(userId),
       db.query.soaPeriods.findMany({

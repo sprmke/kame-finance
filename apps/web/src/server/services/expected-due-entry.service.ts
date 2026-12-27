@@ -17,6 +17,7 @@ import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { db } from "@/lib/db";
 import { creditCards, dueEntries, formatBankIssuer, soaStatements } from "@/lib/db/schema";
 import { todayYmdLocal } from "@/lib/reminders/reminder-status";
+import { isReadOnlyRequest } from "@/server/lib/request-cache";
 
 import { googleCalendarService } from "./google-calendar.service";
 import { invalidateDueEntryRows } from "./user-rows.service";
@@ -49,6 +50,7 @@ export const expectedDueEntryService = {
     userId: string,
     options: EnsureExpectedDueEntriesOptions = {},
   ) {
+    if (isReadOnlyRequest()) return { added: 0, updated: 0, removed: 0 };
     const asOfYmd = options.asOfYmd ?? todayYmdLocal();
     const cards = await db.query.creditCards.findMany({
       where: and(

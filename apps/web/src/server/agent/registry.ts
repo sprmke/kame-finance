@@ -277,9 +277,11 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
   writeOperation({
     id: "transactions.set_category",
     title:
-      "Set a transaction's category. Also learns a rule unless learn is false",
+      "Set a transaction's category. Also saves a rule for that shop when learn is true",
     risk: "low",
-    schema: updateTransactionCategoryInput,
+    schema: updateTransactionCategoryInput.extend({
+      learn: z.boolean().default(false),
+    }),
     run: async (userId, input) => {
       const transaction =
         await transactionCategoryService.updateTransactionCategory(
@@ -317,9 +319,7 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
     title: "Automations with their last run",
     schema: NO_INPUT,
     run: async (userId) => ({
-      automations: (
-        await automationService.list(userId, { addDefaults: false })
-      ).map((job) => ({
+      automations: (await automationService.list(userId)).map((job) => ({
         id: job.id,
         name: text(job.name),
         type: job.jobType,
