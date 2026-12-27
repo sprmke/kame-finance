@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Route } from "next";
 import {
   ArrowLeft,
+  Bot,
   CalendarClock,
   Mail,
   MessageCircle,
@@ -641,6 +642,28 @@ export function TransactionCategoryRulesContentSkeleton() {
   );
 }
 
+export function AgentAccessSettingsSkeleton() {
+  return (
+    <SettingsCard
+      icon={Bot}
+      title="Access tokens"
+      bodyClassName="space-y-4"
+      footer={<Skeleton className="h-11 w-full rounded-sm sm:h-9 sm:w-28" />}
+    >
+      <Skeleton className="h-4 w-full max-w-md" />
+      <CategoryRulesSkeleton />
+    </SettingsCard>
+  );
+}
+
+export function AgentTokensContentSkeleton() {
+  return (
+    <SkeletonShell label="Loading tokens">
+      <CategoryRulesSkeleton />
+    </SkeletonShell>
+  );
+}
+
 export function SettingsPageSkeleton() {
   return (
     <div className="space-y-8">
@@ -657,6 +680,9 @@ export function SettingsPageSkeleton() {
       <SettingsSection title="Categories">
         <CustomTransactionCategoriesSettingsSkeleton />
         <TransactionCategoryRulesSettingsSkeleton />
+      </SettingsSection>
+      <SettingsSection title="Agent access">
+        <AgentAccessSettingsSkeleton />
       </SettingsSection>
     </div>
   );
