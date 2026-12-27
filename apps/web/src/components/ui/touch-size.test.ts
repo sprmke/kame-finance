@@ -161,7 +161,14 @@ describe("44px touch size below lg, 36px from lg up", () => {
     const read = (path: string) =>
       readFileSync(join(import.meta.dir, "..", "..", path), "utf8");
     expect(read("components/ui/switch.tsx")).toContain("touchHitArea");
-    expect(read("components/ui/radio-group.tsx")).toContain("touchHitArea");
+    expect(read("components/ui/radio-group.tsx")).not.toContain("touchHitArea");
+    const runSoa = read("features/dashboard/soa/components/RunSoaDialog.tsx");
+    expect(runSoa.match(/text-sm max-lg:min-h-11/g)?.length).toBe(2);
+    expect(runSoa.match(/h-10 max-lg:h-11/g)?.length).toBe(2);
+    expect(runSoa).not.toContain("touchHitArea");
+    expect(
+      read("features/dashboard/credit-cards/components/CreditCardsPage.tsx"),
+    ).not.toContain("touchHitArea");
     expect(read("features/dashboard/components/AccountMenu.tsx")).toContain(
       "max-lg:min-h-11",
     );

@@ -57,7 +57,6 @@ import {
 } from "@/components/ui/tooltip";
 import { api } from "@/lib/api/client";
 import { cn } from "@/lib/utils/cn";
-import { touchHitArea } from "@/lib/utils/touch-target";
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { useListPagination } from "@/lib/hooks/use-list-pagination";
 import {
@@ -739,10 +738,7 @@ function FieldLabelWithHint({
           <TooltipTrigger asChild>
             <button
               type="button"
-              className={cn(
-                touchHitArea,
-                "inline-flex rounded-sm transition-colors text-muted-foreground hover:text-foreground",
-              )}
+              className="inline-flex items-center justify-center rounded-sm transition-colors text-muted-foreground hover:text-foreground max-lg:min-h-11 max-lg:min-w-11"
               aria-label={`About ${label}`}
             >
               <HelpCircle className="h-3.5 w-3.5" />

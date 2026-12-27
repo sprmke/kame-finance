@@ -31,7 +31,6 @@ import { api } from "@/lib/api/client";
 import { WORKFLOW_DONE_DISMISS_MS } from "@/lib/constants/workflow-ui";
 import { computeSoaGmailPlan } from "@/lib/credit-cards/soa-gmail-plan";
 import { cn } from "@/lib/utils/cn";
-import { touchHitArea } from "@/lib/utils/touch-target";
 
 import { useRunSoaProgress } from "../hooks/use-run-soa-progress";
 import {
@@ -274,7 +273,7 @@ export function RunSoaDialog({
               >
                 <label
                   className={cn(
-                    "flex h-10 cursor-pointer items-center gap-2.5 rounded-sm border border-border-strong px-3 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-240 ease-stripe hover:border-brand-200",
+                    "flex h-10 max-lg:h-11 cursor-pointer items-center gap-2.5 rounded-sm border border-border-strong px-3 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-240 ease-stripe hover:border-brand-200",
                     form.mode === "single" && "border-primary bg-accent shadow-[inset_0_0_0_1px_hsl(var(--primary))] dark:border-brand-300",
                   )}
                 >
@@ -283,7 +282,7 @@ export function RunSoaDialog({
                 </label>
                 <label
                   className={cn(
-                    "flex h-10 cursor-pointer items-center gap-2.5 rounded-sm border border-border-strong px-3 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-240 ease-stripe hover:border-brand-200",
+                    "flex h-10 max-lg:h-11 cursor-pointer items-center gap-2.5 rounded-sm border border-border-strong px-3 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-240 ease-stripe hover:border-brand-200",
                     form.mode === "range" && "border-primary bg-accent shadow-[inset_0_0_0_1px_hsl(var(--primary))] dark:border-brand-300",
                   )}
                 >
@@ -319,11 +318,11 @@ export function RunSoaDialog({
                   }
                   className="space-y-2"
                 >
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm max-lg:min-h-11">
                     <RadioGroupItem value="explicit" />
                     From — to
                   </label>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm max-lg:min-h-11">
                     <RadioGroupItem value="rolling" />
                     Last N months ending at
                   </label>
@@ -452,10 +451,7 @@ export function RunSoaDialog({
                         <TooltipTrigger asChild>
                           <button
                             type="button"
-                            className={cn(
-                              touchHitArea,
-                              "inline-flex rounded-sm text-muted-foreground transition-colors hover:text-foreground",
-                            )}
+                            className="inline-flex items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground max-lg:min-h-11 max-lg:min-w-11"
                             aria-label="About Google Calendar"
                           >
                             <HelpCircle className="size-3.5" />
