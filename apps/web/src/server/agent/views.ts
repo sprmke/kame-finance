@@ -155,7 +155,7 @@ export function transactionView(transaction: {
     /** Payments and credits are negative. */
     amount: amount != null && credit ? -Math.abs(amount) : amount,
     category: transaction.categorySlug ?? null,
-    category_label: transaction.categoryLabel,
+    category_label: text(transaction.categoryLabel),
     category_source: transaction.categorySource ?? null,
   };
 }

@@ -211,6 +211,9 @@ function CreateTokenDialog({
         onInteractOutside={(e) => {
           if (token) e.preventDefault();
         }}
+        onEscapeKeyDown={(e) => {
+          if (token) e.preventDefault();
+        }}
       >
         {token ? (
           <>
@@ -255,7 +258,7 @@ function CreateTokenDialog({
             <DialogHeader>
               <DialogTitle>New token</DialogTitle>
               <DialogDescription>
-                Read and write can mark dues paid and set categories.
+                Read and write can mark dues paid or unpaid and set categories.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">

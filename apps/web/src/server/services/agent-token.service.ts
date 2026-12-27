@@ -21,6 +21,8 @@ const DAY_MS = 86_400_000;
 const RATE_WINDOW_MS = 60_000;
 export const AGENT_REQUESTS_PER_MINUTE = 120;
 const MAX_ACTIVE_TOKENS = 20;
+/** Long enough to see why an agent stopped working, then the row leaves the list. */
+const EXPIRED_SHOWN_MS = 30 * 86_400_000;
 
 export type AgentCaller = {
   tokenId: string;
@@ -45,7 +47,13 @@ export const agentTokenService = {
     return db
       .select(publicColumns)
       .from(agentTokens)
-      .where(and(eq(agentTokens.userId, userId), isNull(agentTokens.revokedAt)))
+      .where(
+        and(
+          eq(agentTokens.userId, userId),
+          isNull(agentTokens.revokedAt),
+          gt(agentTokens.expiresAt, new Date(Date.now() - EXPIRED_SHOWN_MS)),
+        ),
+      )
       .orderBy(desc(agentTokens.createdAt));
   },
 
