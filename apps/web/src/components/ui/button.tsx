@@ -36,11 +36,11 @@ const buttonVariants = cva(
           "bg-tone-danger-bg text-tone-danger-fg hover:bg-destructive/15",
       },
       size: {
-        default: "h-11 px-4 lg:h-9",
+        default: "h-9 px-4 max-lg:h-11",
         sm: "h-8 px-3 text-[13px] [&_svg]:size-3.5",
         lg: "h-10 px-5",
         xl: "h-12 px-6 text-base",
-        icon: "size-11 lg:size-9",
+        icon: "size-9 max-lg:size-11",
         "icon-sm": "size-8 [&_svg]:size-3.5",
         "icon-lg": "size-10",
       },

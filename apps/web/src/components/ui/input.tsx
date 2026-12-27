@@ -19,7 +19,7 @@ const inputVariants = cva(
           "border-destructive/60 focus-visible:border-destructive focus-visible:ring-[3px] focus-visible:ring-destructive/25",
       },
       inputSize: {
-        default: "h-11 px-3 text-sm lg:h-9",
+        default: "h-9 px-3 text-sm max-lg:h-11",
         sm: "h-8 px-2.5 text-[13px]",
         lg: "h-10 px-3.5 text-sm",
       },
