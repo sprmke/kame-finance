@@ -35,7 +35,7 @@ export const agentTokens = pgTable(
   (table) => [index("agent_tokens_user_idx").on(table.userId)],
 ).enableRLS();
 
-/** Every write a token attempts. Never holds request or response bodies. */
+/** Every listed write a live token attempts. Never holds request or response bodies. */
 export const agentWriteEvents = pgTable(
   "agent_write_events",
   {

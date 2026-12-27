@@ -62,34 +62,42 @@ export const agentTokenService = {
     userId: string,
     input: { name: string; access: AgentAccessLevel; expiresInDays: number },
   ) {
-    const active = await db.$count(
-      agentTokens,
-      and(
-        eq(agentTokens.userId, userId),
-        isNull(agentTokens.revokedAt),
-        gt(agentTokens.expiresAt, new Date()),
-      ),
-    );
-    if (active >= MAX_ACTIVE_TOKENS) {
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "Too many tokens. Revoke one first.",
-      });
-    }
+    return db.transaction(async (tx) => {
+      // Creates for one person take turns, so two at once cannot pass the limit.
+      await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, userId))
+        .for("update");
+      const active = await tx.$count(
+        agentTokens,
+        and(
+          eq(agentTokens.userId, userId),
+          isNull(agentTokens.revokedAt),
+          gt(agentTokens.expiresAt, new Date()),
+        ),
+      );
+      if (active >= MAX_ACTIVE_TOKENS) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Too many tokens. Revoke one first.",
+        });
+      }
 
-    const token = generateAgentToken();
-    const [row] = await db
-      .insert(agentTokens)
-      .values({
-        userId,
-        name: input.name,
-        tokenHash: hashAgentToken(token),
-        tokenPrefix: agentTokenDisplayPrefix(token),
-        scopes: scopesForAccess(input.access),
-        expiresAt: new Date(Date.now() + input.expiresInDays * DAY_MS),
-      })
-      .returning(publicColumns);
-    return { ...row!, token };
+      const token = generateAgentToken();
+      const [row] = await tx
+        .insert(agentTokens)
+        .values({
+          userId,
+          name: input.name,
+          tokenHash: hashAgentToken(token),
+          tokenPrefix: agentTokenDisplayPrefix(token),
+          scopes: scopesForAccess(input.access),
+          expiresAt: new Date(Date.now() + input.expiresInDays * DAY_MS),
+        })
+        .returning(publicColumns);
+      return { ...row!, token };
+    });
   },
 
   async revoke(userId: string, id: string) {

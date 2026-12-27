@@ -11,6 +11,7 @@ import {
   dueEntries,
   receipts,
   soaTransactions,
+  userTransactionCategories,
 } from "@/lib/db/schema";
 import { SECRETS, seedFinanceUser } from "@/test/seed-finance";
 import { useTestDatabase } from "@/test/test-db";
@@ -261,6 +262,25 @@ describe("reads", () => {
         ]);
       }
     }
+  });
+
+  test("a category name with a card number in it is masked in the overview", async () => {
+    const seed = await seedFinanceUser(db, `label-${run}@example.test`);
+    await db.insert(userTransactionCategories).values({
+      userId: seed.userId,
+      slug: "my_card",
+      label: `Card ${SECRETS.fullPan}`,
+    });
+    await db
+      .update(soaTransactions)
+      .set({ categorySlug: "my_card", categorySource: "manual" })
+      .where(eq(soaTransactions.id, seed.transactionId));
+    const { token } = await newToken("read", seed.userId);
+    const body = await (
+      await call(readUrl("overview.stats", seed), { token })
+    ).text();
+    expect(body).toContain('"my_card"');
+    expect(body).not.toContain(SECRETS.fullPan);
   });
 
   test("a run says what happened in our words, never the text a service sent back", async () => {
@@ -523,6 +543,15 @@ describe("token management", () => {
     const ids = (await agentTokenService.list(mine.userId)).map((t) => t.id);
     expect(ids).toContain(recent.id);
     expect(ids).not.toContain(old.id);
+  });
+
+  test("creates at the same moment stop at 20 tokens", async () => {
+    const { userId } = await seedFinanceUser(db, `many-${run}@example.test`);
+    const results = await Promise.allSettled(
+      Array.from({ length: 25 }, () => newToken("read", userId)),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(20);
+    expect(await agentTokenService.list(userId)).toHaveLength(20);
   });
 
   test("a person cannot revoke another person's token", async () => {

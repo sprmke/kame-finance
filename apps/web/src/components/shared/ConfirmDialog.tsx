@@ -52,14 +52,14 @@ export function ConfirmDialog({
         <AlertDialogDescription>{description}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel disabled={isLoading} className="min-h-11 sm:min-h-0">
+        <AlertDialogCancel disabled={isLoading} className="min-h-11 lg:min-h-0">
           {cancelText}
         </AlertDialogCancel>
         <AlertDialogAction
           onClick={onConfirm}
           disabled={isLoading}
           className={cn(
-            "min-h-11 sm:min-h-0",
+            "min-h-11 lg:min-h-0",
             variant === "destructive" &&
               buttonVariants({ variant: "destructive" }),
           )}
