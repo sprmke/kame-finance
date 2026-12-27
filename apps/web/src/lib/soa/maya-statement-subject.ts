@@ -26,23 +26,33 @@ export function mayaBillingSubjectPhrases(
   return [defaultSoaSubject("maya"), MAYA_GENERIC_BILLING_SUBJECT];
 }
 
+const DEPOSIT_NOTICE = "security deposit";
+
+export type EmailSubjectRule = {
+  /** At least one of these must be in the subject. */
+  any: string[];
+  /** None of these may be in the subject. */
+  none: string[];
+};
+
+/** Tells a Maya credit-card billing statement from a security-deposit notice. Ignore case when comparing. */
+export function mayaSubjectRule(configured?: string | null): EmailSubjectRule {
+  const any = mayaBillingSubjectPhrases(configured);
+  const wantsDeposit = any.some((phrase) =>
+    phrase.toLowerCase().includes(DEPOSIT_NOTICE),
+  );
+  return { any, none: wantsDeposit ? [] : [DEPOSIT_NOTICE] };
+}
+
 /** True when this message is a Maya credit-card billing statement, not a security-deposit notice. */
 export function mayaStatementSubjectMatches(
   emailSubject: string,
   configured?: string | null,
 ): boolean {
   const email = collapse(emailSubject).toLowerCase();
-  if (!email) return false;
-  const phrases = mayaBillingSubjectPhrases(configured).map((phrase) =>
-    collapse(phrase).toLowerCase(),
-  );
-  const wantsDeposit = phrases.some((phrase) =>
-    phrase.includes("security deposit"),
-  );
-  if (!wantsDeposit && email.includes("security deposit")) return false;
-  return phrases.some(
-    (phrase) => phrase.length > 0 && email.includes(phrase),
-  );
+  const { any, none } = mayaSubjectRule(configured);
+  const has = (phrase: string) => email.includes(phrase.toLowerCase());
+  return any.some(has) && !none.some(has);
 }
 
 /**
