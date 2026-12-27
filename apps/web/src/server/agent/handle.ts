@@ -129,10 +129,16 @@ export async function handleAgentRequest(request: Request): Promise<Response> {
     return runOperation(operation, caller, request);
   }
 
-  const eventId = await agentTokenService.startWriteEvent(caller, {
-    operation: operation.id,
-    path: operation.path,
-  });
+  const eventId = await agentTokenService
+    .startWriteEvent(caller, { operation: operation.id, path: operation.path })
+    .catch(() => null);
+  if (!eventId) {
+    return refuse(
+      500,
+      "internal_error",
+      "Something went wrong. Nothing changed.",
+    );
+  }
   const response = await runOperation(operation, caller, request);
   // The change is made by now, so a failure here must not read as a failed write.
   await agentTokenService

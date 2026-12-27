@@ -472,6 +472,28 @@ describe("writes", () => {
     expect(response.status).toBe(200);
   });
 
+  test("a write that cannot be recorded first is not made, and says so in JSON", async () => {
+    const start = spyOn(
+      agentTokenService,
+      "startWriteEvent",
+    ).mockRejectedValueOnce(new Error("database went away"));
+    const before = await db.query.dueEntries.findFirst({
+      where: eq(dueEntries.id, mine.overdueId),
+    });
+    const response = await call("ops/dues.mark_unpaid", {
+      token: writeToken,
+      body: { dueEntryId: mine.overdueId },
+    });
+    start.mockRestore();
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ code: "internal_error" });
+    expect(
+      await db.query.dueEntries.findFirst({
+        where: eq(dueEntries.id, mine.overdueId),
+      }),
+    ).toEqual(before);
+  });
+
   test("mark unpaid clears the payment and keeps its receipt", async () => {
     const response = await call("ops/dues.mark_unpaid", {
       token: writeToken,
