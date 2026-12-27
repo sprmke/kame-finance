@@ -8,6 +8,7 @@ import {
   formatAutomationRunSummary,
   parseAutomationRunResult,
 } from "@/lib/automation-run-summary";
+import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { todayYmdInTimezone } from "@/lib/soa/calendar-dates";
 import { soaPeriodMonthKey } from "@/lib/soa/period";
 import { cardIdInput } from "@/server/routers/credit-cards";
@@ -298,7 +299,9 @@ export const AGENT_OPERATIONS: readonly AgentOperation[] = [
         id: receipt.id,
         due_id: receipt.dueEntryId,
         card_label: text(receipt.cardDisplayLabel) ?? text(receipt.bankLabel),
-        last4: receipt.parsedCardLast4,
+        last4:
+          receipt.parsedCardLast4 &&
+          normalizeCardLast4(receipt.parsedCardLast4),
         amount: receipt.parsedAmount,
         due_date: receipt.dueDateYmd,
         minimum_due: money(receipt.minimumDue),
