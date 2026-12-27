@@ -8,6 +8,8 @@ import { describe, expect, test } from "bun:test";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger } from "@/components/ui/select";
+import { Tabs, TabsList } from "@/components/ui/tabs";
+import { CardColorPicker } from "@/features/dashboard/credit-cards/components/CardColorPicker";
 import { segmentedToggleButtonClass } from "@/components/shared/segmented-toggle-styles";
 import { touchHitArea } from "@/lib/utils/touch-target";
 
@@ -200,5 +202,38 @@ describe("44px touch size below lg, 36px from lg up", () => {
     const classes = (close?.[1] ?? "").split(/\s+/);
     expect(classes).toContain("size-11");
     expect(classes).toContain("lg:size-7");
+  });
+
+  test("the tab row and the card color swatch are 44px below lg", () => {
+    const tabs = classesOf(
+      renderToStaticMarkup(
+        createElement(Tabs, null, createElement(TabsList)),
+      ).replace(/^<div[^>]*>/, ""),
+    );
+    expect(tabs).toContain("h-11");
+    expect(tabs).toContain("lg:h-10");
+
+    const picker = renderToStaticMarkup(
+      createElement(CardColorPicker, {
+        value: "#000000",
+        onChange: () => {},
+      }),
+    );
+    expect(picker).toContain("size-11");
+    expect(picker).toContain("lg:size-9");
+  });
+
+  test("toast buttons and the categorize tip are 44px below lg", () => {
+    const read = (path: string) =>
+      readFileSync(join(import.meta.dir, "..", "..", path), "utf8");
+    expect(
+      read("components/ui/sonner.tsx").match(/max-lg:!h-11/g)?.length,
+    ).toBe(2);
+    expect(read("app/globals.css")).toMatch(
+      /@media \(max-width: 1023px\) \{\s*\[data-sonner-toast\] \.kame-toast-close,\s*\[data-sonner-toast\] \[data-close-button\] \{[^}]*width: 2\.75rem !important;\s*height: 2\.75rem !important;/,
+    );
+    expect(
+      read("features/dashboard/soa/components/SoaPeriodAnalyticsTabs.tsx"),
+    ).toContain("px-3 py-2.5 text-left max-lg:min-h-11");
   });
 });

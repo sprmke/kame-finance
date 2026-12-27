@@ -716,6 +716,17 @@
     color 0.15s ease;
 }
 
+/* 44px touch target below lg; top/right 0 keeps the icon where it was. */
+@media (max-width: 1023px) {
+  [data-sonner-toast] .kame-toast-close,
+  [data-sonner-toast] [data-close-button] {
+    top: 0 !important;
+    right: 0 !important;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+  }
+}
+
 [data-sonner-toast] .kame-toast-close:hover,
 [data-sonner-toast] [data-close-button]:hover {
   background: hsl(var(--muted)) !important;

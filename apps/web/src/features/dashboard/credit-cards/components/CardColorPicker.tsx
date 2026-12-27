@@ -20,7 +20,7 @@ export function CardColorPicker({
     <div className={cn("flex items-center gap-3", className)}>
       <label className="relative shrink-0 cursor-pointer">
         <span
-          className="block size-9 rounded-sm border border-border-strong shadow-xs"
+          className="block size-11 lg:size-9 rounded-sm border border-border-strong shadow-xs"
           style={{ backgroundColor: normalized }}
         />
         <input

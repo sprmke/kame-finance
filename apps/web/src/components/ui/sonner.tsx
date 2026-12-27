@@ -23,9 +23,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           title: "!text-sm !font-medium !leading-snug !text-foreground",
           description: "!text-sm !text-muted-foreground !leading-snug",
           actionButton:
-            "kame-toast-action !h-9 !w-full !justify-center !rounded-sm !bg-primary !px-3 !text-sm !font-medium !text-primary-foreground sm:!ml-auto sm:!w-auto",
+            "kame-toast-action !h-9 max-lg:!h-11 !w-full !justify-center !rounded-sm !bg-primary !px-3 !text-sm !font-medium !text-primary-foreground sm:!ml-auto sm:!w-auto",
           cancelButton:
-            "kame-toast-cancel !h-9 !w-full !justify-center !rounded-sm !bg-muted !px-3 !text-sm !font-medium !text-muted-foreground sm:!w-auto",
+            "kame-toast-cancel !h-9 max-lg:!h-11 !w-full !justify-center !rounded-sm !bg-muted !px-3 !text-sm !font-medium !text-muted-foreground sm:!w-auto",
           closeButton: "kame-toast-close",
           success: "kame-toast-success",
           error: "kame-toast-error",
