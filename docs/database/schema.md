@@ -17,6 +17,7 @@
 - `automation_jobs`, `automation_runs` — cron definitions and logs
 - `notification_channels` — user notification preferences
 - `activity_log` — audit trail
+- `agent_tokens`, `agent_write_events`, `agent_soa_ingests`: agent access tokens (hash only), a record of every write made with one, and the statement files already saved; RLS on, no policies
 
 ## Conventions
 

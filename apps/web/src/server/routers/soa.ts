@@ -28,24 +28,25 @@ const updatePeriodSchema = z.object({
   createCalendar: z.boolean().optional(),
 });
 
+export const periodInput = z.object({ periodId: z.string().uuid() });
+
+export const statementInput = periodInput.extend({
+  statementId: z.string().uuid(),
+});
+
 export const soaRouter = router({
   listPeriods: protectedProcedure.query(({ ctx }) =>
     soaPeriodService.listPeriods(ctx.user.id),
   ),
 
   getPeriod: protectedProcedure
-    .input(z.object({ periodId: z.string().uuid() }))
+    .input(periodInput)
     .query(({ ctx, input }) =>
       soaPeriodService.getPeriod(ctx.user.id, input.periodId),
     ),
 
   getStatement: protectedProcedure
-    .input(
-      z.object({
-        periodId: z.string().uuid(),
-        statementId: z.string().uuid(),
-      }),
-    )
+    .input(statementInput)
     .query(({ ctx, input }) =>
       soaPeriodService.getStatement(
         ctx.user.id,

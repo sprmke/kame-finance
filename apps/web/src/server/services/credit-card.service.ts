@@ -6,7 +6,7 @@ import {
   inferStatementDayFromStatementDates,
   isCardMissingCurrentSoa,
 } from "@/lib/credit-cards/billing-cycle";
-import { todayYmdLocal } from "@/lib/reminders/reminder-status";
+import { todayYmdInTimezone } from "@/lib/soa/calendar-dates";
 import { db } from "@/lib/db";
 import {
   BANK_ISSUERS,
@@ -23,7 +23,10 @@ import {
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { formatGoogleAccountLabel } from "@/lib/google/google-account-display";
 import { encryptSecret, tryDecryptSecret } from "@/lib/utils/encryption";
-import { cachedPerRequest } from "@/server/lib/request-cache";
+import {
+  cachedPerRequest,
+  isReadOnlyRequest,
+} from "@/server/lib/request-cache";
 import { gmailService } from "@/server/services/gmail.service";
 import { invalidateCreditCardRows } from "@/server/services/user-rows.service";
 
@@ -189,13 +192,14 @@ export const creditCardService = {
       });
 
     let cards = await loadCards();
-    if (cards.some((card) => card.dueDay == null)) {
+    const fillDays = !isReadOnlyRequest();
+    if (fillDays && cards.some((card) => card.dueDay == null)) {
       const filled = await syncDueDaysFromStatements(userId, {
         fillNullOnly: true,
       });
       if (filled > 0) cards = await loadCards();
     }
-    if (cards.some((card) => card.statementDay == null)) {
+    if (fillDays && cards.some((card) => card.statementDay == null)) {
       const filledStmt = await syncStatementDaysFromStatements(userId, {
         fillNullOnly: true,
       });
@@ -235,7 +239,7 @@ export const creditCardService = {
       ]),
     );
 
-    const asOfYmd = todayYmdLocal();
+    const asOfYmd = todayYmdInTimezone("Asia/Manila");
     return cards.map((card) => {
       const stripped = stripEncryptedPassword(card);
       const resolvedAccountId =

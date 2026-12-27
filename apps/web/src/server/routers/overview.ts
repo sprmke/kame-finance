@@ -3,7 +3,7 @@ import { z } from "zod";
 import { overviewService } from "@/server/services/overview.service";
 import { protectedProcedure, router } from "@/server/trpc";
 
-const overviewStatsInput = z
+export const overviewStatsInput = z
   .object({
     grain: z.enum(["month", "year"]),
     year: z.number().int().min(2000).max(2100),

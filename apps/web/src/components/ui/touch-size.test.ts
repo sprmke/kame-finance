@@ -202,6 +202,8 @@ describe("44px touch size below lg, 36px from lg up", () => {
     const classes = (close?.[1] ?? "").split(/\s+/);
     expect(classes).toContain("size-11");
     expect(classes).toContain("lg:size-7");
+    expect(classes).toContain("lg:after:-inset-2");
+    expect(classes).not.toContain("after:-inset-2");
   });
 
   test("the tab row and the card color swatch are 44px below lg", () => {

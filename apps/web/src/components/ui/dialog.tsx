@@ -53,7 +53,7 @@ const DialogContent = React.forwardRef<
       <div className={mobileSheetHandleClassName} aria-hidden />
       {children}
       {showCloseButton ? (
-        <DialogPrimitive.Close className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-sm text-quiet transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:pointer-events-none lg:right-4 lg:top-4 lg:size-7">
+        <DialogPrimitive.Close className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-sm text-quiet transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:pointer-events-none lg:right-4 lg:top-4 lg:size-7 lg:after:absolute lg:after:-inset-2">
           <X className="size-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>

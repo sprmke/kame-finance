@@ -1,6 +1,7 @@
 import { DashboardPageHeader } from "@/components/shared/DashboardPageHeader";
 import { TrpcHydrate } from "@/components/providers/TrpcHydrate";
 import { SettingsSection } from "@/components/shared/SettingsCard";
+import { AgentAccessSettings } from "@/features/dashboard/settings/components/AgentAccessSettings";
 import { AiApiKeysSettings } from "@/features/dashboard/settings/components/AiApiKeysSettings";
 import { IntegrationsSettings } from "@/features/dashboard/settings/components/IntegrationsSettings";
 import { SoaWorkflowSettings } from "@/features/dashboard/settings/components/SoaWorkflowSettings";
@@ -16,6 +17,7 @@ export default async function SettingsPage() {
       helpers.integrations.getFormConfigs.prefetch(),
       helpers.creditCards.list.prefetch(),
       helpers.settings.getWorkflow.prefetch(),
+      helpers.agentTokens.list.prefetch(),
     ]),
   );
 
@@ -39,6 +41,10 @@ export default async function SettingsPage() {
         <SettingsSection title="Categories">
           <CustomTransactionCategoriesSettings />
           <TransactionCategoryRulesSettings />
+        </SettingsSection>
+
+        <SettingsSection title="Agent access">
+          <AgentAccessSettings />
         </SettingsSection>
       </div>
     </TrpcHydrate>

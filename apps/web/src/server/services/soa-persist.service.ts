@@ -5,6 +5,7 @@ import { creditCards, soaStatements, soaTransactions } from "@/lib/db/schema";
 import { parseDueDateToYmd } from "@/lib/due/parse-due-date";
 import { normalizeCardLast4 } from "@/lib/due/normalize";
 import { pickCanonicalSoaStatements } from "@/lib/soa/statement-identity";
+import { isReadOnlyRequest } from "@/server/lib/request-cache";
 
 import { creditCardService } from "./credit-card.service";
 import {
@@ -127,7 +128,9 @@ async function collapseDuplicateStatements(userId: string) {
     orderBy: [desc(soaStatements.createdAt)],
   });
   const { keep, drop } = pickCanonicalSoaStatements(rows);
-  if (drop.length === 0) return { removed: 0, kept: keep.length };
+  if (drop.length === 0 || isReadOnlyRequest()) {
+    return { removed: 0, kept: keep.length };
+  }
 
   await db
     .delete(soaStatements)

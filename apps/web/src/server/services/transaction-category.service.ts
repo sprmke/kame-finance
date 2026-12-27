@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { and, desc, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
@@ -243,7 +244,7 @@ export const transactionCategoryService = {
     });
     if (existingByLabel) return existingByLabel;
 
-    let baseSlug = slugifyUserCategoryLabel(trimmed);
+    const baseSlug = slugifyUserCategoryLabel(trimmed);
     let slug = baseSlug;
     let attempt = 0;
     while (attempt < 20) {
@@ -438,7 +439,12 @@ export const transactionCategoryService = {
         userId,
         input.categorySlug,
       );
-      if (!allowed) throw new Error("Invalid category");
+      if (!allowed) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid category",
+        });
+      }
     }
 
     const tx = await db.query.soaTransactions.findFirst({
@@ -446,7 +452,10 @@ export const transactionCategoryService = {
       with: { statement: true },
     });
     if (!tx?.statement || tx.statement.userId !== userId) {
-      throw new Error("Transaction not found");
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "Transaction not found",
+      });
     }
 
     const [updated] = await db

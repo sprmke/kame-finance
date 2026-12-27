@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 
 import { matchReceiptToDue } from "@/lib/receipts/match-due";
 import { db } from "@/lib/db";
@@ -39,6 +39,35 @@ async function deleteReceiptRow(
     .where(and(eq(receipts.id, receiptId), eq(receipts.userId, userId)));
 
   return true;
+}
+
+/** Keep a due entry's receipts, but as payments still to be matched, so they no longer count for it. */
+export async function releaseReceiptsForDueEntry(
+  userId: string,
+  entry: DueEntryRow,
+): Promise<void> {
+  const linked = and(
+    eq(receipts.userId, userId),
+    entry.receiptId
+      ? or(eq(receipts.dueEntryId, entry.id), eq(receipts.id, entry.receiptId))
+      : eq(receipts.dueEntryId, entry.id),
+  );
+  await db.transaction(async (tx) => {
+    await tx
+      .update(receipts)
+      .set({ paymentStatus: "pending" })
+      .where(
+        and(
+          linked,
+          inArray(receipts.paymentStatus, ["partial", "marked_paid"]),
+        ),
+      );
+    await tx.update(receipts).set({ dueEntryId: null }).where(linked);
+    await tx
+      .update(dueEntries)
+      .set({ receiptId: null })
+      .where(and(eq(dueEntries.id, entry.id), eq(dueEntries.userId, userId)));
+  });
 }
 
 /** Delete all payment receipts linked to a due entry's card and statement period. */
