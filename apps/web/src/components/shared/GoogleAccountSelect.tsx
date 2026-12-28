@@ -155,7 +155,7 @@ function ButtonLikeSelect({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex h-9 w-full items-center justify-between gap-2 rounded-sm border border-dashed border-border-strong bg-card px-3 text-sm text-primary transition-colors duration-200 hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-navy-950/60"
+      className="flex h-9 w-full items-center justify-between gap-2 rounded-sm border border-dashed max-lg:min-h-11 border-border-strong bg-card px-3 text-sm text-primary transition-colors duration-200 hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-navy-950/60"
     >
       <span>{disabled ? "Redirecting…" : label}</span>
       <Plus className="size-4" aria-hidden />

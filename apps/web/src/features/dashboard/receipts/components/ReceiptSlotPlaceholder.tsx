@@ -76,7 +76,7 @@ export function ReceiptSlotPlaceholder({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            className="min-h-11 sm:min-h-0"
+            className="min-h-11 lg:min-h-0"
             onSelect={() => onCardInfo(slot)}
           >
             <CreditCard className="size-4" />
@@ -158,7 +158,7 @@ export function ReceiptSlotPlaceholder({
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-11 flex-1 sm:min-h-8"
+          className="min-h-11 flex-1 lg:min-h-8"
           disabled={!hasSoa}
           aria-label={
             hasSoa
@@ -174,7 +174,7 @@ export function ReceiptSlotPlaceholder({
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-11 flex-1 sm:min-h-8"
+          className="min-h-11 flex-1 lg:min-h-8"
           disabled={uploadDisabled}
           onClick={() => onUpload(slot)}
         >

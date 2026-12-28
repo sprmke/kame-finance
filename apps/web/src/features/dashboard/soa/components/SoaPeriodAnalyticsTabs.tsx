@@ -344,7 +344,7 @@ export function SoaPeriodAnalyticsTab({
                         disabled={categorize.isPending}
                         onClick={() => categorize.analyzeUnanalyzed()}
                         className={cn(
-                          "flex w-full items-start gap-3 rounded-sm bg-tone-orange-bg/60 px-3 py-2.5 text-left transition-colors hover:bg-tone-orange-bg",
+                          "flex w-full items-start gap-3 rounded-sm bg-tone-orange-bg/60 px-3 py-2.5 text-left max-lg:min-h-11 transition-colors hover:bg-tone-orange-bg",
                           "disabled:pointer-events-none disabled:opacity-60",
                         )}
                       >

@@ -74,7 +74,7 @@ export function BankIssuerSelect({
                   <SelectItem
                     key={option.id}
                     value={option.id}
-                    className="min-h-10 rounded-xs pl-3 sm:min-h-9"
+                    className="min-h-11 rounded-xs pl-3 lg:min-h-9"
                   >
                     {option.label}
                   </SelectItem>

@@ -71,7 +71,7 @@ const SheetContent = React.forwardRef<
           aria-hidden
         />
       ) : null}
-      <SheetPrimitive.Close className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-sm text-quiet transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:pointer-events-none">
+      <SheetPrimitive.Close className="absolute right-2 top-2 flex size-11 items-center lg:right-3 lg:top-3 lg:size-9 justify-center rounded-sm text-quiet transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[hsl(var(--focus-ring))] disabled:pointer-events-none">
         <X className="size-4" />
         <span className="sr-only">Close</span>
       </SheetPrimitive.Close>
