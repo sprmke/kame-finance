@@ -43,7 +43,7 @@ export const RECEIPT_STEPS: Record<AiKeyProvider, ChainStepConfig> = {
   },
   gemini: {
     provider: "gemini",
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     price: { input: 0.3, output: 2.5 },
     timeoutMs: 45_000,
   },

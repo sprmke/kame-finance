@@ -33,7 +33,7 @@ import {
 } from "@/lib/receipts/ai-skip";
 import { aiApiKeyService } from "./ai-api-key.service";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 function skipped(summary = "AI validation unavailable") {
   return skippedReceiptAi(summary, "unavailable");

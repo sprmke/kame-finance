@@ -4,7 +4,7 @@ Receipt validation tries providers in this order and uses the first one that ans
 
 1. Claude (`claude-sonnet-5-5`)
 2. OpenAI (`gpt-5.5`)
-3. Gemini (`gemini-2.5-flash`)
+3. Gemini (`gemini-3.5-flash-lite`)
 4. Groq (`qwen/qwen3.8-27b`)
 
 The order, models, prices (USD per 1M tokens, checked Dec 20, 2026) and timeouts live in `apps/web/src/lib/ai/receipt-chain.ts`. Groq's `llama-4-scout` was shut down on Jul 17, 2026, so the receipt step uses `qwen/qwen3.8-27b`.
