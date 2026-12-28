@@ -1,4 +1,3 @@
-import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -68,7 +67,7 @@ describe("Run SOA dialog field names", () => {
 describe("sign-in header logo", () => {
   test("the link hidden on desktop is hidden itself, so it is not a tab stop", async () => {
     const markup = renderToStaticMarkup(
-      createElement(AuthPageShell, { title: "Sign in", children: null }),
+      AuthPageShell({ title: "Sign in", children: null }),
     );
     let hiddenHomeLinks = 0;
     await new HTMLRewriter()
