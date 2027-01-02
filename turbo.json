@@ -58,7 +58,8 @@
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/.agents/skills/verify-kame-finance/**"
+        "$TURBO_ROOT$/.agents/skills/verify-kame-finance/**",
+        "$TURBO_ROOT$/.github/workflows/cd.yml"
       ]
     },
     "test:e2e": {
