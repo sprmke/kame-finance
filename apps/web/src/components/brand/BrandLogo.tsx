@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils/cn";
 
 interface BrandLogoProps {
   href?: Route;
-  className?: string;
   showTagline?: boolean;
   size?: "sm" | "md" | "lg";
 }
@@ -19,12 +18,11 @@ const TITLE_SIZE = {
 
 export function BrandLogo({
   href,
-  className,
   showTagline = false,
   size = "md",
 }: BrandLogoProps) {
   const content = (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div className="flex items-center gap-2">
       <BrandMark size={size} />
       <div className="min-w-0 leading-none">
         <span

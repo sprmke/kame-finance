@@ -55,7 +55,9 @@ export function AuthPageShell({
         </div>
 
         <header className="relative z-10 flex h-16 items-center justify-between px-6 sm:h-[72px] sm:px-8 lg:px-10">
-          <BrandLogo href={ROUTES.home} size="md" className="lg:invisible" />
+          <div className="flex lg:invisible">
+            <BrandLogo href={ROUTES.home} size="md" />
+          </div>
           <ThemeToggle className="ml-auto text-foreground" />
         </header>
 

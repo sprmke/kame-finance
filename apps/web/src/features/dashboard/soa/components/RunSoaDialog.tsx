@@ -331,13 +331,15 @@ export function RunSoaDialog({
                 {form.rangeStyle === "explicit" ? (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <StatementMonthSelect
+                      id="range-from-month"
                       label="From month"
                       value={form.fromMonth}
                       onChange={(m) => patch("fromMonth", m)}
                     />
                     <div className="space-y-1.5">
-                      <Label>From year</Label>
+                      <Label htmlFor="range-from-year">From year</Label>
                       <Input
+                        id="range-from-year"
                         type="number"
                         value={form.fromYear}
                         onChange={(e) =>
@@ -346,13 +348,15 @@ export function RunSoaDialog({
                       />
                     </div>
                     <StatementMonthSelect
+                      id="range-to-month"
                       label="To month"
                       value={form.toMonth}
                       onChange={(m) => patch("toMonth", m)}
                     />
                     <div className="space-y-1.5">
-                      <Label>To year</Label>
+                      <Label htmlFor="range-to-year">To year</Label>
                       <Input
+                        id="range-to-year"
                         type="number"
                         value={form.toYear}
                         onChange={(e) =>
@@ -364,8 +368,9 @@ export function RunSoaDialog({
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div className="space-y-1.5">
-                      <Label>N Months</Label>
+                      <Label htmlFor="range-month-count">N Months</Label>
                       <Input
+                        id="range-month-count"
                         type="number"
                         min={1}
                         max={60}
@@ -376,13 +381,15 @@ export function RunSoaDialog({
                       />
                     </div>
                     <StatementMonthSelect
+                      id="range-end-month"
                       label="End month"
                       value={form.toMonth}
                       onChange={(m) => patch("toMonth", m)}
                     />
                     <div className="space-y-1.5">
-                      <Label>End year</Label>
+                      <Label htmlFor="range-end-year">End year</Label>
                       <Input
+                        id="range-end-year"
                         type="number"
                         value={form.toYear}
                         onChange={(e) =>
@@ -425,6 +432,7 @@ export function RunSoaDialog({
                   Telegram
                 </div>
                 <Switch
+                  aria-label="Telegram"
                   checked={form.notifyTelegram}
                   onCheckedChange={(v) => patch("notifyTelegram", v)}
                   disabled={!connected.has("telegram")}
@@ -436,6 +444,7 @@ export function RunSoaDialog({
                   Slack
                 </div>
                 <Switch
+                  aria-label="Slack"
                   checked={form.notifySlack}
                   onCheckedChange={(v) => patch("notifySlack", v)}
                   disabled={!connected.has("slack")}
@@ -468,6 +477,7 @@ export function RunSoaDialog({
                   </span>
                 </div>
                 <Switch
+                  aria-label="Google Calendar"
                   checked={form.createCalendar}
                   onCheckedChange={(v) => patch("createCalendar", v)}
                   disabled={
